@@ -294,7 +294,7 @@ Announce absolute paths only:
 
 ## Rules
 
-- Default execution mode is `--fg`.
+- Default execution mode is the no-flag path (session clock, no background agent) — not `--fg`.
 - `--fg` never mines persisted session data and never launches a hidden miner.
 - `--bg` and `--combo` are the only modes allowed to mine persisted session data.
 - `--combo` is the only foreground-plus-background-enrichment mode.

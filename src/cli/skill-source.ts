@@ -56,6 +56,21 @@ export function extractDescription(content: string): string {
   return out.join(' ').trim();
 }
 
+/**
+ * Extract a single-line frontmatter scalar field (e.g. `superseded-by: dig`),
+ * stripping matching quotes. Unlike `extractDescription`, this never folds
+ * block scalars — deprecation fields are always short one-liners.
+ */
+function extractField(content: string, field: string): string | undefined {
+  const m = content.match(new RegExp(`^${field}:[ \\t]*(.*)$`, 'm'));
+  if (!m) return undefined;
+  let v = m[1].trim();
+  if ((v.startsWith('"') && v.endsWith('"')) || (v.startsWith("'") && v.endsWith("'"))) {
+    v = v.slice(1, -1);
+  }
+  return v || undefined;
+}
+
 /** Check if running as a compiled binary */
 export function isCompiled(): boolean {
   try {
@@ -102,7 +117,7 @@ function getVaultSkillsDir(): string {
  * Soul-Brews-Studio/arra-oracle-skills-archive on 2026-08-22, leaving only a
  * MOVED.md breadcrumb. Kept so a future retirement works without re-plumbing.
  */
-function resolveSkillDir(skillName: string): string {
+export function resolveSkillDir(skillName: string): string {
   const shelf = join(getPublicSkillsDir(), skillName);
   if (existsSync(shelf)) return shelf;
   const vaultRoot = getVaultSkillsDir();
@@ -128,6 +143,9 @@ export async function discoverSkills(): Promise<Skill[]> {
         const hiddenMatch = skillMd.match(/hidden:\s*(true|yes)/i);
         const secretMatch = skillMd.match(/secret:\s*(true|yes)/i);
         const zombieMatch = skillMd.match(/zombie:\s*(true|yes)/i);
+        const deprecatedMatch = skillMd.match(/deprecated:\s*(true|yes)/i);
+        const deprecatedMessage = extractField(skillMd, 'deprecated-message');
+        const supersededBy = extractField(skillMd, 'superseded-by');
         skills.push({
           name,
           description: extractDescription(skillMd),
@@ -135,6 +153,9 @@ export async function discoverSkills(): Promise<Skill[]> {
           ...(hiddenMatch ? { hidden: true } : {}),
           ...(secretMatch ? { secret: true } : {}),
           ...(zombieMatch ? { zombie: true } : {}),
+          ...(deprecatedMatch ? { deprecated: true } : {}),
+          ...(deprecatedMessage ? { deprecatedMessage } : {}),
+          ...(supersededBy ? { supersededBy } : {}),
         });
       }
     }
@@ -181,6 +202,9 @@ export async function discoverSkills(): Promise<Skill[]> {
       const hiddenMatch = content.match(/hidden:\s*(true|yes)/i);
       const secretMatch = content.match(/secret:\s*(true|yes)/i);
       const zombieMatch = content.match(/zombie:\s*(true|yes)/i);
+      const deprecatedMatch = content.match(/deprecated:\s*(true|yes)/i);
+      const deprecatedMessage = extractField(content, 'deprecated-message');
+      const supersededBy = extractField(content, 'superseded-by');
       skills.push({
         name,
         description: extractDescription(content),
@@ -188,6 +212,9 @@ export async function discoverSkills(): Promise<Skill[]> {
         ...(hiddenMatch ? { hidden: true } : {}),
         ...(secretMatch ? { secret: true } : {}),
         ...(zombieMatch ? { zombie: true } : {}),
+        ...(deprecatedMatch ? { deprecated: true } : {}),
+        ...(deprecatedMessage ? { deprecatedMessage } : {}),
+        ...(supersededBy ? { supersededBy } : {}),
       });
     }
   }

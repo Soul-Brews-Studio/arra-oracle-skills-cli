@@ -41,6 +41,7 @@ import { registerAwaken } from './commands/awaken.js';
 import { registerXray } from './commands/xray.js';
 import { registerShortcut } from './commands/shortcut.js';
 import { registerContacts } from './commands/contacts.js';
+import { registerDeprecate } from './commands/deprecate.js';
 
 const VERSION = pkg.version;
 
@@ -62,5 +63,6 @@ registerAwaken(program, VERSION);
 registerXray(program, VERSION);
 registerShortcut(program);
 registerContacts(program);
+registerDeprecate(program);
 
 program.parse();

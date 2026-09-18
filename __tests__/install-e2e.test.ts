@@ -139,7 +139,7 @@ import { makeInstallFixture, listSkillDirs } from "./helpers/install-fixture";
       });
 
       const installed = await listSkillDirs(SKILLS_DIR);
-      const fullSkills = allSkills.filter(s => !labOnly.includes(s.name) && !minimalOnly.includes(s.name) && !s.secret && !s.zombie);
+      const fullSkills = allSkills.filter(s => !labOnly.includes(s.name) && !minimalOnly.includes(s.name) && !s.secret && !s.zombie && !s.deprecated);
       // On mismatch, name the drift — a bare count diff is undebuggable on CI.
       const fullNames = new Set(fullSkills.map((s) => s.name));
       expect({
@@ -152,7 +152,7 @@ import { makeInstallFixture, listSkillDirs } from "./helpers/install-fixture";
     it("every full-profile skill has a directory", async () => {
       const allSkills = await discoverSkills();
       const installed = await listSkillDirs(SKILLS_DIR);
-      const fullSkills = allSkills.filter(s => !labOnly.includes(s.name) && !minimalOnly.includes(s.name) && !s.secret && !s.zombie);
+      const fullSkills = allSkills.filter(s => !labOnly.includes(s.name) && !minimalOnly.includes(s.name) && !s.secret && !s.zombie && !s.deprecated);
 
       for (const skill of fullSkills) {
         expect(installed).toContain(skill.name);
@@ -252,7 +252,7 @@ import { makeInstallFixture, listSkillDirs } from "./helpers/install-fixture";
       });
 
       const allSkills = await discoverSkills();
-      const fullSkills = allSkills.filter(s => !labOnly.includes(s.name) && !minimalOnly.includes(s.name) && !s.secret && !s.zombie);
+      const fullSkills = allSkills.filter(s => !labOnly.includes(s.name) && !minimalOnly.includes(s.name) && !s.secret && !s.zombie && !s.deprecated);
       let skills = await listSkillDirs(SKILLS_DIR);
       // On mismatch, name the drift — a bare count diff is undebuggable on CI.
       const fullNames = new Set(fullSkills.map((s) => s.name));
@@ -329,7 +329,7 @@ import { makeInstallFixture, listSkillDirs } from "./helpers/install-fixture";
       });
 
       const installed = await listSkillDirs(SKILLS_DIR);
-      const excludedCount = allSkills.filter(s => s.secret || s.zombie).length;
+      const excludedCount = allSkills.filter(s => s.secret || s.zombie || s.deprecated).length;
       const labCount = labOnly.filter(s => allSkills.some(sk => sk.name === s)).length;
       const minimalOnlyCount = minimalOnly.filter(s => allSkills.some(sk => sk.name === s)).length;
       const expectedCount = allSkills.length - labCount - minimalOnlyCount - excludedCount;
@@ -355,7 +355,7 @@ import { makeInstallFixture, listSkillDirs } from "./helpers/install-fixture";
       });
 
       const installed = await listSkillDirs(SKILLS_DIR);
-      const excludedCount = allSkills.filter(s => s.secret || s.zombie).length;
+      const excludedCount = allSkills.filter(s => s.secret || s.zombie || s.deprecated).length;
       const minimalOnlyCount = minimalOnly.filter(s => allSkills.some(sk => sk.name === s)).length;
       expect(installed.length).toBe(allSkills.length - excludedCount - minimalOnlyCount);
       for (const name of minimalOnly) {
@@ -379,7 +379,7 @@ import { makeInstallFixture, listSkillDirs } from "./helpers/install-fixture";
 
       const allSkills = await discoverSkills();
       let installed = await listSkillDirs(SKILLS_DIR);
-      const excludedCount = allSkills.filter(s => s.secret || s.zombie).length;
+      const excludedCount = allSkills.filter(s => s.secret || s.zombie || s.deprecated).length;
       const labCount = labOnly.filter(s => allSkills.some(sk => sk.name === s)).length;
       const minimalOnlyCount = minimalOnly.filter(s => allSkills.some(sk => sk.name === s)).length;
       const fullCount = allSkills.length - labCount - minimalOnlyCount - excludedCount;

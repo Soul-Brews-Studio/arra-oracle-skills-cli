@@ -28,6 +28,7 @@ async function computePreviewSkillNames(
   const allNames = all.map((s) => s.name);
   const secretNames = all.filter((s) => s.secret).map((s) => s.name);
   const zombieNames = all.filter((s) => s.zombie).map((s) => s.name);
+  const deprecatedNames = all.filter((s) => s.deprecated).map((s) => s.name);
 
   // -s without explicit --profile: additive mode — show the explicit picks.
   if (options.skill && options.skill.length > 0 && !profileExplicit) {
@@ -39,9 +40,10 @@ async function computePreviewSkillNames(
     allNames,
     secretNames,
     zombieNames,
+    deprecatedNames,
   );
   const profileSkills = resolved ?? allNames.filter(
-    (s) => !secretNames.includes(s) && !zombieNames.includes(s),
+    (s) => !secretNames.includes(s) && !zombieNames.includes(s) && !deprecatedNames.includes(s),
   );
   const extras = options.skill || [];
   return [...new Set([...profileSkills, ...extras])];
@@ -50,7 +52,8 @@ async function computePreviewSkillNames(
 export function registerInstall(program: Command, version: string) {
   program
     .command('install', { isDefault: true })
-    .description('Install Oracle skills to agents')
+    .alias('add')
+    .description('Install Oracle skills to agents (alias: add — matches `npx skills add <repo> --skill=<name>`)')
     .option('-g, --global', 'Install to user directory instead of project')
     // #331: -l is explicit-local symmetric to -g. No flag still defaults to local
     // for back-compat. Conflict with -g caught below.

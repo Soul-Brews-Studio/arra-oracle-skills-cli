@@ -21,6 +21,7 @@
         "./skills/create-shortcut",
         "./skills/dig",
         "./skills/feel",
+        "./skills/find-root-cause",
         "./skills/forward",
         "./skills/go",
         "./skills/incubate",

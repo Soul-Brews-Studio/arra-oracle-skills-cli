@@ -404,7 +404,21 @@ export async function installSkills(
   let skillsToInstall = allSkills;
   let profileSkillNames: string[] | null = null;
 
-  if (options.profile) {
+  // #458 root cause: this branch used to ask `if (options.profile)`, but commander
+  // gives --profile a DEFAULT of 'minimal', so options.profile is always truthy and
+  // the additive `-s` branch below was unreachable. `install -s psi` therefore
+  // installed psi PLUS the seven minimal skills, every time.
+  //
+  // The signal needed already existed — profileExplicit (#285) is computed in
+  // install.ts and passed in — it was simply never consulted here, only further
+  // down for profile alignment. The question is not "is there a profile?" but
+  // "did the user ask for one?": a profile the user typed wins; a profile that is
+  // only commander's default loses to explicitly named skills.
+  const profileRequested =
+    !!options.profile &&
+    (options.profileExplicit === true || !(options.skills && options.skills.length > 0));
+
+  if (profileRequested) {
     const allNames = allSkills.map((s) => s.name);
     const secretNames = allSkills.filter((s) => s.secret).map((s) => s.name);
     const zombieNames = allSkills.filter((s) => s.zombie).map((s) => s.name);

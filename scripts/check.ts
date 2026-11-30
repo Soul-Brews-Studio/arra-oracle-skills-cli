@@ -15,7 +15,19 @@ const sh = (cmd: string) => async () => (await $`sh -c ${cmd}`.quiet().nothrow()
 
 const gates: Gate[] = [
   { name: 'compile (validate skills + regenerate manifest)', run: sh('bun scripts/compile.ts') },
-  { name: 'manifest committed and current', run: sh('git diff --exit-code .claude-plugin/marketplace.json') },
+  // Same correction as the README gate below: asserts the manifest MATCHES DISK, not
+  // that it is committed. CI runs on a clean checkout, where `git diff --exit-code` is a
+  // valid drift check; locally it fires on a manifest you legitimately just regenerated
+  // and have not committed yet — which is every run where you added a skill, i.e. exactly
+  // when you need the other seven gates.
+  {
+    name: 'manifest matches disk',
+    run: sh(
+      'cp .claude-plugin/marketplace.json /tmp/mp-before.json && ' +
+      'bun scripts/compile.ts >/dev/null && ' +
+      'diff -q /tmp/mp-before.json .claude-plugin/marketplace.json',
+    ),
+  },
   // Asserts the GENERATED regions match disk, not that README.md is unmodified.
   // Comparing against git flagged any hand-edited prose — a false alarm every time
   // someone improved the Install section, which is most of why a local gate gets

@@ -65,9 +65,14 @@ bunx --bun github:Soul-Brews-Studio/arra-oracle-skills-cli#alpha install -g -y -
 Which to use: **`npx skills` unless you need something it lacks.** It is the path this
 repo is tested against on every push, it installs skills from *any* repo rather than only
 ours, and it keeps a lockfile. Ours adds profiles (`minimal` / `standard` / `full` / `lab`),
-`uninstall` with orphan cleanup, and agents Vercel's CLI has no entry for — of our 21,
-`npx skills` writes a dedicated directory for 9 and not for 12, though it serves several of
-those 12 through the shared store instead.
+`uninstall` with orphan cleanup, and the handful of agents it does not reach.
+
+How big that handful is was measured, not guessed: for **16 of our 21 agents the two
+installers write the same directory**, 3 differ where ours is the one the agent's own docs
+or a real install confirm (codex, cline, hermes), and 2 are agents `npx skills` has no
+entry for at all (aider, thclaws). Every row, with the probe that produced it, is in
+[`docs/AGENT-PATHS.md`](docs/AGENT-PATHS.md) — and the exercise found more wrong
+destinations on our side than on theirs.
 
 <details>
 <summary>Our CLI's flags, other agents, updating</summary>
@@ -239,8 +244,6 @@ Switch anytime: `/go standard`, `/go full`, `/go lab`
 
 <!-- profiles:end -->
 
-Switch anytime: `/go standard`, `/go full`, `/go lab`
-
 ## CLI
 
 ```
@@ -282,8 +285,9 @@ toolchain, or this repo to be useful (see the day-one test in `CLAUDE.md`).
 
 ```
   ok   compile (validate skills + regenerate manifest)
-  ok   manifest committed and current
-  ok   README regenerated from disk
+  ok   manifest matches disk
+  ok   profiles match skill tiers
+  ok   README generated sections match disk
   ok   no untracked generated artifacts
   ok   skill scripts executable (mode 100755)
   ok   no build junk tracked under skills/
@@ -291,18 +295,26 @@ toolchain, or this repo to be useful (see the day-one test in `CLAUDE.md`).
   ok   tests (unit + e2e)
   ok   registry snapshot fresh
 
-✨ 9/9 gates pass — safe to open a PR against alpha
+✨ 10/10 gates pass — safe to open a PR against alpha
 ```
 
-Two of these exist because something got through:
+Three of these exist because something got through:
 
-- **`manifest committed and current`** — `.claude-plugin/marketplace.json` is generated
-  from `skills/`, and CI fails on drift, so it must be committed alongside the skill.
+- **`manifest matches disk`** — `.claude-plugin/marketplace.json` is generated from
+  `skills/`, and CI fails on drift, so it must be committed alongside the skill. The gate
+  asserts it matches *disk*, not that it is committed: on a clean CI checkout those are the
+  same thing, but locally the "committed" wording fired on every manifest you had just
+  legitimately regenerated — which is exactly the run where you need the other nine.
+- **`profiles match skill tiers`** — profile membership is declared in each skill's own
+  `tier:` frontmatter and `src/profiles.generated.ts` is derived from it. Two independent
+  lists had to agree and nothing made them, so `about-oracle` was once demoted out of
+  `standard` while staying in `minimal`, and `install -p standard` silently dropped a skill
+  that `install -p minimal` ships. A tier is now a FLOOR, so the ladder cannot be false.
 - **`no build junk tracked under skills/`** — four `__pycache__/*.pyc` files reached a
   published release through one `git add -A`. Everything under `skills/` is copied onto a
   user's disk verbatim, so anything stray there ships.
 
-A tenth check runs only in CI: **`npx skills install (README path)`** installs this repo
+An eleventh check runs only in CI: **`npx skills install (README path)`** installs this repo
 the way the first line of this README tells a stranger to, in a throwaway HOME, and
 asserts every shelf skill lands and reaches the lockfile. Run it yourself with
 `bun run verify:npx`. It clones from GitHub, so it tests the pushed branch rather than

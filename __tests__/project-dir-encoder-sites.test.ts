@@ -54,6 +54,12 @@ test('every site that builds a projects/ path honours CLAUDE_CONFIG_DIR', () => 
   const hits: string[] = [];
   for (const file of sources()) {
     if (file.startsWith('__tests__/')) continue;
+    // `docs/` holds design notes and post-mortems that QUOTE the old, wrong code on
+    // purpose — e.g. docs/rrr-cross-runtime-plan.md citing `$HOME/.claude/projects/...`
+    // as the behaviour it replaces. A document describing a defect is evidence, not a
+    // site that builds the path. The guard is about code that RUNS; keeping docs in
+    // scope would force us to censor the record of our own bugs.
+    if (file.startsWith('docs/')) continue;
     for (const [n, line] of readFileSync(join(ROOT, file), 'utf8').split('\n').entries()) {
       // Both spellings: a literal `.claude/projects` path, and the segment form
       // `".claude", "projects"` that os.path.join / path.join take. The second is how

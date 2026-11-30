@@ -8,7 +8,7 @@
  * generated VFS module. In dev mode, skills are read from disk.
  */
 
-import { existsSync, readdirSync, mkdirSync, writeFileSync } from 'fs';
+import { chmodSync, existsSync, readdirSync, mkdirSync, writeFileSync } from 'fs';
 import { join, dirname } from 'path';
 import type { Skill } from './types.js';
 
@@ -284,6 +284,36 @@ function walkDirRelative(dir: string, base: string): string[] {
 }
 
 /** Write all files from a skill to a destination directory */
+/**
+ * Write a skill's virtual files to disk with the right modes (#512, @mangsriso).
+ *
+ * The compiled VFS carries content but not permissions, and the old inline loop called
+ * `writeFileSync(fullPath, content)` with no mode at all — so a `scripts/*.py` installed
+ * from a compiled binary landed non-executable and failed with "permission denied" despite
+ * a correct shebang. CLAUDE.md requires +x on skill scripts; nothing enforced it on this path.
+ *
+ * Everything is normalised to 0644 first, including files that already exist, so a
+ * reinstall cannot leave a stale execute bit on a document or on a script that has since
+ * lost its shebang. Only `scripts/` files that actually start with `#!` get 0755.
+ */
+export function writeVfsTree(files: Map<string, string>, destDir: string): void {
+  for (const [relPath, content] of files) {
+    const fullPath = join(destDir, relPath);
+    const dir = dirname(fullPath);
+    if (!existsSync(dir)) {
+      mkdirSync(dir, { recursive: true });
+    }
+    writeFileSync(fullPath, content, { mode: 0o644 });
+    // `mode` only applies when writeFileSync CREATES the file; an existing one keeps
+    // whatever it had, which is why this is a separate call and not just the option.
+    chmodSync(fullPath, 0o644);
+    const normalized = relPath.replaceAll('\\', '/');
+    if (normalized.startsWith('scripts/') && content.startsWith('#!')) {
+      chmodSync(fullPath, 0o755);
+    }
+  }
+}
+
 export async function writeSkillToDir(
   skillName: string,
   destDir: string
@@ -293,14 +323,7 @@ export async function writeSkillToDir(
     const files = vfs.get(skillName);
     if (!files) return;
 
-    for (const [relPath, content] of files) {
-      const fullPath = join(destDir, relPath);
-      const dir = dirname(fullPath);
-      if (!existsSync(dir)) {
-        mkdirSync(dir, { recursive: true });
-      }
-      writeFileSync(fullPath, content);
-    }
+    writeVfsTree(files, destDir);
     return;
   }
 

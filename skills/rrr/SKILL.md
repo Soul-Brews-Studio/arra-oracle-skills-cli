@@ -313,6 +313,36 @@ Announce absolute paths only:
 📊 Metrics row:    <absolute path>
 ```
 
+## Runtime scripts (#512, @mangsriso)
+
+Six scripts under `scripts/` back the evidence-bound parts of the flow. They are
+host-agnostic by construction — each takes explicit arguments and prints JSON, so the
+shared flow above never has to know where a transcript lives.
+
+| script | what it answers |
+|---|---|
+| `rrr-bind.py` | which persisted session am I, and is it a root or a subagent |
+| `rrr-manifest.py` | the private capture manifest: add, mutate, review candidates |
+| `rrr-redact.py` | strip secrets before anything leaves the machine |
+| `rrr-receipt.py` | validate a receipt against what actually happened |
+| `rrr-finish.py` | `--preview` the closeout; refuses rather than guesses |
+| `rrr-cleanup.py` | the same, for cleanup |
+| `session-clock.py` | timestamps from the transcript, for `--bg` (Claude Code adapter) |
+
+**`rrr-bind.py` is the one that changed the design.** It asks the host for the session by
+*identity* rather than by reconstructing a storage path. Every other site in this repo
+derived the location by hand, and most derived it wrong — #490, #516, #522 and #529, each
+one silent, because a path that is wrong simply does not exist and the lookup returns
+nothing rather than raising. Binding by identity cannot have that bug.
+
+Where that identity actually lives is the host's business, not this flow's:
+see [HOSTS.md](HOSTS.md).
+
+Details: [references/manifest.md](references/manifest.md),
+[references/oracle-receipts.md](references/oracle-receipts.md),
+[references/finish-cleanup-preview.md](references/finish-cleanup-preview.md).
+Design notes and the cross-runtime delta: `docs/rrr-cross-runtime-*.md`.
+
 ## Rules
 
 - Default execution mode is the no-flag path — behaviorally identical to `--fg`: `date` + git evidence only, never a session clock.

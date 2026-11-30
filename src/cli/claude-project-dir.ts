@@ -28,6 +28,12 @@
  * Windows (`C:\Users\...`) is #490's other half: `\` and `:` are mapped for the same
  * reason, and are likewise unverified against a real Windows key. If a Windows user
  * reports a miss, that is the line to fix — with their key pasted in.
+ *
+ * Do not "correct" this rule to match a third party's description of it. `cursor/plugins`
+ * documents the same key in `docs/harness/claude-code.md` as folding only `/` and `.`,
+ * which is narrower than what the live keys show: real keys keep `_` and upper case (so
+ * folding them would break 15 directories on this machine alone) and also fold `:`, `\`
+ * and space. Their doc is a summary, not the rule; the 2,738 keys above are the rule.
  */
 const SEPARATORS = /[/.\\: \t]/g;
 

@@ -127,3 +127,30 @@ often enough on their own.
 
 All fallbacks are explicit. A missing capability must never look like successful mining
 or a still-running background job.
+
+## Binding — `scripts/rrr-bind.py` (#512, @mangsriso)
+
+The reference implementation of "find my persisted session", for the Claude Code and
+Codex adapters. It resolves by **session id**, never by rebuilding an encoded directory
+name:
+
+```python
+claude_root = Path(env.get("CLAUDE_CONFIG_DIR", home / ".claude"))
+yield from (claude_root / "projects").glob(f"**/{session_id}.jsonl")
+
+codex_root = Path(env.get("CODEX_HOME", home / ".codex"))
+yield from (codex_root / "sessions").glob(f"**/*{session_id}.jsonl")
+```
+
+Two properties worth keeping in any other adapter:
+
+- **It honours the config-dir override.** `~/.claude` is only the default; Claude Code
+  reads `CLAUDE_CONFIG_DIR`, and Codex reads `CODEX_HOME`. A hardcoded home is #506.
+- **It never spells the directory name.** The encoded project-dir name has been written
+  by hand in this repo at least eleven times and was wrong in most of them (#490, #516,
+  #522, #529). Globbing for the id removes the chance to be wrong. If your harness has
+  no id to glob for, say `evidence: none` — do not guess a path.
+
+It reports `session_kind` (root vs subagent), `resumed`, `compacted` and `truncated`
+alongside the timestamps, so a retrospective can say which parts of the record it is
+missing instead of quietly summarising a truncated transcript.

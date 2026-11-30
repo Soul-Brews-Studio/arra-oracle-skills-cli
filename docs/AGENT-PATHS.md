@@ -143,7 +143,7 @@ installed on any machine checked here, so this is measured from the vendor's
 documentation, not from a running agent — but the documentation is now unambiguous
 and both candidate paths are in it.
 
-### A fourth bug of the same family: detection, not destination
+### Two more of the same family: detection, not destination
 
 Measuring Antigravity turned up one more, found by listing every agent's
 `globalSkillsDir` and `detectInstalled()` against this machine:
@@ -159,6 +159,21 @@ antigravity   DIR-EXISTS  parent-yes  detected   ~/.gemini/config/skills
 home: Antigravity creates `antigravity-acp/`, `antigravity-cli/` and `config/` inside
 it. So a plain `install -g` wrote a skills directory *and* TOML command stubs for an
 agent that is not on the box, and reported success.
+
+**Windsurf, the same shape, a different cause.** `~/.codeium` is Codeium's directory,
+shared by the Windsurf editor, the Codeium editor plugins and anything that writes an MCP
+config. `~/.codeium/windsurf/` on this machine holds exactly one file —
+`mcp_config.json`, 278 bytes, written 2026-10-17 11:58, the same minute as
+`~/.gemini/settings.json` and `~/.copilot/mcp-config.json.rea.backup`, so one MCP
+installer created all three — and Windsurf is not installed: no app bundle, no binary.
+`windsurfInstalled()` now asks for the binary, the app bundle in either Applications
+folder, or any entry in that directory that is not an MCP config. That last test is
+deliberately about shape rather than a list of directory names Windsurf is supposed to
+create: naming those would be the same guessing that produced the zed, kilo and
+antigravity bugs.
+
+By contrast `~/.copilot` passes on evidence: 19 process logs, the newest from 2026-11-28.
+Copilot CLI really runs here, so that row is a true positive and was left alone.
 
 The destination was never wrong — `~/.gemini/skills` is Gemini CLI's own path. Only the
 question "is it here?" was, which is the same class of failure read from the other end:

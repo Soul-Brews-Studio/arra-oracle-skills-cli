@@ -1,6 +1,6 @@
 # arra-oracle-skills-cli
 
-27 skills for AI coding agents — persistent memory, session awareness, and collaborative tools.
+29 skills for AI coding agents — persistent memory, session awareness, and collaborative tools.
 
 ## Install
 
@@ -64,7 +64,7 @@ Which to use: `npx skills` if you want skills; our CLI if you want a *set* of th
 
 <!-- skills:start -->
 
-📚 **27 skills**
+📚 **29 skills**
 
 | # | Skill | Type | Description |
 |---|-------|------|-------------|
@@ -75,26 +75,28 @@ Which to use: `npx skills` if you want skills; our CLI if you want a *set* of th
 | 5 | **create-shortcut** | skill | Create local skills as shortcuts |
 | 6 | **dig** | skill | Mine Claude Code sessions |
 | 7 | **evolution** | skill | Learn a codebase by reading what CHANGED |
-| 8 | **feel** | skill | Capture how the system feels |
-| 9 | **find-root-cause** | skill | Trace the root cause of a problem |
-| 10 | **forward** | skill | Hand off the current session to the next one |
-| 11 | **go** | skill | Manage Oracle skills |
-| 12 | **incubate** | skill | Clone or create repos for active development |
-| 13 | **learn** | skill + subagent | Explore a codebase with parallel Haiku… |
-| 14 | **oracle-cheatsheet** | skill | Generate a copy-paste cheat sheet from the… |
-| 15 | **oracle-family-scan** | skill + code | Oracle Family Registry |
-| 16 | **oracle-prism** | skill | Multi-perspective analysis |
-| 17 | **philosophy** | skill | Display Oracle philosophy |
-| 18 | **project** | skill + code | Clone and track external repos |
-| 19 | **psi** | skill | Attach a code repo's ψ vault to a caretaker… |
-| 20 | **recap** | skill + code | Session orientation and awareness |
-| 21 | **resonance** | skill | Capture a resonance moment |
-| 22 | **round-table** | skill + code | Convene a Round Table (โต๊ะกลม): 3–8 souls |
-| 23 | **rrr** | skill | Create a session retrospective with an AI… |
-| 24 | **soul** | skill + code | Bring an Oracle into the current repo |
-| 25 | **trace** | skill | Find projects, code, and knowledge across… |
-| 26 | **where-we-are** | skill | Session awareness |
-| 27 | **who-are-you** | skill | Know ourselves |
+| 8 | **fearless** | skill | Turn "I am afraid to do this" into a list of… |
+| 9 | **feel** | skill | Capture how the system feels |
+| 10 | **find-root-cause** | skill | Trace the root cause of a problem |
+| 11 | **forward** | skill | Hand off the current session to the next one |
+| 12 | **go** | skill | Manage Oracle skills |
+| 13 | **incubate** | skill | Clone or create repos for active development |
+| 14 | **learn** | skill + subagent | Explore a codebase with parallel Haiku… |
+| 15 | **oracle-cheatsheet** | skill | Generate a copy-paste cheat sheet from the… |
+| 16 | **oracle-family-scan** | skill + code | Oracle Family Registry |
+| 17 | **oracle-prism** | skill | Multi-perspective analysis |
+| 18 | **philosophy** | skill | Display Oracle philosophy |
+| 19 | **project** | skill + code | Clone and track external repos |
+| 20 | **psi** | skill | Attach a code repo's ψ vault to a caretaker… |
+| 21 | **recap** | skill + code | Session orientation and awareness |
+| 22 | **resonance** | skill | Capture a resonance moment |
+| 23 | **round-table** | skill + code | Convene a Round Table (โต๊ะกลม): 3–8 souls |
+| 24 | **rrr** | skill | Create a session retrospective with an AI… |
+| 25 | **soul** | skill + code | Bring an Oracle into the current repo |
+| 26 | **trace** | skill | Find projects, code, and knowledge across… |
+| 27 | **trinity** | skill | Retire something properly |
+| 28 | **where-we-are** | skill | Session awareness |
+| 29 | **who-are-you** | skill | Know ourselves |
 
 <!-- skills:end -->
 
@@ -106,8 +108,8 @@ Which to use: `npx skills` if you want skills; our CLI if you want a *set* of th
 |---------|-------|--------|
 | **minimal** | 7 | `about-oracle`, `forward`, `go`, `recap`, `rrr`, `trace`, `who-are-you` |
 | **standard** | 22 | `about-oracle`, `awaken`, `bampenpien`, `bud`, `create-shortcut`, `dig`, `feel`, `forward`, `go`, `incubate`, `learn`, `oracle-cheatsheet`, `oracle-family-scan`, `oracle-prism`, `oracle-write-complete-book`, `psi`, `recap`, `resonance`, `rrr`, `trace`, `where-we-are`, `who-are-you` |
-| **full** | 30 | all except `dream`, `fyi`, `watch` |
-| **lab** | 33 | all |
+| **full** | 32 | all except `dream`, `fyi`, `watch` |
+| **lab** | 35 | all |
 
 Switch anytime: `/go standard`, `/go full`, `/go lab`
 

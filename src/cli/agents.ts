@@ -1,6 +1,7 @@
 import { homedir } from 'os';
 import { join } from 'path';
 import { existsSync, readdirSync } from 'fs';
+import { AGENTS_HOME, AGENTS_SKILLS_DIR } from './skill-lock.js';
 import { execSync } from 'child_process';
 import type { AgentConfig, AgentType } from './types.js';
 import { claudeConfigDir } from './claude-config-dir.js';
@@ -114,8 +115,15 @@ export const agents: Record<AgentType, AgentConfig> = {
     name: 'amp',
     displayName: 'Amp',
     skillsDir: '.agents/skills',
-    globalSkillsDir: join(home, '.config/agents/skills'),
-    detectInstalled: () => existsSync(join(home, '.config/amp')),
+    // `~/.agents/skills` is the AGENTS.md-convention shared store, not a private Amp dir:
+    // Vercel's `npx skills` writes skills there and ~20 agents read it directly (only Claude
+    // Code gets a symlink). We pointed at `~/.config/agents/skills` instead, which does not
+    // exist on any machine checked — so `install -g --agent amp` wrote where nothing reads.
+    // Installing here means sharing, so the installer also records what it put there in
+    // `~/.agents/.skill-lock.json`; see src/cli/skill-lock.ts for why an unrecorded write
+    // is an orphan.
+    globalSkillsDir: AGENTS_SKILLS_DIR,
+    detectInstalled: () => existsSync(join(home, '.config/amp')) || existsSync(AGENTS_HOME),
   },
   kilo: {
     name: 'kilo',

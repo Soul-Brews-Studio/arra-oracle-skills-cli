@@ -17,8 +17,14 @@ import {
   getPublicSkillsDir,
   extractDescription,
   frontmatterOf,
+  findPackageRoot,
 } from './skill-source.js';
 import pkg from '../../package.json' with { type: 'json' };
+import { AGENTS_SKILLS_DIR, updateSkillLock } from './skill-lock.js';
+
+/** Repo root when running from a checkout; a compiled binary has no git repo and the
+ *  lock entry then simply carries no commit/hash rather than a fabricated one. */
+const REPO_ROOT = findPackageRoot();
 
 /**
  * True when a local skills target IS this repo's own public shelf (skills/).
@@ -825,6 +831,21 @@ export async function installSkills(
     };
     await Bun.write(join(targetDir, '.arra-oracle-skills.json'), JSON.stringify(manifest, null, 2));
 
+    // `~/.agents/skills` is shared with Vercel's `npx skills` and read directly by ~20
+    // agents. Writing a skill in without a lock entry makes an orphan: `npx skills ls`
+    // will not list it, `update` will not refresh it, `remove` will not take it away.
+    // Only our own entries are touched; everyone else's are left byte-exact.
+    if (targetDir === AGENTS_SKILLS_DIR) {
+      try {
+        const { written, removed } = updateSkillLock(installedOnDisk, { repoRoot: REPO_ROOT });
+        p.log.info(`Recorded ${written} skill(s) in ~/.agents/.skill-lock.json${removed ? `, dropped ${removed} stale` : ''}`);
+      } catch (err) {
+        // A lock we cannot write is not a reason to fail an install that already succeeded —
+        // but it IS the orphan condition, so say so rather than passing silently.
+        p.log.warn(`Installed, but could not update ~/.agents/.skill-lock.json: ${(err as Error).message}`);
+      }
+    }
+
     // Write human-readable VERSION.md for agents to report
     const versionMd = `# Oracle Skills
 
@@ -1118,6 +1139,23 @@ export async function uninstallSkills(
     if (skipped > 0) {
       p.log.info(`${agent.displayName}: skipped ${skipped} external skills`);
     }
+
+    // Same contract on the way out: leaving our entry behind would make the lock
+    // describe a directory that is gone.
+    if (targetDir === AGENTS_SKILLS_DIR) {
+      try {
+        const stillThere = existsSync(targetDir)
+          ? readdirSync(targetDir, { withFileTypes: true })
+              .filter((d) => d.isDirectory() && !d.name.startsWith('.'))
+              .map((d) => d.name)
+          : [];
+        const { removed: dropped } = updateSkillLock(stillThere.filter((n) => installed.includes(n) && !toRemove.includes(n)), { repoRoot: REPO_ROOT });
+        if (dropped) p.log.info(`Dropped ${dropped} entr${dropped === 1 ? 'y' : 'ies'} from ~/.agents/.skill-lock.json`);
+      } catch (err) {
+        p.log.warn(`Removed, but could not update ~/.agents/.skill-lock.json: ${(err as Error).message}`);
+      }
+    }
+
     agentsProcessed++;
     p.log.success(`${agent.displayName}: removed ${toRemove.length - skipped} skills`);
   }

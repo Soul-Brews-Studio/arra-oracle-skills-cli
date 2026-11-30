@@ -142,15 +142,33 @@ import { makeInstallFixture, listSkillDirs } from "./helpers/install-fixture";
       expect(content).toContain("installer: arra-oracle-skills-cli");
     });
 
-    it("ignores unknown skill names gracefully", async () => {
-      await installSkills([TEST_AGENT], {
-        global: true,
-        skills: ["recap", "nonexistent-skill"],
-        yes: true,
-      });
+    it("installs the valid names and names the unknown one instead of dropping it silently", async () => {
+      // clack writes through process.stdout, not console.warn — capture the stream.
+      const out: string[] = [];
+      const realWrite = process.stdout.write.bind(process.stdout);
+      // @ts-expect-error narrowing the overloaded signature is not worth it in a test
+      process.stdout.write = (chunk: unknown, ...rest: unknown[]) => {
+        out.push(String(chunk));
+        // @ts-expect-error same
+        return realWrite(chunk, ...rest);
+      };
+      try {
+        await installSkills([TEST_AGENT], {
+          global: true,
+          skills: ["recap", "nonexistent-skill"],
+          yes: true,
+        });
+      } finally {
+        process.stdout.write = realWrite;
+      }
 
+      // A typo must not take the rest of the request down with it.
       const installed = await listSkillDirs(SKILLS_DIR);
       expect(installed).toEqual(["recap"]);
+
+      // ...but it must be said out loud. Silence here is how a user ends up believing a
+      // skill is on disk when nothing was written.
+      expect(out.join("")).toContain("nonexistent-skill");
     });
 
     it("does not remove existing skills when adding specific ones", async () => {
@@ -282,6 +300,37 @@ import { makeInstallFixture, listSkillDirs } from "./helpers/install-fixture";
 
       const remaining = await listSkillDirs(SKILLS_DIR);
       expect(remaining.length).toBe(0);
+    });
+
+    it("leaves a foreign skill alone when its BODY mentions the installer marker", async () => {
+      // `uninstall` with no -s deletes every directory isOurSkill() claims. That check used
+      // to be a substring search over the whole SKILL.md, so anyone's skill that merely
+      // DOCUMENTS this CLI — a how-to, a retrospective quoting an install — was claimed and
+      // removed. Data loss, and the user never asked for that directory to be touched.
+      await installSkills([TEST_AGENT], { global: true, yes: true });
+
+      const foreign = join(SKILLS_DIR, "someone-elses-skill");
+      await mkdir(foreign, { recursive: true });
+      await writeFile(
+        join(foreign, "SKILL.md"),
+        [
+          "---",
+          "name: someone-elses-skill",
+          "description: Explains how to install oracle skills.",
+          "---",
+          "",
+          "# /someone-elses-skill",
+          "",
+          "Our skills carry `installer: arra-oracle-skills-cli` in their frontmatter.",
+          "That is how you tell them apart from your own.",
+          "",
+        ].join("\n"),
+      );
+
+      await uninstallSkills([TEST_AGENT], { global: true, yes: true });
+
+      expect(existsSync(foreign)).toBe(true);
+      expect(await listSkillDirs(SKILLS_DIR)).toEqual(["someone-elses-skill"]);
     });
   });
 

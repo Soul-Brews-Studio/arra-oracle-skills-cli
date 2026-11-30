@@ -16,6 +16,7 @@ import {
   isCompiled,
   getPublicSkillsDir,
   extractDescription,
+  frontmatterOf,
 } from './skill-source.js';
 import pkg from '../../package.json' with { type: 'json' };
 
@@ -320,7 +321,11 @@ async function isOurSkill(skillPath: string): Promise<boolean> {
   if (!existsSync(skillMdPath)) return false;
   try {
     const content = await Bun.file(skillMdPath).text();
-    return content.includes('installer: arra-oracle-skills-cli');
+    // Frontmatter only. A substring search over the whole file also matches a skill whose
+    // BODY mentions the marker — a doc about this CLI, a retrospective quoting an install —
+    // and `uninstall` with no `-s` deletes every directory this returns true for. Someone
+    // else's skill is not ours to remove because it talks about us. Same class as #525.
+    return /^installer:\s*arra-oracle-skills-cli(?:\s|$)/m.test(frontmatterOf(content));
   } catch {
     return false;
   }
@@ -399,6 +404,20 @@ export async function installSkills(
   if (allSkills.length === 0) {
     p.log.error('No skills found to install');
     return;
+  }
+
+  // A requested name that matches nothing is a typo, and it used to vanish without a word:
+  // `install -s recap recp` installed recap, printed success, and the user believed /recp
+  // was on disk. Say which name went nowhere.
+  const unknownNames = [...new Set(options.skills || [])].filter(
+    (name) => !allSkills.some((skill) => skill.name === name),
+  );
+  if (unknownNames.length > 0) {
+    // Named, not fatal: the valid names in the same `-s` list still install. Erroring out
+    // would make one typo drop the whole request, which is the opposite overcorrection.
+    p.log.warn(
+      `Unknown skill${unknownNames.length === 1 ? '' : 's'}, skipped: ${unknownNames.join(', ')}`,
+    );
   }
 
   // Resolve profile → skill list, then apply --skill filter

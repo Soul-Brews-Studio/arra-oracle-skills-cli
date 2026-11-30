@@ -59,6 +59,50 @@ export function geminiCliInstalled(
   );
 }
 
+/**
+ * Does `dir` hold anything other than an MCP config file?
+ *
+ * Third-party MCP installers create an agent's dot-dir just to drop a config in it, which
+ * makes "the directory exists" a useless test for "the agent is installed". On this
+ * machine `~/.codeium/windsurf/` contains exactly one file — `mcp_config.json`, 278 bytes,
+ * written 2026-10-17 11:58, the same minute as `~/.gemini/settings.json` and
+ * `~/.copilot/mcp-config.json.rea.backup`, i.e. by one such tool — and Windsurf itself is
+ * not installed at all.
+ *
+ * Deliberately a shape test, not a list of directory names Windsurf is supposed to create:
+ * naming those would be guessing, and this file already carries three bugs that came from
+ * a path nobody had looked at.
+ */
+function hasContentBeyondMcpConfig(dir: string, read: (p: string) => string[] = readdirSync): boolean {
+  try {
+    return read(dir).some((entry) => !/^mcp[_-]?config\.json(\..*)?$/i.test(entry));
+  } catch {
+    return false; // no directory at all
+  }
+}
+
+/**
+ * Is Windsurf really here?
+ *
+ * `~/.codeium` is Codeium's dir, shared by the Windsurf editor, the Codeium editor plugins
+ * and anything that writes an MCP config — so the bare `~/.codeium/windsurf` was the same
+ * false positive as Gemini's: detected, nothing installed, skills written for an agent
+ * that cannot read them.
+ */
+export function windsurfInstalled(
+  probes: {
+    hasBinary?: (bin: string) => boolean;
+    exists?: (path: string) => boolean;
+    read?: (path: string) => string[];
+  } = {},
+): boolean {
+  const hasBinary = probes.hasBinary ?? binaryExists;
+  const exists = probes.exists ?? existsSync;
+  if (hasBinary('windsurf')) return true;
+  if (['/Applications/Windsurf.app', join(home, 'Applications/Windsurf.app')].some(exists)) return true;
+  return hasContentBeyondMcpConfig(join(home, '.codeium/windsurf'), probes.read ?? readdirSync);
+}
+
 function resolveHermesProfile(): string {
   const explicit = process.env.HERMES_ACTIVE_PROFILE || process.env.HERMES_PROFILE;
   if (explicit) return explicit;
@@ -251,7 +295,7 @@ export const agents: Record<AgentType, AgentConfig> = {
     displayName: 'Windsurf',
     skillsDir: '.windsurf/skills',
     globalSkillsDir: join(home, '.codeium/windsurf/skills'),
-    detectInstalled: () => existsSync(join(home, '.codeium/windsurf')),
+    detectInstalled: () => windsurfInstalled(),
   },
   cline: {
     name: 'cline',

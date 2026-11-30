@@ -1,6 +1,6 @@
 # arra-oracle-skills-cli
 
-25 skills for AI coding agents — persistent memory, session awareness, and collaborative tools.
+27 skills for AI coding agents — persistent memory, session awareness, and collaborative tools.
 
 ## Install
 
@@ -47,7 +47,7 @@ bunx --bun github:Soul-Brews-Studio/arra-oracle-skills-cli#alpha install -g -y -
 
 <!-- skills:start -->
 
-📚 **25 skills**
+📚 **27 skills**
 
 | # | Skill | Type | Description |
 |---|-------|------|-------------|
@@ -72,10 +72,12 @@ bunx --bun github:Soul-Brews-Studio/arra-oracle-skills-cli#alpha install -g -y -
 | 19 | **psi** | skill | Attach a code repo's ψ vault to a caretaker… |
 | 20 | **recap** | skill + code | Session orientation and awareness |
 | 21 | **resonance** | skill | Capture a resonance moment |
-| 22 | **rrr** | skill | Create a session retrospective with an AI… |
-| 23 | **trace** | skill | Find projects, code, and knowledge across… |
-| 24 | **where-we-are** | skill | Session awareness |
-| 25 | **who-are-you** | skill | Know ourselves |
+| 22 | **round-table** | skill + code | Convene a Round Table (โต๊ะกลม): 3–8 souls |
+| 23 | **rrr** | skill | Create a session retrospective with an AI… |
+| 24 | **soul** | skill + code | Bring an Oracle into the current repo |
+| 25 | **trace** | skill | Find projects, code, and knowledge across… |
+| 26 | **where-we-are** | skill | Session awareness |
+| 27 | **who-are-you** | skill | Know ourselves |
 
 <!-- skills:end -->
 
@@ -87,8 +89,8 @@ bunx --bun github:Soul-Brews-Studio/arra-oracle-skills-cli#alpha install -g -y -
 |---------|-------|--------|
 | **minimal** | 7 | `about-oracle`, `forward`, `go`, `recap`, `rrr`, `trace`, `who-are-you` |
 | **standard** | 22 | `about-oracle`, `awaken`, `bampenpien`, `bud`, `create-shortcut`, `dig`, `feel`, `forward`, `go`, `incubate`, `learn`, `oracle-cheatsheet`, `oracle-family-scan`, `oracle-prism`, `oracle-write-complete-book`, `psi`, `recap`, `resonance`, `rrr`, `trace`, `where-we-are`, `who-are-you` |
-| **full** | 28 | all except `dream`, `fyi`, `watch` |
-| **lab** | 31 | all |
+| **full** | 30 | all except `dream`, `fyi`, `watch` |
+| **lab** | 33 | all |
 
 Switch anytime: `/go standard`, `/go full`, `/go lab`
 

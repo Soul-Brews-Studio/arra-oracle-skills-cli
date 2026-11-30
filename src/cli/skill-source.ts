@@ -61,6 +61,24 @@ export function extractDescription(content: string): string {
  * stripping matching quotes. Unlike `extractDescription`, this never folds
  * block scalars — deprecation fields are always short one-liners.
  */
+/** The leading `---` block, or '' when a file has none.
+ *
+ *  Flags MUST be read from here and nowhere else. The flag regexes used to scan the
+ *  whole file, so any skill that *documents* the frontmatter keys — a line like
+ *  "`deprecated: true` in frontmatter" inside a table — flagged itself. That is not
+ *  hypothetical: /evolution shipped on 2026-11-30 with a row explaining how to spot a
+ *  retired skill and was immediately dropped from `full` and `lab` by its own
+ *  documentation, with every test still green. */
+export function frontmatterOf(content: string): string {
+  const m = content.match(/^---\r?\n([\s\S]*?)\r?\n---/);
+  return m ? m[1] : '';
+}
+
+/** Read a boolean-ish flag from the frontmatter only. */
+function flagOf(content: string, field: string): boolean {
+  return new RegExp(`^${field}:\\s*(true|yes)\\s*$`, 'im').test(frontmatterOf(content));
+}
+
 function extractField(content: string, field: string): string | undefined {
   const m = content.match(new RegExp(`^${field}:[ \\t]*(.*)$`, 'm'));
   if (!m) return undefined;
@@ -140,12 +158,13 @@ export async function discoverSkills(): Promise<Skill[]> {
       const files = vfs.get(name);
       const skillMd = files?.get('SKILL.md');
       if (skillMd) {
-        const hiddenMatch = skillMd.match(/hidden:\s*(true|yes)/i);
-        const secretMatch = skillMd.match(/secret:\s*(true|yes)/i);
-        const zombieMatch = skillMd.match(/zombie:\s*(true|yes)/i);
-        const deprecatedMatch = skillMd.match(/deprecated:\s*(true|yes)/i);
-        const deprecatedMessage = extractField(skillMd, 'deprecated-message');
-        const supersededBy = extractField(skillMd, 'superseded-by');
+        const hiddenMatch = flagOf(skillMd, 'hidden');
+        const secretMatch = flagOf(skillMd, 'secret');
+        const zombieMatch = flagOf(skillMd, 'zombie');
+        const deprecatedMatch = flagOf(skillMd, 'deprecated');
+        const fm = frontmatterOf(skillMd);
+        const deprecatedMessage = extractField(fm, 'deprecated-message');
+        const supersededBy = extractField(fm, 'superseded-by');
         skills.push({
           name,
           description: extractDescription(skillMd),
@@ -199,12 +218,13 @@ export async function discoverSkills(): Promise<Skill[]> {
     const skillMdPath = join(dir, 'SKILL.md');
     if (existsSync(skillMdPath)) {
       const content = await Bun.file(skillMdPath).text();
-      const hiddenMatch = content.match(/hidden:\s*(true|yes)/i);
-      const secretMatch = content.match(/secret:\s*(true|yes)/i);
-      const zombieMatch = content.match(/zombie:\s*(true|yes)/i);
-      const deprecatedMatch = content.match(/deprecated:\s*(true|yes)/i);
-      const deprecatedMessage = extractField(content, 'deprecated-message');
-      const supersededBy = extractField(content, 'superseded-by');
+      const hiddenMatch = flagOf(content, 'hidden');
+      const secretMatch = flagOf(content, 'secret');
+      const zombieMatch = flagOf(content, 'zombie');
+      const deprecatedMatch = flagOf(content, 'deprecated');
+      const fm = frontmatterOf(content);
+      const deprecatedMessage = extractField(fm, 'deprecated-message');
+      const supersededBy = extractField(fm, 'superseded-by');
       skills.push({
         name,
         description: extractDescription(content),

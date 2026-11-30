@@ -15,6 +15,12 @@ import { $ } from 'bun';
  *
  * Runs the real CLI in a temp cwd — a unit test on the resolver would have passed
  * throughout the bug's life, because the resolver was never the broken part.
+ *
+ * `--agent claude-code` is explicit on purpose. The first version of this test relied on
+ * agent auto-detection, which passes on a laptop with Claude Code installed and installs
+ * NOTHING on a CI runner, so the suite went red for a reason that had nothing to do with
+ * the bug under test. A test whose result depends on what the host happens to have
+ * installed is not testing the code.
  */
 const CLI = join(import.meta.dir, '..', 'src', 'cli', 'index.ts');
 const dirs: string[] = [];
@@ -27,7 +33,7 @@ function freshCwd(): string {
 
 async function installed(args: string[]): Promise<string[]> {
   const cwd = freshCwd();
-  await $`bun ${CLI} install -y ${args}`.cwd(cwd).quiet().nothrow();
+  await $`bun ${CLI} install -y --agent claude-code ${args}`.cwd(cwd).quiet().nothrow();
   const skillsDir = join(cwd, '.claude', 'skills');
   if (!existsSync(skillsDir)) return [];
   return readdirSync(skillsDir, { withFileTypes: true })

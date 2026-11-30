@@ -256,7 +256,16 @@ if (mode === "sync") {
     const o = oracle(resolveSoul(m.soul));
     const rows = rowsFor(o, guest, m.skills, claimed);
     for (const r of rows) if (r.how !== "read") claimed.set(r.skill, o.name);
-    return { member: m, o, rows };
+    // A soul already linked BY HAND that now appears on a roster is adopted: sync writes
+    // by:"sync" over its manifest, and from then on a later sync may unlink it. That is a
+    // change of ownership, so it has to be visible in the plan and not only in the file.
+    const prior = join(guest, ".claude/souls", `${o.name}.json`);
+    let adopts = 0;
+    if (existsSync(prior)) {
+      const pm = JSON.parse(readFileSync(prior, "utf8"));
+      if (pm.by !== "sync") adopts = (pm.links ?? []).length;
+    }
+    return { member: m, o, rows, adopts };
   });
   const desired = new Set(plan.map(p => p.o.name));
 
@@ -279,6 +288,7 @@ if (mode === "sync") {
     const read = p.rows.filter(r => r.how === "read");
     const mark = link ? "+" : "=";
     console.log(`  ${mark} ${p.o.name.padEnd(16)} ${String(link).padStart(3)} link · ${String(already).padStart(3)} keep · ${String(read.length).padStart(3)} read-and-follow${p.member.role ? "   (" + p.member.role + ")" : ""}${p.member.skills ? "   allow-list: " + p.member.skills.join(",") : ""}`);
+    if (p.adopts) console.log(`    @ adopts ${p.adopts} hand-made link(s) — after this, a sync may unlink them`);
     for (const r of read) console.log(`    ~ ${r.skill.padEnd(22)} ${r.why}`);
   }
   for (const c of gone) {

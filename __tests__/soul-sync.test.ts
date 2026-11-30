@@ -203,6 +203,44 @@ describe("sync: a soul that left the roster", () => {
   });
 });
 
+describe("sync: adopting a hand-made link", () => {
+  it("says so in the plan, because ownership changes and a later sync may unlink it", () => {
+    oracleFixture("neo", ["a-tool", "b-tool"]);
+    const guest = guestFixture();
+    expect(run(guest, "link", join(T, "neo-oracle")).code).toBe(0);
+    expect(manifest(guest, "neo").by).toBeUndefined();
+
+    roster(guest, `members:\n  - role: builder\n    soul: ${join(T, "neo-oracle")}\n`);
+    const planned = run(guest, "sync", "--dry-run");
+    expect(planned.out).toContain("adopts 2 hand-made link(s)");
+    expect(planned.out).toContain("a sync may unlink them");
+    // --dry-run still owns nothing: the manifest must still read as hand-made.
+    expect(manifest(guest, "neo").by).toBeUndefined();
+
+    // Apply, and ownership really does move — so the consequence the plan warns about
+    // is the behaviour, not a scare.
+    expect(run(guest, "sync").code).toBe(0);
+    expect(manifest(guest, "neo").by).toBe("sync");
+
+    // Prove the consequence: a second soul takes the roster's place, and neo — which
+    // arrived as a hand-made link — is now sync's to unlink.
+    oracleFixture("pulse", ["pulse-board"]);
+    roster(guest, `members:\n  - role: heartbeat\n    soul: ${join(T, "pulse-oracle")}\n`);
+    const after = run(guest, "sync");
+    expect(after.out).toContain("- neo");
+    expect(links(guest)).toEqual(["pulse-board"]);
+  });
+
+  it("does not claim an adoption when the manifest is already sync's", () => {
+    oracleFixture("neo", ["a-tool"]);
+    const guest = guestFixture();
+    roster(guest, `members:\n  - role: builder\n    soul: ${join(T, "neo-oracle")}\n`);
+    expect(run(guest, "sync").code).toBe(0);
+    const again = run(guest, "sync", "--dry-run");
+    expect(again.out).not.toContain("adopts");
+  });
+});
+
 describe("sync: a skill-name clash", () => {
   it("roster order wins — the later soul gets read-and-follow, the earlier link stands", () => {
     oracleFixture("neo", ["shared"]);

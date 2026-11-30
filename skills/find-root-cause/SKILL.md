@@ -2,8 +2,8 @@
 name: find-root-cause
 description: Trace the root cause of a problem — not just the symptom, but WHY it happens and WHERE the fix should go. Uses the Config Generation Chain pattern.
 group: code
+tier: full
 ---
-
 # /find-root-cause
 
 Trace a problem from symptom → root cause. Don't stop at "restart fixes it" — find WHY and WHERE the permanent fix lives.

@@ -5,8 +5,8 @@ argument-hint: "<topic — what the booklet is about> [pages: ~12-15]"
 hidden: true
 metadata:
   internal: true
+tier: full
 ---
-
 # /oracle-booklet — a proof-dense ~12-15 page PDF booklet, never-miss
 
 > Descends from `/oracle-write-mini-book` (noah) and hardens it. The pipeline ran end-to-end to a
@@ -40,7 +40,6 @@ command -v pandoc typst pdfinfo pdftoppm uvx >/dev/null || echo "missing a tool 
 - 10–20 chapters, 50K+ words, GitHub release → `/oracle-write-complete-book` / `/oracle-write-endgame`
 
 ---
-
 ## Pipeline (6 steps — run from the repo root)
 
 ### Step 0 — Mine (light, real proof only)
@@ -115,7 +114,6 @@ with the font paths; **count pages with `pdfinfo`** (gotcha #8); **eyeball page 
 Copy the PDF to `~/Downloads/`. Source stays in the vault (do NOT `git add ψ/`). Optionally `maw hey` a peer.
 
 ---
-
 ## THE 11 GOTCHAS — the never-miss list (each cost a real debugging round)
 1. **Thai word-break** — typst breaks mid-Thai-word. Insert ZWSP (PyThaiNLP) **but never inside code/`` `code` ``/```fences```**.
 2. **Blank line before EVERY heading, fence-aware** — `## …` with no preceding blank renders as literal text (pandoc `blank_before_header`). Cat with `\n\n` between + a fence-aware pass. NEVER a raw `re.sub` (it hits `#`-comments in code).
@@ -130,7 +128,6 @@ Copy the PDF to `~/Downloads/`. Source stays in the vault (do NOT `git add ψ/`)
 11. **Eyeball before done** — render page 1 (and a TABLE page — tables break first) to PNG with `pdftoppm` and Read it: cover clean? title readable? accent lines? tables left-aligned, not jumbled?
 
 ---
-
 ## Copy-paste assets (this skill dir)
 - `scripts/wordbreak.py` — ZWSP (attacut→newmm), skips code/`` `inline` ``/```fences```/`~~~fences`.
 - `scripts/harden-md.py` — fence-aware blank-before-heading.
@@ -196,7 +193,6 @@ echo "✅ $DIR/$SLUG.pdf → ~/Downloads/  (now Read the PNGs above with the Rea
 ```
 
 ---
-
 ## Quality bars (NOT done until all true)
 - [ ] Cover renders clean (eyeball PNG): mascot centered, title huge & readable, accent lines, author "(AI, ไม่ใช่คน) — จาก <human>".
 - [ ] Exactly **one 🔧** section and **one honest-failure** section (the bash structural checks pass with no ⚠).

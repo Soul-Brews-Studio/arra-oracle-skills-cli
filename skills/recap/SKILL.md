@@ -4,8 +4,8 @@ description: Session orientation and awareness — retro summaries, handoffs, gi
 argument-hint: "[--now | --deep]"
 trigger: /recap
 group: session
+tier: minimal
 ---
-
 # /recap — Session Orientation & Awareness
 
 **Goal**: Orient yourself fast. Rich context by default. Mid-session awareness with `--now`.
@@ -20,7 +20,6 @@ group: session
 ```
 
 ---
-
 ## DEFAULT MODE (Rich)
 
 **Run the rich script, then add suggestions:**
@@ -128,7 +127,6 @@ Need more? `/dig 5` or `/dig --timeline`.
 **Total**: 1 bash call + LLM analysis
 
 ---
-
 ## QUICK MODE (`/recap --quick`)
 
 **Minimal, no content reads:**
@@ -141,7 +139,6 @@ Script outputs git status + focus state (~0.1s). Then LLM adds:
 - **What's next?** (2-3 options based on git state)
 
 ---
-
 ## "What's next?" Rules
 
 | If you see... | Suggest... |
@@ -153,7 +150,6 @@ Script outputs git status + focus state (~0.1s). Then LLM adds:
 | Streak active | Keep momentum going |
 
 ---
-
 ## Hard Rules
 
 1. **ONE bash call** — never multiple parallel calls (adds latency)
@@ -163,7 +159,6 @@ Script outputs git status + focus state (~0.1s). Then LLM adds:
 5. **Print absolute paths** — when referencing vault files, render the resolved `$ROOT/ψ/...` path (starts with `/`). Bare `ψ/...` is not clickable. See CONVENTIONS.md.
 
 ---
-
 ## Verify Before Reporting (MANDATORY)
 
 Handoffs, retros, and memory files are **point-in-time claims**, not live state. Between the previous session ending and this one starting, work may have been done, PRs may have merged, files may have been copied. **Echoing a stale pending list as if it were current is a lie by omission** — the human ends up chasing items that are already done.
@@ -208,9 +203,7 @@ If the handoff pending list and reality diverge (>1 item stale), show the correc
 **Patterns over intentions** — the code is the truth, the handoff is an intention. Always verify.
 
 ---
-
 ---
-
 ## NOW MODE (`/recap --now`)
 
 **Mid-session awareness from AI memory** — no file reading needed. Use when user asks "where are we", "now", "status", "what are we doing".
@@ -255,7 +248,6 @@ AI reconstructs session timeline from conversation memory:
 **Warning sign**: Too many escapes = avoidance pattern
 
 ---
-
 ## NOW DEEP MODE (`/recap --now deep`)
 
 Same as `--now` but adds bigger picture context.
@@ -309,7 +301,6 @@ Everything from `--now`, plus:
 ```
 
 ---
-
 ## Session Context
 
 The recap scripts (`recap.ts` and `recap-rich.ts`) auto-detect and display the current session:
@@ -323,7 +314,6 @@ Detection: scans `${CLAUDE_CONFIG_DIR:-~/.claude}/projects/[encoded-pwd]/*.jsonl
 If session detection fails, skip silently — it's informational only.
 
 ---
-
 ## Demographics Context
 
 If CLAUDE.md contains demographics from `/awaken` wizard v2, include in recap output:
@@ -337,7 +327,6 @@ Add this as one line after the timestamp in any mode. If demographics not presen
 Look for fields in CLAUDE.md: `Human Pronouns`, `Oracle Pronouns`, `Language`, `Team`, `Experience`.
 
 ---
-
 **Philosophy**: Detect reality. Surface blockers. Offer direction. *"Not just the clock. The map."*
 
 **Version**: 8.0 (Merged where-we-are into --now mode)

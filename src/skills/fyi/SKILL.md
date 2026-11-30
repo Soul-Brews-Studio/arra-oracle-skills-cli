@@ -4,8 +4,8 @@ description: Log information for future reference. Use when user says "fyi", "re
 hidden: true
 metadata:
   internal: true
+tier: lab
 ---
-
 # /fyi - Information Log
 
 Log info for future reference, or review/distill existing info.

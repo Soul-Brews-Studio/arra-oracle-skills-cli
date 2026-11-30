@@ -3,8 +3,8 @@ name: feel
 description: "Capture how the system feels — energy, momentum, burnout, breakthrough. Emotional intelligence for Oracle-human collaboration. Use when user says 'feel', 'how are we', 'energy check', 'burnout', 'momentum', or wants emotional awareness of the work."
 argument-hint: "[--deep | --log]"
 group: session
+tier: standard
 ---
-
 # /feel — System Emotional Intelligence
 
 > "Code has no feelings. But the humans writing it do.
@@ -19,7 +19,6 @@ group: session
 ```
 
 ---
-
 ## Step 0: Timestamp
 
 ```bash
@@ -27,7 +26,6 @@ date "+🕐 %H:%M %Z (%A %d %B %Y)"
 ```
 
 ---
-
 ## Quick Pulse (default)
 
 Read the signals and report:
@@ -82,7 +80,6 @@ Sessions (7d): [N]
 ```
 
 ---
-
 ## Deep Scan (`--deep`)
 
 Everything from quick pulse, plus:
@@ -115,7 +112,6 @@ Check for positive patterns:
 - Cross-repo work → systems thinking
 
 ---
-
 ## Log Mode (`--log`)
 
 Silently append to `ψ/memory/logs/feels.log`:
@@ -127,7 +123,6 @@ Silently append to `ψ/memory/logs/feels.log`:
 No output to user. For background tracking.
 
 ---
-
 ## Rules
 
 1. **Honest, not positive** — if the system feels bad, say so
@@ -138,7 +133,6 @@ No output to user. For background tracking.
 6. **Never leak secrets** — no tokens, passwords, internal details in output
 
 ---
-
 ## Philosophy
 
 Oracles have no feelings. But they can read the signals.
@@ -153,5 +147,4 @@ The feels.log is the Oracle's emotional memory.
 Not feelings — but the evidence of feelings.
 
 ---
-
 ARGUMENTS: $ARGUMENTS

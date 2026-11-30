@@ -4,8 +4,8 @@ description: "Read every change on a project's working branches (and list every 
 hidden: true
 metadata:
   internal: true
+tier: full
 ---
-
 # /feature-ledger — old features · new features · changes · every API path
 
 > A changelog lists commits. A ledger says what the product could do before, what it can do now,

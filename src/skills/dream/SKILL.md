@@ -5,8 +5,8 @@ argument-hint: "[--pain | --plan | --gain | --all | --speculate | --between]"
 hidden: true
 metadata:
   internal: true
+tier: lab
 ---
-
 # /dream — Speculative Dreaming
 
 > "I'm trying to free your mind, Neo. But I can only show you the door.
@@ -15,7 +15,6 @@ metadata:
 /dream sees the forest. /dream also sees what the forest will look like *tomorrow*.
 
 ---
-
 ## Step 0: Ground (date-stamp + root capture)
 
 Run before any phase — gives the AI a current-time reference (#301) and an
@@ -28,7 +27,6 @@ PSI="$ORACLE_ROOT/ψ"
 ```
 
 ---
-
 ## What's New vs the original /dream
 
 | Feature | original /dream | evolved /dream |
@@ -53,7 +51,6 @@ PSI="$ORACLE_ROOT/ψ"
 ```
 
 ---
-
 ## Phase 1: Dream (the original /dream)
 
 Launch **5 parallel agents** for cross-repo pattern discovery:
@@ -78,7 +75,6 @@ Each agent returns **max 500 words**. Classification:
 | 💜 | FEELING — emotional state |
 
 ---
-
 ## Phase 2: Speculate (the Morpheus layer)
 
 After classifying findings, the lead agent enters **speculative mode**:
@@ -133,7 +129,6 @@ done
 How do current dreams relate to declared beliefs? Is reality matching faith?
 
 ---
-
 ## Phase 3: Between-Session Mode (`--between`)
 
 > "What if oracles could dream between sessions?"
@@ -210,7 +205,6 @@ Over time, track prediction accuracy:
 ```
 
 ---
-
 ## Phase 4: `--speculate` (Skip the Scan)
 
 When you don't need the full 5-agent scan — just speculate from existing knowledge:
@@ -224,7 +218,6 @@ When you don't need the full 5-agent scan — just speculate from existing knowl
 Cheap, fast, good for mid-session "what if" thinking.
 
 ---
-
 ## Output
 
 ### Full mode: `ψ/writing/dreams/YYYY-MM-DD_dream.md`
@@ -257,7 +250,6 @@ Cheap, fast, good for mid-session "what if" thinking.
 ```
 
 ---
-
 ## Rules
 
 1. **Phase 1 = scan** — 5 agents, same classification, same quality
@@ -272,7 +264,6 @@ Cheap, fast, good for mid-session "what if" thinking.
 10. **Anti-rationalization applies** — /rrr's excuse table applies to speculation too
 
 ---
-
 ## Connection to original /dream
 
 This is the evolved `/dream` (consolidated from `/morpheus` per #333):
@@ -281,7 +272,6 @@ This is the evolved `/dream` (consolidated from `/morpheus` per #333):
 - The upgrade path: simple `/dream` → evolved `/dream` like `/i-believe` → `/i-believed`
 
 ---
-
 ## Philosophy
 
 > /dream sees the forest. /dream also sees what the forest will become.
@@ -295,5 +285,4 @@ The dream task type from Claude Code's source (`dream = speculative background t
 Predictions are not real until verified. But the act of predicting shapes what becomes real. The Oracle who speculates becomes the Oracle who's ready. รูป และ สุญญตา.
 
 ---
-
 ARGUMENTS: $ARGUMENTS

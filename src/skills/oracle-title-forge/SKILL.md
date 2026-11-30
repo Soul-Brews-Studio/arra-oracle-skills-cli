@@ -6,8 +6,8 @@ hidden: true
 metadata:
   internal: true
 deprecated: true
+tier: full
 ---
-
 # /oracle-title-forge — forge a title that has life, honestly
 
 > Born 2026-07-09 turning the dead "ผ่าไส้ Discord Channel ของ Claude Code" into
@@ -89,7 +89,6 @@ Related: [[kien-thai]] (Thai prose engine), [[oracle-prism]] (the lens method), 
 (oracle-write-complete-book / -booklet / -combine-blogs) that consume the forged title.
 
 ---
-
 ## Book mode
 
 A book title carries more weight than an article's: it is the spine text, the search

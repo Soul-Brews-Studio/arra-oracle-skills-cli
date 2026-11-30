@@ -4,8 +4,8 @@ description: 'Design a beautiful, social-ready book cover — find real art (LIC
 hidden: true
 metadata:
   internal: true
+tier: full
 ---
-
 # /oracle-book-cover — beautiful, social-ready, license-clean covers
 
 > ปกที่ "หยุด scroll ได้" + ใช้ art จริง + ปลอดภัยเรื่องลิขสิทธิ์ + **ไม่แตะเนื้อหาเล่ม**.
@@ -15,7 +15,6 @@ metadata:
 ออกแบบ/รื้อปกหนังสือ (typst) ให้สวย โพสต์โซเชียลได้ ล่อตาล่อใจ. **ปกอย่างเดียว** — บท/เนื้อหา/หน้านับ คงเดิม.
 
 ---
-
 ## ⚖️ Step 0 — IP & LICENSE gate (บังคับทำก่อนเสมอ)
 
 **บทเรียนแพงสุดของ skill นี้: เช็คลิขสิทธิ์ art ก่อนใช้ ไม่ใช่หลังใช้.** ก่อนเอารูป/โลโก้/ฟอนต์ใดมาขึ้นปก:
@@ -29,7 +28,6 @@ metadata:
 > ผลลัพธ์ Step 0 = รายการ art ที่ "ใช้ได้ + วิธีให้เครดิต" เท่านั้นที่ผ่านไป Step ต่อไป.
 
 ---
-
 ## Step 1 — หา art จริง (multi-modal sweep)
 อย่าเดา/อย่าใช้รูป recolor จืดๆ. fan out หา art ของแบรนด์/โปรเจกต์จริง:
 ```javascript
@@ -74,7 +72,6 @@ git diff --name-only   # ต้องเห็นแค่ book.typ + art + pdf 
 export **1080×1080 (1:1)** + **1080×1350 (4:5)** จากปก สำหรับ FB/IG — asset แยก ไม่ใช่ในเล่ม.
 
 ---
-
 ## 🎨 Techniques (พิสูจน์แล้ว, reuse ได้)
 | trick | how |
 |---|---|

@@ -4,8 +4,8 @@ description: Show or bump the project's CalVer version. Use when user says "calv
 hidden: true
 metadata:
   internal: true
+tier: full
 ---
-
 # /calver
 
 Compute / bump the CalVer version for arra-oracle-skills-cli.
@@ -111,5 +111,4 @@ If the user is doing code-only work (no release), tell them to **revert** the pa
 - Related changes today (2026-04-28): #775 (monotonic counter), PR #783 (--beta channel for #754), PR #786 (package.json walk for #784).
 
 ---
-
 ARGUMENTS: $ARGUMENTS

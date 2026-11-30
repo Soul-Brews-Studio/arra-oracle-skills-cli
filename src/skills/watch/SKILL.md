@@ -6,8 +6,8 @@ argument-hint: "<youtube-url> [--raw | --learn | --summary]"
 hidden: true
 metadata:
   internal: true
+tier: lab
 ---
-
 # /watch — YouTube → Knowledge Pipeline
 
 > Eyes that see. Ears that listen. Knowledge that stays.
@@ -24,7 +24,6 @@ Extract transcripts from YouTube videos using yt-dlp, then optionally pipe throu
 ```
 
 ---
-
 ## Step 0: Validate & Detect
 
 ```bash
@@ -68,7 +67,6 @@ echo "🎬 Video ID: $VIDEO_ID"
 ```
 
 ---
-
 ## Step 1: Extract Video Metadata
 
 ```bash
@@ -78,7 +76,6 @@ $YTDLP --print title --print duration_string --print channel --skip-download "$V
 Save as variables: `TITLE`, `DURATION`, `CHANNEL`.
 
 ---
-
 ## Step 2: Extract Transcript (CC)
 
 Try auto-generated English CC first, fall back to manual subs:
@@ -106,7 +103,6 @@ echo "📝 Extracted $SUB_COUNT subtitle blocks"
 ```
 
 ---
-
 ## Step 3: Clean Transcript
 
 Strip SRT formatting (timestamps, numbers, blank lines) into plain text:
@@ -119,7 +115,6 @@ sed '/^[0-9]*$/d; /^$/d; /-->/d' "$SRT_FILE" | sed 's/<[^>]*>//g' | sort -u > "$
 Read the clean transcript.
 
 ---
-
 ## Step 4: Save & Process (mode-dependent)
 
 ### Output Directory
@@ -161,7 +156,6 @@ Read the clean transcript and produce a structured analysis:
 **Extracted**: [DATE] via yt-dlp CC + Oracle analysis
 
 ---
-
 ## Thesis
 [1-2 sentence core argument]
 
@@ -188,7 +182,6 @@ Save raw files, then invoke the full /learn pipeline:
 Create a temporary markdown file with the full transcript content, then use it as input for deep analysis. The /learn pipeline will produce the full 5-document deep study.
 
 ---
-
 ## Step 5: Cleanup
 
 ```bash
@@ -196,7 +189,6 @@ rm -rf "$TMPDIR"
 ```
 
 ---
-
 ## Rules
 
 1. **Never download video** — subtitles only (`--skip-download` always)
@@ -207,5 +199,4 @@ rm -rf "$TMPDIR"
 6. **No redistribution** — transcript stays in local ψ/ vault, never committed to public repos
 
 ---
-
 ARGUMENTS: $ARGUMENTS

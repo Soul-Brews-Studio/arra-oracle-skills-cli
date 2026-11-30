@@ -2,8 +2,8 @@
 name: oracle-prism
 description: 'Multi-perspective analysis — one agent transforms through 5 lenses (Archaeologist, Bug Hunter, Skeptic, Architect, Auditor) inline, no subagents. Use when user says "prism", "oracle-prism", "multi-perspective", "มองหลายมุม", "did we miss anything", "analyze from all angles", or before closing a session/migration/design decision. Presets: --preset retro/design/incident, --lenses N, --custom. Do NOT trigger for adversarial disproving (use /adversarial-analysis) or plain retrospectives (use /rrr).'
 group: thinking
+tier: standard
 ---
-
 # /oracle-prism — Multi-Perspective Analysis
 
 > "แสงเดียวผ่านปริซึม แตกเป็นหลายสี — เรื่องเดียวกัน มองจากหลายมุม เห็นต่างกัน"
@@ -78,37 +78,31 @@ The lenses below are the evidence for those three lines, not the answer.
 **Fix:** [one plain sentence]
 
 ---
-
 ## 🔍 Lens 1: Archaeologist — "What happened?"
 
 [Timeline table or narrative]
 
 ---
-
 ## 🐛 Lens 2: Bug Hunter — "What broke?"
 
 [Problems found, with evidence]
 
 ---
-
 ## 💀 Lens 3: Skeptic — "What went wrong?"
 
 [Mistakes, with what should have been done]
 
 ---
-
 ## 🏗️ Lens 4: Architect — "What changed?"
 
 [Before/after structural view]
 
 ---
-
 ## 📋 Lens 5: Auditor — "What's left?"
 
 [Table of pending items with status and urgency]
 
 ---
-
 **Cross-lens summary:** [2-3 sentences synthesizing what multiple lenses agree on]
 ```
 

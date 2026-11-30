@@ -5,8 +5,8 @@ created_at: 2026-06-09T13:40:00+07:00
 hidden: true
 metadata:
   internal: true
+tier: standard
 ---
-
 # /oracle-write-complete-book — Complete Book Pipeline
 
 > จาก idea สู่หนังสือ PDF — standard <=100 หน้า, short <=50-60 หน้า
@@ -40,7 +40,6 @@ Step 10: Publish              ← separate public GitHub repo + release — conf
 ```
 
 ---
-
 ## Model routing — เขียนให้ชัดทุก agent() call
 
 `agent()` ที่ **ไม่ใส่** `model` จะสืบทอด session model ซึ่งปกติคือ Opus
@@ -65,7 +64,6 @@ await parallel(CH.map((c) => () =>
 รวมเกิน 2.3M token สำหรับงานที่ skill ระบุไว้เองตั้งแต่ต้นว่าให้ใช้ Sonnet
 
 ---
-
 ## Step 0: Mine Session Material
 
 ห้ามเขียนจาก memory — ขุด source material จริงเสมอ
@@ -85,7 +83,6 @@ ls -t ψ/writing/cheatsheets/ | head -5
 ```
 
 ---
-
 ## Step 1: Outline (MUST do before drafting)
 
 สร้าง outline file: `ψ/writing/books/YYYY-MM-DD_<slug>-OUTLINE.md`
@@ -142,7 +139,6 @@ checklist:
 | **รวม** | **3,000-4,000 คำ** | **อ่าน 10-15 นาที** |
 
 ---
-
 ## Step 2: Prism Review on Outline
 
 ก่อน draft ใช้ /oracle-prism 5 lenses:
@@ -153,7 +149,6 @@ checklist:
 5. **Auditor** — proof ทุกบท?
 
 ---
-
 ## Step 3: Title Brainstorm (Workflow)
 
 ใช้ Workflow tool — 2 phases:
@@ -179,7 +174,6 @@ Tagline (hook — 1-2 lines)
 ```
 
 ---
-
 ## Step 4: Parallel Draft (Sonnet Agents Write Files)
 
 ### CRITICAL: Agents MUST write files, NOT return text
@@ -232,7 +226,6 @@ Return แค่: "wrote NN-slug.md — X words"
 ```
 
 ---
-
 ## Step 5: Thai Word Break (PyThaiNLP)
 
 ภาษาไทยไม่มี space ระหว่างคำ → typst ตัดบรรทัดผิดจุด
@@ -280,7 +273,6 @@ done
 ```
 
 ---
-
 ## Step 6: Compile (pandoc MD → typst)
 
 ```bash
@@ -290,7 +282,6 @@ cat book.typ book-typst.typ > book-full.typ
 ```
 
 ---
-
 ## Step 7: Render PDF (typst)
 
 > ⚠️ **Thai rendering — two bugs that WILL bite (learned the hard way writing "วรรณยุกต์ที่หายไป", 2026-07-23):**
@@ -400,7 +391,6 @@ typst compile --font-path fonts book-full.typ book-typst.pdf 2>&1 | rg -i "unkno
 ```
 
 ---
-
 ## Step 7.5: Cover — default is kicker + Codex art + title (Nat, 2026-10-05)
 
 ทุกเล่มได้ปกแบบเดียวกัน: **layout C**. Nat chose it on 2026-10-03 and on 2026-10-05 said *"update the skills to default do always this version"*.
@@ -444,7 +434,6 @@ Dispatch 3 agents ขนาน (`model: 'sonnet'` ทุกตัว) — แต
 - Output: `REVIEW-formatting.md`
 
 ---
-
 ## Step 9: Iterate
 
 จาก review findings:
@@ -467,7 +456,6 @@ Dispatch 3 agents ขนาน (`model: 'sonnet'` ทุกตัว) — แต
 | Font Thai เพี้ยน (มาร์ก/สระลอย) | typst ≥ 0.15.1 + pin font + vendor `.ttf` + `--font-path fonts` (font-substitution คือตัวจริง ไม่ใช่ shaper); ใช้ Laksaman ไม่ใช่ Sarabun.ttc |
 
 ---
-
 ## Step 9.5: Save to the working repo FIRST (repo is home — Nat, 2026-07-13)
 
 **Before any public-repo publish decision, the book lives in git.** Don't let a finished PDF sit
@@ -527,7 +515,6 @@ Credits ทุก open source tool + skill + community ที่ใช้:
 - License: CC BY-SA 4.0
 
 ---
-
 ## Global Checklist
 
 - [ ] ปกเป็น layout C: kicker "เขียนโดย AI เพื่อ AI" + ภาพ Codex (`images/cover-art.jpg`) + title; tagline บอกว่าภาพปก AI วาด (Step 7.5)

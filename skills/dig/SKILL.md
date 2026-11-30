@@ -3,8 +3,8 @@ name: dig
 description: Mine Claude Code sessions — timeline, gaps, repo attribution, session history. Use when user says "dig", "sessions", "past sessions", "timeline", "what did I work on", or wants to see session history. Do NOT trigger for finding code/projects (use /trace), exploring repos (use /learn), or current session status (use /recap).
 argument-hint: "[N] | --all | --timeline | --deep"
 group: session
+tier: standard
 ---
-
 # /dig - Session Goldminer v2
 
 Mine Claude Code session data for timelines, gaps, and repo attribution. No query needed.
@@ -127,7 +127,6 @@ Column rendering rules:
 "Msgs" = real typed human messages (not tool approvals).
 
 ---
-
 ## With --timeline: Group by Date
 
 When `--timeline` flag is present, group sessions by date instead of a flat table. Use `--all` to see all repos (recommended for timeline).
@@ -170,7 +169,6 @@ When `--timeline` flag is present, group sessions by date instead of a flat tabl
 ```
 
 ---
-
 ## Trace Connection
 
 After displaying the timeline, log the discovery to Oracle so it's searchable later:
@@ -188,5 +186,4 @@ arra_trace({
 This connects `/dig` discoveries to `/trace` — "When did we first work on X?" becomes answerable.
 
 ---
-
 ARGUMENTS: $ARGUMENTS

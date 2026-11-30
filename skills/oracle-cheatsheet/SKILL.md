@@ -2,8 +2,8 @@
 name: oracle-cheatsheet
 description: "Generate a copy-paste cheat sheet from the current session — commands used, traps hit, shortcuts discovered. Style: icon sections, code blocks, quick-ref tables, trap warnings. Use when user says 'cheatsheet', 'cheat sheet', 'สูตรโกง', 'รวมคำสั่ง', 'command reference', or wants a reusable command summary from what just happened."
 group: toolkit
+tier: standard
 ---
-
 # /oracle-cheatsheet — Session Command Cheat Sheet Generator
 
 > สรุปทุกคำสั่งที่ใช้จริงใน session นี้เป็น cheat sheet — copy-paste ได้เลย ส่งให้เพื่อนได้เลย
@@ -100,7 +100,6 @@ Use this exact structure (fill from session data):
 > <1-line tagline — what this covers, from what session>
 
 ---
-
 ## 🔧 <Category 1>
 
 ### <sub-topic>
@@ -126,7 +125,6 @@ Use this exact structure (fill from session data):
 | ... | ... |
 
 ---
-
 🤖 ตอบโดย arra-oracle-v3 จาก Nat → arra-oracle-v3-oracle
 ```
 

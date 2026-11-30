@@ -24,49 +24,27 @@
  * Minimal now uses full forward/recap/rrr — same skills, fewer of them.
  */
 
-/** Minimal profile — essential lifecycle + trace + identity.
- *  about-oracle ("what is Oracle") and who-are-you ("who am I talking to")
- *  are the orientation pair every newcomer asks first. */
-export const MINIMAL_SKILLS = [
-  'about-oracle', 'forward', 'go', 'recap', 'rrr', 'trace', 'who-are-you',
-] as const;
-
-/** Standard profile — daily driver skills (always installed).
- *  MUST be a superset of MINIMAL_SKILLS — see TIER INVARIANT above.
- *
- *  Re-cut 2026-07-25 (Nat). Rule: **if the census says people use it, it ships
- *  in standard** — the old "10+ appearances, else demote to full" threshold was
- *  hiding daily-driver skills behind an opt-in nobody opts into. The only
- *  exception is skills that can't work alone: talk-to and team-agents need
- *  other oracles / a federation configured first, so they read as broken to a
- *  newcomer with nobody to talk to — those moved OUT to full.
- *  In (with census counts): oracle-prism 74, where-we-are 68,
- *  oracle-family-scan 63, oracle-cheatsheet 51, create-shortcut 32,
- *  resonance 25, incubate 20, oracle-write-complete-book 20.
- *
- *  NOT ours to ship: kien-thai was briefly added here and to skills/ on
- *  2026-07-25 — it is a third-party skill that happened to be installed in
- *  ~/.claude/skills on this machine, and it was packaged without checking
- *  authorship. Removed the same day. Before promoting anything out of a local
- *  skills dir, confirm WE wrote it. */
-export const STANDARD_SKILLS = [
-  'about-oracle', 'awaken', 'bampenpien', 'bud', 'create-shortcut', 'dig',
-  // 2026-08-23: feel + psi promoted into standard. Both are shelf skills with no
-  // scripts, no fleet requirement and no external toolchain, so they carry their
-  // own weight on a fresh machine — the same day-one test that put feel back on
-  // the shelf. psi has been shelf-resident since 2026-08-20.
-  'feel',
-  'forward', 'go', 'incubate', 'learn', 'oracle-cheatsheet',
-  'oracle-family-scan', 'oracle-prism', 'oracle-write-complete-book', 'psi',
-  'recap', 'resonance', 'rrr', 'trace', 'where-we-are', 'who-are-you',
-] as const;
-
-/** Lab-only skills — experimental, not in standard or full.
- *  2026-07-06 zombie round 2 removed: contacts, feel, hey, inbox, mailbox,
- *  schedule, xray (usage census over 15,895 sessions). */
-export const LAB_SKILLS = [
-  'dream', 'fyi', 'watch',
-] as const;
+// ── Profile membership is declared per skill, not listed here ─────────
+//
+// MINIMAL_SKILLS / STANDARD_SKILLS / LAB_SKILLS are DERIVED from each skill's
+// own `tier:` frontmatter key by scripts/generate-profiles.ts. Same shape as
+// `.claude-plugin/marketplace.json`: generated from the skills, drift-gated in CI.
+//
+// Why the arrays left this file: "which profile is this skill in?" was answerable
+// only from a file the skill does not live in, and it drifted. A skill could be
+// added to the shelf and belong to no profile with nothing failing. Worse,
+// `about-oracle` was once demoted out of standard while staying in minimal, so
+// `install -p standard` silently dropped a skill that `-p minimal` installs —
+// the ladder broke because two independent arrays had to agree and nothing made
+// them. A tier is now a FLOOR: standard ships tier:minimal AND tier:standard, so
+// minimal ⊆ standard cannot be expressed as false.
+//
+// The history that produced the current membership is kept above and in
+// __tests__/profiles.test.ts, which carries the pre-migration lists verbatim and
+// asserts the frontmatter still reproduces them — so this move is provably a
+// change of mechanism and not of membership.
+import { MINIMAL_SKILLS, STANDARD_SKILLS, LAB_SKILLS } from './profiles.generated.js';
+export { MINIMAL_SKILLS, STANDARD_SKILLS, LAB_SKILLS };
 
 /** Minimal-only — DEPRECATED, kept as empty for backward compat with imports.
  *  Lites moved to zombie 2026-05-14. See ZOMBIE_SKILLS for forward-lite etc. */

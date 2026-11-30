@@ -3,8 +3,8 @@ name: bud
 description: 'Create a new oracle via maw bud — yeast-colony reproduction. Use when user says "bud", "new oracle", "create oracle", "spawn oracle", or wants to create a new permanent oracle from the current one.'
 argument-hint: "<name> [--from <parent>] [--split] [--birth] [--org <org>] [--note <text>] [--dry-run]"
 group: oracle
+tier: standard
 ---
-
 # /bud — Create New Oracle
 
 > "Yeast budding — any oracle can spawn a new oracle."
@@ -25,7 +25,6 @@ Facilitate `maw bud` from inside a Claude Code session. The oracle reproduction 
 ```
 
 ---
-
 ## Step 0: Detect maw CLI
 
 ```bash
@@ -40,7 +39,6 @@ fi
 ```
 
 ---
-
 ## Mode 1: With maw (preferred)
 
 Delegate to `maw bud` — it handles all 8 steps (repo, ψ/, CLAUDE.md, fleet config, soul-sync, commit, wake):
@@ -100,7 +98,6 @@ fi
 The parent watches the child awaken. Same UX as `/team-agents` panes.
 
 ---
-
 ## Mode 2: Standalone (no maw)
 
 For oracles without maw-js installed. Manual steps:
@@ -174,7 +171,6 @@ pattern: Birth note from ${PARENT}
 date: ${DATE}
 source: /bud (standalone)
 ---
-
 # Why ${NAME} was born
 
 ${NOTE}
@@ -231,7 +227,6 @@ fi
 ```
 
 ---
-
 ## Three-Layer Reproduction
 
 ```
@@ -243,7 +238,6 @@ fi
 `/bud --birth` chains the first two: body + soul props in one command.
 
 ---
-
 ## Rules
 
 1. **Human initiates** — /bud never self-triggers. The user types it.
@@ -254,5 +248,4 @@ fi
 6. **--dry-run** — always available. Show what would happen without doing it.
 
 ---
-
 ARGUMENTS: $ARGUMENTS

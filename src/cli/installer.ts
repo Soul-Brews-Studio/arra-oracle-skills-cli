@@ -752,15 +752,21 @@ export async function installSkills(
             // Nothing is lost — the same three facts move to their own frontmatter keys,
             // which are NOT preloaded, so they cost nothing until something reads the file.
             const scopeChar = scope === 'Global' ? 'Global' : 'Local';
-            const tier = skill.deprecated ? 'deprecated'
-              : (STANDARD_SKILLS as readonly string[]).includes(skill.name) ? 'standard'
-              : (LAB_SKILLS as readonly string[]).includes(skill.name) ? 'lab'
-              : (MINIMAL_ONLY_SKILLS as readonly string[]).includes(skill.name) ? 'minimal'
-              : (ZOMBIE_SKILLS as readonly string[]).includes(skill.name) ? 'zombie'
-              : 'core';
+            // `tier:` is NOT written here. The skill's own frontmatter already carries
+            // it, so adding it again produced the key TWICE in every installed file —
+            // our regex reader takes the first and a strict YAML parser takes the last,
+            // which is a disagreement waiting to be a bug. The installer used to be the
+            // second derivation of the same fact (from the name arrays in profiles.ts)
+            // and disagreed with the first for any skill the arrays had not caught up
+            // with; now there is one source and the installed copy is a faithful copy.
+            //
+            // Lifecycle is a separate fact from profile tier, so it gets its own key
+            // rather than overloading `tier:` with a fifth and sixth value. A skill can
+            // be tier:standard AND deprecated; the old scheme could not say that.
+            const lifecycle = skill.deprecated ? 'deprecated' : skill.zombie ? 'zombie' : null;
             content = content.replace(
               /^installer: (.+)\n/m,
-              `installer: $1\ntier: ${tier}\nscope: ${scopeChar}\n`,
+              `installer: $1\nscope: ${scopeChar}\n${lifecycle ? `lifecycle: ${lifecycle}\n` : ''}`,
             );
             await Bun.write(skillMdPath, content);
           }

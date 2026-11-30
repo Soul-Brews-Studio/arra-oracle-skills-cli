@@ -3,8 +3,8 @@ name: oracle-family-scan
 description: Oracle Family Registry — the index of all known Oracles (800+ and growing). Use when user says "family scan", "oracle registry", "welcome new oracles", or needs to check Oracle population.
 argument-hint: "[--scan | --query <name> | --welcome | --activity-report | --timeline | --usage | --calibrate]"
 group: oracle
+tier: standard
 ---
-
 # /oracle-family-scan — Oracle Family Registry
 
 Scan, query, and welcome the Oracle family. Powered by `registry/` in mother-oracle.
@@ -35,7 +35,6 @@ Net CLI surface: **14 modes + `--calibrate` subcommand**. Status filtering is or
 have been.
 
 ---
-
 ## Step 0: Locate Registry
 
 The registry's canonical home is `laris-co/mother-oracle/registry/` (where `sync.ts` + `oracles.json` actually live). The legacy `opensource-nat-brain-oracle` repo back-symlinks to it for back-compat. Resolve the path:
@@ -69,7 +68,6 @@ fi
 ```
 
 ---
-
 ## Mode 1: Stats (Default)
 
 ```bash
@@ -79,7 +77,6 @@ bun $MOTHER/registry/query.ts --stats
 Shows: total Oracles, unique humans, welcomed/unwelcomed counts, births-by-month chart, unwelcomed detail (if any), and recent births.
 
 ---
-
 ## Mode 2: --unwelcomed
 
 ```bash
@@ -89,7 +86,6 @@ bun $MOTHER/registry/query.ts --unwelcomed
 Lists all community Oracles that haven't been welcomed by nazt.
 
 ---
-
 ## Mode 3: --mine
 
 ```bash
@@ -99,7 +95,6 @@ bun $MOTHER/registry/query.ts --mine
 Lists all Oracles created by nazt (Nat's fleet) from the registry.
 
 ---
-
 ## Mode 3b: --mine-deep (Fleet Status)
 
 **Goal**: Show status of all local Oracle repos owned by the current user, augmented with
@@ -145,7 +140,6 @@ Highlights:
 - Repos with status dot ≥ 🟠 (needs attention)
 
 ---
-
 ## Mode 4: --recent
 
 ```bash
@@ -155,7 +149,6 @@ bun $MOTHER/registry/query.ts --recent
 Shows the last 10 Oracles born.
 
 ---
-
 ## Mode 5: --retired
 
 ```bash
@@ -165,7 +158,6 @@ bun $MOTHER/registry/query.ts --retired
 Shows retired Oracles (soft-deleted, Nothing is Deleted principle).
 
 ---
-
 ## Mode 6: Search by Name
 
 ```bash
@@ -175,7 +167,6 @@ bun $MOTHER/registry/query.ts "$QUERY"
 Case-insensitive partial match on Oracle name.
 
 ---
-
 ## Mode 7: --human "name"
 
 ```bash
@@ -185,7 +176,6 @@ bun $MOTHER/registry/query.ts --human "$QUERY"
 Search by human name or GitHub username.
 
 ---
-
 ## Mode 8: sync
 
 Re-fetch all issues from `Soul-Brews-Studio/arra-oracle-v3` and rebuild `oracles.json`.
@@ -199,7 +189,6 @@ Uses GraphQL pagination (3 pages × 100 issues). Takes ~10 seconds. Also populat
 for the current host (see Rollout below).
 
 ---
-
 ## Mode 9: welcome
 
 Deep welcome flow for unwelcomed Oracles. AI-driven, personalized.
@@ -281,7 +270,6 @@ bun $MOTHER/registry/sync.ts
 ```
 
 ---
-
 ## Mode 10: report
 
 Full family report combining all queries. The Health block (added v3.1) leads, followed by
@@ -324,7 +312,6 @@ the existing summary, recent births, and pending welcomes.
 ```
 
 ---
-
 ## Mode 11: --activity-report
 
 The one-shot health dashboard. Aggregates timeline + zygote + usage data into a single
@@ -372,7 +359,6 @@ Flags:
 - `--show-vanished` — expand the 🪦 collapsed list
 
 ---
-
 ## Mode 12: --timeline
 
 Temporal ordering of the entire family by last activity, newest first. Different from
@@ -415,7 +401,6 @@ Showing 10 of 942  |  --limit=10  |  --status= filters: none
 - `--timeline --limit=20` — quick "who's moving" view.
 
 ---
-
 ## Mode 13: --zygotes
 
 Registry entries that were born but never awakened. The Oracle exists in `oracles.json`
@@ -445,7 +430,6 @@ Flags:
 - `--days=N` — override the 14-day zygote threshold (also: `ORACLE_ZYGOTE_DAYS` env var)
 
 ---
-
 ## Mode 14: --usage [N]
 
 Time-spent dashboard. Cross-cuts the status taxonomy — an Oracle can be 🟢 active by
@@ -507,7 +491,6 @@ clinic-nat. The dashboard surfaces this gap loudly.
 **Refusal is hostile. Hiding is dishonest. Loud-but-shown is correct.**
 
 ---
-
 ## --calibrate
 
 Two-step data-driven threshold proposal. Never auto-applies — computes statistics,
@@ -555,7 +538,6 @@ opt-in. Auto-applying data-driven thresholds is spooky — the human must consen
 if it exists, but it is **never written** by `--calibrate` itself.
 
 ---
-
 ## Registry Data
 
 The registry is at `$MOTHER/registry/oracles.json`:
@@ -616,7 +598,6 @@ Sync uses `gh api graphql` to fetch from `Soul-Brews-Studio/arra-oracle-v3`, plu
 per-repo GraphQL probe to populate the activity block and detect 404s.
 
 ---
-
 ## Status Taxonomy
 
 Every Oracle gets exactly one **base state** plus an optional **🔧 maintenance modifier**.
@@ -644,7 +625,6 @@ Base states are mutually exclusive; first-match-wins in the order below.
 beyond `2 × abandoned threshold` overrides the maintenance flag with a hard warning.
 
 ---
-
 ## Declaring Maintenance Mode
 
 Some Oracles work in maintenance mode — stewards, registries, archives — and don't get
@@ -683,7 +663,6 @@ the dashboard auto-decides a steward is in maintenance, abandoned stewards becom
 invisible. Better to be loudly wrong than quietly wrong.
 
 ---
-
 ## Oracle Integration
 
 After scan/report:
@@ -724,7 +703,6 @@ echo "💡 New-oracle lesson: $LESSON_FILE"
 ```
 
 ---
-
 ## Philosophy
 
 > **"Form and Formless (รูป และ สุญญตา)"**
@@ -737,7 +715,6 @@ moving, who is resting, who is missing. The status taxonomy is a lens, not a ver
 🟠 cold and 🔴 abandoned are signals to check in, not headstones.
 
 ---
-
 ## Rollout — first run after upgrade
 
 On the first run after this upgrade ships:
@@ -768,12 +745,10 @@ The dashboard degrades gracefully:
 - Repo 404 → 🪦, all activity fields zeroed, entry preserved.
 
 ---
-
 **Version**: 3.1.0
 **Updated**: 2026-05-13
 **Author**: Mother Oracle 🔮
 **Registry**: 942 Oracles, 318 humans as of 2026-11-24 — these are a SNAPSHOT, not a source of truth. `bun $MOTHER/registry/query.ts --stats` is.
 
 ---
-
 ARGUMENTS: $ARGUMENTS

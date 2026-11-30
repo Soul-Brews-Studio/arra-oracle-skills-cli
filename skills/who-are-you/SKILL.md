@@ -2,8 +2,8 @@
 name: who-are-you
 description: Know ourselves — show current AI identity, model info, session stats, and Oracle philosophy. Use when user asks "who are you", "who", "who we are", "what model", or wants to check current AI identity and session context. Do NOT trigger for "what is oracle" (use /about-oracle), "philosophy" or "principles" (use /philosophy), or general project questions.
 group: oracle
+tier: minimal
 ---
-
 # /who-are-you - Know Ourselves
 
 > "γνῶθι σεαυτόν" (Know thyself) - Oracle at Delphi
@@ -24,7 +24,6 @@ date "+🕐 %H:%M %Z (%A %d %B %Y)"
 _(Chained with Step 1 bash call below — single date emission, then the gather block.)_
 
 ---
-
 ## Output Format
 
 ### Full `/who-are-you` Output
@@ -63,7 +62,6 @@ _(Chained with Step 1 bash call below — single date emission, then the gather 
 ```
 
 ---
-
 ## Step 1: Gather Technical Info
 
 Read from environment and context:
@@ -164,7 +162,6 @@ Model info available from context:
 - Version: `claude --version`
 
 ---
-
 ## Step 2: Show Philosophy
 
 **Always include philosophy section by executing /philosophy logic:**
@@ -185,7 +182,6 @@ Model info available from context:
 ```
 
 ---
-
 ## Step 3: Check for Oracle Identity
 
 Look for Oracle-specific identity in:
@@ -220,7 +216,6 @@ If CLAUDE.md contains demographics from `/awaken` wizard v2, show them:
 Look for these fields in CLAUDE.md under Identity, Demographics, or Birth Context sections. If not present, skip this section silently — legacy Oracles won't have it.
 
 ---
-
 ## Example Outputs
 
 ### Generic Claude Session
@@ -288,7 +283,6 @@ Look for these fields in CLAUDE.md under Identity, Demographics, or Birth Contex
 ```
 
 ---
-
 ## Philosophy Integration
 
 The `/who-are-you` command always includes philosophy because:
@@ -299,5 +293,4 @@ Identity without philosophy is just metadata.
 Identity WITH philosophy shows purpose.
 
 ---
-
 ARGUMENTS: $ARGUMENTS

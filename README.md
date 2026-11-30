@@ -65,14 +65,11 @@ bunx --bun github:Soul-Brews-Studio/arra-oracle-skills-cli#alpha install -g -y -
 Which to use: **`npx skills` unless you need something it lacks.** It is the path this
 repo is tested against on every push, it installs skills from *any* repo rather than only
 ours, and it keeps a lockfile. Ours adds profiles (`minimal` / `standard` / `full` / `lab`),
-`uninstall` with orphan cleanup, and the handful of agents it does not reach.
+`uninstall` with orphan cleanup, and the few agents it has no entry for.
 
-How big that handful is was measured, not guessed: for **16 of our 21 agents the two
-installers write the same directory**, 3 differ where ours is the one the agent's own docs
-or a real install confirm (codex, cline, hermes), and 2 are agents `npx skills` has no
-entry for at all (aider, thclaws). Every row, with the probe that produced it, is in
-[`docs/AGENT-PATHS.md`](docs/AGENT-PATHS.md) — and the exercise found more wrong
-destinations on our side than on theirs.
+How few was measured rather than argued, agent by agent, in
+[`docs/AGENT-PATHS.md`](docs/AGENT-PATHS.md) — which also records that the exercise found
+more wrong destinations on our side than on theirs.
 
 <details>
 <summary>Our CLI's flags, other agents, updating</summary>
@@ -281,40 +278,30 @@ compiles so the skill is in `marketplace.json` before you start writing. `--vaul
 in `src/skills/` with `hidden: true` instead — for a skill that needs a fleet, an extra
 toolchain, or this repo to be useful (see the day-one test in `CLAUDE.md`).
 
-`check` runs every gate CI runs, in CI's order, and names the ones that fail:
+`check` runs every gate CI runs, in CI's order, and names the ones that fail, ending in
+`N/N gates pass`. It is the authority on which gates exist — this file deliberately does
+not list them. A copy here would be a second owner of `scripts/check.ts`'s output, and it
+already drifted once: it showed nine gates after a tenth was added, under two names the
+script had stopped printing.
 
-```
-  ok   compile (validate skills + regenerate manifest)
-  ok   manifest matches disk
-  ok   profiles match skill tiers
-  ok   README generated sections match disk
-  ok   no untracked generated artifacts
-  ok   skill scripts executable (mode 100755)
-  ok   no build junk tracked under skills/
-  ok   CLI answers --help, agents, --list
-  ok   tests (unit + e2e)
-  ok   registry snapshot fresh
+Three of those gates exist because something got through, and the reasons live nowhere
+else:
 
-✨ 10/10 gates pass — safe to open a PR against alpha
-```
+- **the manifest gate** — `.claude-plugin/marketplace.json` is generated from `skills/`,
+  and CI fails on drift, so it must be committed alongside the skill. It asserts the
+  manifest matches *disk*, not that it is committed: on a clean CI checkout those are the
+  same thing, but the "committed" wording fired locally on any manifest you had just
+  legitimately regenerated — which is exactly the run where the other gates matter.
+- **the profiles gate** — profile membership is declared in each skill's own `tier:`
+  frontmatter and `src/profiles.generated.ts` is derived from it. Two independent lists
+  once had to agree and nothing made them, so `about-oracle` was demoted out of `standard`
+  while staying in `minimal`, and `install -p standard` silently dropped a skill that
+  `-p minimal` ships. A tier is now a FLOOR, so the ladder cannot be false.
+- **the shelf-clean gate** — four `__pycache__/*.pyc` files reached a published release
+  through one `git add -A`. Everything under `skills/` is copied onto a user's disk
+  verbatim, so anything stray there ships.
 
-Three of these exist because something got through:
-
-- **`manifest matches disk`** — `.claude-plugin/marketplace.json` is generated from
-  `skills/`, and CI fails on drift, so it must be committed alongside the skill. The gate
-  asserts it matches *disk*, not that it is committed: on a clean CI checkout those are the
-  same thing, but locally the "committed" wording fired on every manifest you had just
-  legitimately regenerated — which is exactly the run where you need the other nine.
-- **`profiles match skill tiers`** — profile membership is declared in each skill's own
-  `tier:` frontmatter and `src/profiles.generated.ts` is derived from it. Two independent
-  lists had to agree and nothing made them, so `about-oracle` was once demoted out of
-  `standard` while staying in `minimal`, and `install -p standard` silently dropped a skill
-  that `install -p minimal` ships. A tier is now a FLOOR, so the ladder cannot be false.
-- **`no build junk tracked under skills/`** — four `__pycache__/*.pyc` files reached a
-  published release through one `git add -A`. Everything under `skills/` is copied onto a
-  user's disk verbatim, so anything stray there ships.
-
-An eleventh check runs only in CI: **`npx skills install (README path)`** installs this repo
+One more check runs only in CI: **`npx skills install (README path)`** installs this repo
 the way the first line of this README tells a stranger to, in a throwaway HOME, and
 asserts every shelf skill lands and reaches the lockfile. Run it yourself with
 `bun run verify:npx`. It clones from GitHub, so it tests the pushed branch rather than

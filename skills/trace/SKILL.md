@@ -63,6 +63,25 @@ TARGET_NAME="$(basename [path])"
 URL="[url]"
 ghq get -u "$URL"
 GHQ_ROOT=$(ghq root)
+
+# #428 — resolve an org/repo case-INSENSITIVELY, and say so when two casings exist.
+# ghq clones whatever casing the remote reported, so `laris-co` and `Laris-Co` become two
+# directories on a case-sensitive filesystem (every Linux box) and ONE on macOS APFS. A
+# lookup that assumes the casing it was given finds nothing on Linux and works on the
+# laptop, which is the worst split to debug. Never "fix" it by renaming: that moves a
+# checkout somebody's agent may be running from.
+resolve_repo() {           # resolve_repo <org> <repo>
+  local org="$1" repo="$2" hits
+  hits=$(find "$GHQ_ROOT/github.com" -maxdepth 2 -iname "$repo" -type d 2>/dev/null \
+         | awk -v o="$org" 'tolower($0) ~ tolower("/" o "/") || o == ""')
+  case "$(printf '%s\n' "$hits" | grep -c .)" in
+    0) echo "not cloned: $org/$repo" >&2; return 1 ;;
+    1) printf '%s\n' "$hits" ;;
+    *) echo "WARNING: $org/$repo exists under two casings — using the first, neither moved:" >&2
+       printf '  %s\n' $hits >&2
+       printf '%s\n' "$hits" | head -1 ;;
+  esac
+}
 OWNER=$(echo "$URL" | sed -E 's|.*github.com/([^/]+)/.*|\1|')
 REPO=$(echo "$URL" | sed -E 's|.*/([^/]+)(\.git)?$|\1|')
 TARGET_REPO="$GHQ_ROOT/github.com/$OWNER/$REPO"

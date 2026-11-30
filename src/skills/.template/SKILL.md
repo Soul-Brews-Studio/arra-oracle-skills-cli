@@ -72,3 +72,21 @@ description: One line description. Use when user says "X", "Y", or "Z".
 ---
 
 ARGUMENTS: $ARGUMENTS
+
+## Writing files — name the mechanism (#507)
+
+A skill that says "write the report to `<path>`" has not said how, so each host picks: one
+uses its Write tool, one shells out to `echo` and loses every backtick, one opens an editor
+and waits forever. Multi-line content needs the mechanism written down.
+
+**The rule: say which, and why.**
+
+| content | mechanism | why |
+|---|---|---|
+| multi-line text, code, markdown | the host's **Write/Edit tool** | no quoting layer at all |
+| content with backticks, `$`, `!` | **quoted heredoc** — `cat > f <<'EOF'` | unquoted `<<EOF` expands them silently |
+| one short line appended | `printf '%s\n' ... >> f` | `echo` differs between shells on `\n` and `-e` |
+| a file the skill then reads back | Write tool, then read the path | proves it landed |
+
+Never `echo "<multi-line>"`, never an unquoted heredoc for content with shell characters,
+and never an interactive editor — a skill that waits for a human keystroke hangs the run.

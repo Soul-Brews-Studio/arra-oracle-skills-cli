@@ -108,8 +108,8 @@ Which to use: `npx skills` if you want skills; our CLI if you want a *set* of th
 |---------|-------|--------|
 | **minimal** | 7 | `about-oracle`, `forward`, `go`, `recap`, `rrr`, `trace`, `who-are-you` |
 | **standard** | 22 | `about-oracle`, `awaken`, `bampenpien`, `bud`, `create-shortcut`, `dig`, `feel`, `forward`, `go`, `incubate`, `learn`, `oracle-cheatsheet`, `oracle-family-scan`, `oracle-prism`, `oracle-write-complete-book`, `psi`, `recap`, `resonance`, `rrr`, `trace`, `where-we-are`, `who-are-you` |
-| **full** | 32 | all except `dream`, `fyi`, `watch` |
-| **lab** | 35 | all |
+| **full** | 34 | all except `dream`, `fyi`, `watch` |
+| **lab** | 37 | all |
 
 Switch anytime: `/go standard`, `/go full`, `/go lab`
 

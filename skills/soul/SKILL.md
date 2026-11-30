@@ -139,6 +139,7 @@ The plan is always printed before any write:
 | `-` | gone from the roster → will be unlinked, **and only if its manifest says `by: "sync"`** |
 | `!` | linked by hand with `link` (no `by:`) → reported and **never touched** |
 | `~` | skill-name clash → **roster order wins**; the later soul's copy is read-and-follow |
+| `@` | this soul's existing links were made **by hand**, and applying the roster adopts them: the manifest gains `by: "sync"`, so a later `sync` may unlink them. Ownership moves; that is why it is in the plan and not only in the file |
 
 Manifests written by `sync` gain `"by": "sync"` and `"roster": "<path>"`. A second `sync` on
 an unchanged roster writes nothing at all — no manifest, no exclude line.

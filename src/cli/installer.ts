@@ -381,7 +381,7 @@ export async function listSkills(): Promise<void> {
   p.log.info(`Found ${skills.length} skills:\n`);
 
   for (const skill of skills) {
-    const tag = skill.hidden ? ' (hidden)' : skill.zombie ? ' (zombie)' : '';
+    const tag = skill.hidden ? ' (hidden)' : skill.zombie ? ' (zombie)' : skill.deprecated ? ' (deprecated)' : '';
     console.log(`  ${skill.name}${tag}`);
     if (skill.description) {
       console.log(`    ${skill.description}\n`);
@@ -408,7 +408,8 @@ export async function installSkills(
     const allNames = allSkills.map((s) => s.name);
     const secretNames = allSkills.filter((s) => s.secret).map((s) => s.name);
     const zombieNames = allSkills.filter((s) => s.zombie).map((s) => s.name);
-    profileSkillNames = resolveProfile(options.profile, allNames, secretNames, zombieNames);
+    const deprecatedNames = allSkills.filter((s) => s.deprecated).map((s) => s.name);
+    profileSkillNames = resolveProfile(options.profile, allNames, secretNames, zombieNames, deprecatedNames);
 
     if (profileSkillNames) {
       const extras = options.skills || [];
@@ -523,6 +524,14 @@ export async function installSkills(
       p.log.info('Installation cancelled');
       return;
     }
+  }
+
+  // npm-deprecate style: still installs when named explicitly, but always warns.
+  for (const skill of skillsToInstall) {
+    if (!skill.deprecated) continue;
+    const reason = skill.deprecatedMessage ? `: ${skill.deprecatedMessage}` : '';
+    const replacement = skill.supersededBy ? ` — use '${skill.supersededBy}' instead` : '';
+    p.log.warn(`'${skill.name}' is deprecated${reason}${replacement}`);
   }
 
   const spinner = p.spinner();
@@ -691,7 +700,8 @@ export async function installSkills(
             );
             // Prepend version AND scope to description (G=Global, L=Local, SKILL for other agents)
             const scopeChar = scope === 'Global' ? 'G' : 'L';
-            const tierTag = (STANDARD_SKILLS as readonly string[]).includes(skill.name) ? '[standard]'
+            const tierTag = skill.deprecated ? '[deprecated]'
+              : (STANDARD_SKILLS as readonly string[]).includes(skill.name) ? '[standard]'
               : (LAB_SKILLS as readonly string[]).includes(skill.name) ? '[lab]'
               : (MINIMAL_ONLY_SKILLS as readonly string[]).includes(skill.name) ? '[minimal]'
               : (ZOMBIE_SKILLS as readonly string[]).includes(skill.name) ? '[zombie]'

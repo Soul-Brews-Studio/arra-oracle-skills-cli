@@ -16,18 +16,18 @@ describe("rrr execution contract", () => {
     expect(hint).not.toContain("--detail");
     expect(hint).not.toContain("--teammate");
     expect(skill).toContain("`--fg`, `--bg`, and `--combo` are mutually exclusive");
-    expect(skill).toContain("When none is supplied, use the default foreground");
+    expect(skill).toContain("When none is supplied, use the default path");
   });
 
   it("makes foreground current-session-only without persisted mining or hidden agents", () => {
     expect(skill).toContain("Do not inspect persisted session transcripts");
     expect(skill).toContain("Do not launch a hidden mining agent");
-    expect(skill).toContain("Persisted session mining: disabled by --fg");
+    expect(skill).toContain("Persisted session mining: disabled");
   });
 
   it("defines background as asynchronous persisted-session mining", () => {
-    expect(skill).toContain("Mine the persisted host session");
-    expect(skill).toContain("write asynchronously");
+    expect(skill).toContain("Reads the persisted host session");
+    expect(skill).toContain("writes asynchronously");
   });
 
   it("defines combo as live-session output followed by persisted enrichment", () => {
@@ -87,9 +87,11 @@ describe("rrr execution contract", () => {
     expect(hosts).toContain("All fallbacks are explicit");
   });
 
-  it("defaults to a cheap session clock rather than a background agent", () => {
+  it("defaults to date + git evidence, never the session clock, no background agent", () => {
+    // session clock is real, but scoped to --bg/--combo mining only
     expect(skill).toContain("session clock");
-    expect(skill).toContain("timestamps only, never conversation content");
+    expect(skill).toContain("Never reads the session clock, JSONL, rollout files, or session databases");
+    expect(skill).toContain("The only mode that mines");
     // combo must NOT be the default
     expect(skill).not.toContain("`--combo`, default");
     expect(skill).toContain("no background agent");

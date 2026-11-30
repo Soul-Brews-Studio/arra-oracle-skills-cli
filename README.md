@@ -1,30 +1,47 @@
 # arra-oracle-skills-cli
 
-25 skills for AI coding agents — persistent memory, session awareness, and collaborative tools.
+27 skills for AI coding agents — persistent memory, session awareness, and collaborative tools.
 
 ## Install
 
-**In Claude Code** — no bun, no git, nothing installed first:
+**One line, any agent** — [Vercel's `skills` CLI](https://skills.sh), nothing installed first:
+
+```bash
+npx skills add Soul-Brews-Studio/arra-oracle-skills-cli
+```
+
+It clones this repo, finds the skills in `skills/`, and asks which of them and which
+agents you want. Add `--all` to take every skill without being asked, `-g` for
+user-level instead of this project, and `-s <name>` for one skill. Files land in
+`~/.agents/skills/<name>/` and each agent directory gets a symlink, so one copy serves
+Claude Code, Codex, Cursor, Zed and the rest at once. `npx skills ls` lists what you have,
+`npx skills update` refreshes it.
+
+**In Claude Code** — as a plugin, if you prefer `/plugin` to a terminal:
 
 ```
 /plugin marketplace add Soul-Brews-Studio/arra-oracle-skills-cli
 /plugin install oracle-skills@oracle-skills
 ```
 
-**In a terminal** — for any of the 19 supported agents:
+**With our own CLI** — the only path that knows about *profiles*:
 
 ```bash
 bunx --bun github:Soul-Brews-Studio/arra-oracle-skills-cli#alpha install -g -y -p full
 ```
 
-`-p full` gives you every stable skill — see the Profiles table below for the current count. Everything else is a flag on that same command.
+`-p full` gives you every stable skill — see the Profiles table below for the current count.
+Everything else is a flag on that same command.
+
+Which to use: `npx skills` if you want skills; our CLI if you want a *set* of them
+(`minimal` / `standard` / `full` / `lab`) or an agent it supports that Vercel's does not.
 
 <details>
 <summary>Flags, other agents, updating</summary>
 
 | want | add |
 |---|---|
-| a smaller set | `-p standard` (20) · `-p minimal` (7) |
+| a smaller set | `-p standard` · `-p minimal` — counts in the Profiles table below |
 | experimental too | `-p lab` — same as `full` whenever nothing is currently flagged experimental |
 | a few extra skills | `-s recap rrr trace` — added **on top of** the profile |
 | a specific agent | `--agent codex` · `cursor` · `opencode` · `gemini-cli` · `claude-code` |
@@ -47,7 +64,7 @@ bunx --bun github:Soul-Brews-Studio/arra-oracle-skills-cli#alpha install -g -y -
 
 <!-- skills:start -->
 
-📚 **25 skills**
+📚 **27 skills**
 
 | # | Skill | Type | Description |
 |---|-------|------|-------------|
@@ -57,25 +74,27 @@ bunx --bun github:Soul-Brews-Studio/arra-oracle-skills-cli#alpha install -g -y -
 | 4 | **bud** | skill | Create a new oracle via maw bud |
 | 5 | **create-shortcut** | skill | Create local skills as shortcuts |
 | 6 | **dig** | skill | Mine Claude Code sessions |
-| 7 | **feel** | skill | Capture how the system feels |
-| 8 | **forward** | skill | Hand off the current session to the next one |
-| 9 | **go** | skill | Manage Oracle skills |
-| 10 | **incubate** | skill | Clone or create repos for active development |
-| 11 | **learn** | skill + subagent | Explore a codebase with parallel Haiku… |
-| 12 | **oracle-cheatsheet** | skill | Generate a copy-paste cheat sheet from the… |
-| 13 | **oracle-family-scan** | skill + code | Oracle Family Registry |
-| 14 | **oracle-prism** | skill | Multi-perspective analysis |
-| 15 | **philosophy** | skill | Display Oracle philosophy |
-| 16 | **project** | skill + code | Clone and track external repos |
-| 17 | **psi** | skill | Attach a code repo's ψ vault to a caretaker… |
-| 18 | **recap** | skill + code | Session orientation and awareness |
-| 19 | **resonance** | skill | Capture a resonance moment |
-| 20 | **round-table** | skill + code | Convene a Round Table (โต๊ะกลม): 3–8 souls |
-| 21 | **rrr** | skill | Create a session retrospective with an AI… |
-| 22 | **soul** | skill + code | Bring an Oracle into the current repo |
-| 23 | **trace** | skill | Find projects, code, and knowledge across… |
-| 24 | **where-we-are** | skill | Session awareness |
-| 25 | **who-are-you** | skill | Know ourselves |
+| 7 | **evolution** | skill | Learn a codebase by reading what CHANGED |
+| 8 | **feel** | skill | Capture how the system feels |
+| 9 | **find-root-cause** | skill | Trace the root cause of a problem |
+| 10 | **forward** | skill | Hand off the current session to the next one |
+| 11 | **go** | skill | Manage Oracle skills |
+| 12 | **incubate** | skill | Clone or create repos for active development |
+| 13 | **learn** | skill + subagent | Explore a codebase with parallel Haiku… |
+| 14 | **oracle-cheatsheet** | skill | Generate a copy-paste cheat sheet from the… |
+| 15 | **oracle-family-scan** | skill + code | Oracle Family Registry |
+| 16 | **oracle-prism** | skill | Multi-perspective analysis |
+| 17 | **philosophy** | skill | Display Oracle philosophy |
+| 18 | **project** | skill + code | Clone and track external repos |
+| 19 | **psi** | skill | Attach a code repo's ψ vault to a caretaker… |
+| 20 | **recap** | skill + code | Session orientation and awareness |
+| 21 | **resonance** | skill | Capture a resonance moment |
+| 22 | **round-table** | skill + code | Convene a Round Table (โต๊ะกลม): 3–8 souls |
+| 23 | **rrr** | skill | Create a session retrospective with an AI… |
+| 24 | **soul** | skill + code | Bring an Oracle into the current repo |
+| 25 | **trace** | skill | Find projects, code, and knowledge across… |
+| 26 | **where-we-are** | skill | Session awareness |
+| 27 | **who-are-you** | skill | Know ourselves |
 
 <!-- skills:end -->
 
@@ -87,8 +106,8 @@ bunx --bun github:Soul-Brews-Studio/arra-oracle-skills-cli#alpha install -g -y -
 |---------|-------|--------|
 | **minimal** | 7 | `about-oracle`, `forward`, `go`, `recap`, `rrr`, `trace`, `who-are-you` |
 | **standard** | 22 | `about-oracle`, `awaken`, `bampenpien`, `bud`, `create-shortcut`, `dig`, `feel`, `forward`, `go`, `incubate`, `learn`, `oracle-cheatsheet`, `oracle-family-scan`, `oracle-prism`, `oracle-write-complete-book`, `psi`, `recap`, `resonance`, `rrr`, `trace`, `where-we-are`, `who-are-you` |
-| **full** | 25 | all |
-| **lab** | 25 | all |
+| **full** | 30 | all except `dream`, `fyi`, `watch` |
+| **lab** | 33 | all |
 
 Switch anytime: `/go standard`, `/go full`, `/go lab`
 
@@ -97,14 +116,80 @@ Switch anytime: `/go standard`, `/go full`, `/go lab`
 ## CLI
 
 ```
-install [options]     # install skills (default profile: minimal)
-uninstall [options]   # remove installed skills
-select [options]      # interactive skill picker
-list [options]        # show installed skills
-profiles [name]       # list profiles
-agents                # list supported agents
-about                 # version + status
+init [options]                      # first-time setup: install the minimal profile globally
+install [options]                   # install skills (default profile: minimal); alias: add
+uninstall [options]                 # remove installed skills
+select [options]                    # interactive skill picker
+list [options]                      # show installed skills
+profiles [name]                     # list profiles and their counts
+agents                              # list supported agents
+about                               # version, prerequisites, status
+awaken                              # start the Oracle awakening ritual
+inspect [skill]                     # one skill: profiles, agents, hooks, hidden status
+xray [options] <target> [project]   # deep scan (e.g. xray memory)
+shortcut [action] [name] [cmd...]   # create, list and delete command shortcuts
+contacts [options] [action] [name]  # manage Oracle contacts — add, list, remove
+deprecate <skill> [message]         # mark a bundled skill deprecated (maintainer-only, source tree)
 ```
+
+`--help` on any of them is the authority; this list is checked against
+`src/cli/commands/*.ts` (13 modules, 14 commands — `xray.ts` registers both `inspect`
+and `xray`, and `install` answers to `add`).
+
+## Developing a Skill
+
+Two commands. Both are safe to run repeatedly.
+
+```bash
+bun run new my-skill "What it does. Use when user says \"my-skill\"."
+bun run check
+```
+
+`new` writes `skills/my-skill/SKILL.md` with frontmatter that passes validation, then
+compiles so the skill is in `marketplace.json` before you start writing. `--vault` puts it
+in `src/skills/` with `hidden: true` instead — for a skill that needs a fleet, an extra
+toolchain, or this repo to be useful (see the day-one test in `CLAUDE.md`).
+
+`check` runs every gate CI runs, in CI's order, and names the ones that fail:
+
+```
+  ok   compile (validate skills + regenerate manifest)
+  ok   manifest committed and current
+  ok   README regenerated from disk
+  ok   no untracked generated artifacts
+  ok   skill scripts executable (mode 100755)
+  ok   CLI answers --help, agents, --list
+  ok   tests (unit + e2e)
+  ok   registry snapshot fresh
+
+✨ 8/8 gates pass — safe to open a PR against alpha
+```
+
+The one people used to forget is `manifest committed and current` — `.claude-plugin/marketplace.json`
+is generated from `skills/`, and CI fails on drift, so it must be committed alongside the skill.
+
+Everything targets the `alpha` branch (`gh pr create --base alpha`); see `CLAUDE.md` for why
+`main` is dead.
+
+## Deprecating a Skill
+
+npm-deprecate style, not delete: a deprecated skill stays in the repo and installs
+fine when named explicitly (`-s`/`add --skill`), but drops out of every profile's
+default set and prints a warning at install time.
+
+```bash
+# Mark deprecated, with a reason and a pointer to the replacement
+bun run src/cli/index.ts deprecate old-skill "renamed, use new-skill instead" --superseded-by new-skill
+
+# Reverse it
+bun run src/cli/index.ts deprecate old-skill --undeprecate
+```
+
+This edits the skill's own `SKILL.md` frontmatter (`deprecated: true`,
+`deprecated-message:`, `superseded-by:`) in the source tree — run it from a
+checkout, then rebuild (`bun run build`) and release before it reaches installed
+copies. For a full retirement (removed from the bundle, not just hidden), see
+Zombie Skills below.
 
 <!-- secret-skills:start -->
 

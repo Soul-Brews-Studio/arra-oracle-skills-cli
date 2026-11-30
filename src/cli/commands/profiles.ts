@@ -15,8 +15,17 @@ export function registerProfiles(program: Command) {
       // zombies) instead of the ~36 it really installs.
       const secretNames = allSkills.filter((s) => s.secret).map((s) => s.name);
       const zombieNames = allSkills.filter((s) => s.zombie).map((s) => s.name);
+      // Deprecated skills are excluded from every profile by `install` (see
+      // computePreviewSkillNames in install.ts). Leaving them out of this call made
+      // the display over-report by exactly the number of deprecated skills — on
+      // 2026-11-30 it printed full 27 / lab 30 where install resolved 26 / 29, with
+      // `oracle-title-forge` the one it counted and install dropped.
+      const deprecatedNames = allSkills.filter((s) => s.deprecated).map((s) => s.name);
       const cleanAll = allNames.filter(
-        (s) => !secretNames.includes(s) && !zombieNames.includes(s),
+        (s) =>
+          !secretNames.includes(s) &&
+          !zombieNames.includes(s) &&
+          !deprecatedNames.includes(s),
       );
 
       if (name) {
@@ -25,7 +34,8 @@ export function registerProfiles(program: Command) {
           console.log(`  Available: ${Object.keys(profiles).join(', ')}\n`);
           return;
         }
-        const skills = resolveProfile(name, allNames, secretNames, zombieNames) || cleanAll;
+        const skills =
+          resolveProfile(name, allNames, secretNames, zombieNames, deprecatedNames) || cleanAll;
         console.log(`\n  Profile: ${name} (${skills.length} skills)`);
         console.log(`  Skills: ${skills.join(', ')}\n`);
         return;
@@ -33,7 +43,7 @@ export function registerProfiles(program: Command) {
 
       console.log('\n  Available profiles:\n');
       for (const [pName] of Object.entries(profiles)) {
-        const skills = resolveProfile(pName, allNames, secretNames, zombieNames);
+        const skills = resolveProfile(pName, allNames, secretNames, zombieNames, deprecatedNames);
         const count = skills ? skills.length : cleanAll.length;
         console.log(`    ${pName.padEnd(12)} ${count} skills`);
       }

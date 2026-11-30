@@ -5,6 +5,7 @@ argument-hint: "<what to title — topic, or the current dead title + what the p
 hidden: true
 metadata:
   internal: true
+deprecated: true
 ---
 
 # /oracle-title-forge — forge a title that has life, honestly

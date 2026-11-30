@@ -17,47 +17,43 @@ cannot provide.
 Choose one execution mode:
 
 ```text
-/rrr                              # default: foreground + session-clock timestamps
+/rrr                              # default: date + git evidence only — no mining
 /rrr --light                      # fastest: timeline + summary + lesson only
 /rrr --combo                      # foreground draft, then background evidence enrichment
-/rrr --bg                         # full retrospective in the background
-/rrr --fg                         # foreground, no session clock at all
+/rrr --bg                         # full retrospective in the background (only mode that mines)
+/rrr --fg                         # explicit synonym for the default — same behavior
 ```
 
 `--fg`, `--bg`, and `--combo` are mutually exclusive. If more than one is supplied,
-stop and report the valid syntax. **When none is supplied, use the default foreground
-path** — synchronous, no background agent, but with real timestamps from the session
-clock. `--light` composes with the foreground path.
+stop and report the valid syntax. **When none is supplied, use the default path** —
+synchronous, no background agent, real timestamps from `date` (step 1) and git commit
+history only. `--light` composes with the default path.
 
 | Mode | Required behavior |
 |---|---|
-| *(none)* | **Default.** Synchronous. Real times from the host's session clock (see [HOSTS.md](HOSTS.md)) plus git commit times. No background agent; timestamps only, never conversation content. |
+| *(none)* | **Default.** Synchronous. Real times from `date` plus git commit times only. Never reads the session clock, JSONL, rollout files, or session databases. No background agent, no hidden mining. Identical to `--fg`. |
 | `--light` | The default path with only Timeline, Summary, Lesson, and Metrics. For quick checkpoints; skips Diary, Feedback, Blockers, Self-Audit. |
 | `--combo` | Foreground artifact now, then background mining that enriches the same file with fuller evidence. Mark enrichment pending until it completes. |
-| `--bg` | Mine the persisted host session and write asynchronously. Announce the destination and return without waiting. |
-| `--fg` | Strict: current conversation context and repository evidence only. Do not run the session clock. Do not inspect persisted session transcripts, JSONL, rollout files, or session databases. Do not launch a hidden mining agent. |
+| `--bg` | The only mode that mines. Reads the persisted host session (session clock / JSONL / rollout, per [HOSTS.md](HOSTS.md)) and writes asynchronously. Announce the destination and return without waiting. |
+| `--fg` | Explicit spelling of the default, kept for clarity/back-compat: current conversation context, `date`, and git evidence only. Do not run the session clock. Do not inspect persisted session transcripts, JSONL, rollout files, or session databases. Do not launch a hidden mining agent. |
 
-### Why the default reads a session clock
+### Why the default never mines
 
-A retrospective without a timeline cannot be audited. Git commit times alone leave a
-research or browsing session with `Duration: unknown`.
+Mining even "just timestamps" still means opening a persisted transcript — cost on
+every run, and a trust question on hosts where reading session storage is not free
+to assume. `date` plus git commit history needs no host adapter and is always
+available, so it is the default rather than the session clock.
 
-The historical fix was worse: pre-2026-08-20 retros filled the gap with **estimated** times
-marked `~`, back-filled from the known end time. They are recognisable by their impossible
-regularity — `~04:11 ~04:12 ~04:13 …`, or neat five-minute steps — because real session
+The historical failure mode this guards against is worse than `Duration: unknown`:
+pre-2026-08-20 retros filled timeline gaps with **estimated** times marked `~`,
+back-filled from the known end time. They are recognisable by their impossible
+regularity — `~04:11 ~04:12 ~04:13 …`, or neat five-minute steps — because real
 timestamps cluster unevenly (four events inside one minute, then nothing for twenty).
 
-A **session clock** closes the gap without either cost. The contract asks only for
-observed times — read timestamps, not content — so it stays cheap on any host. Claude
-Code's reference implementation scans a 16MB transcript in ~50ms for a few hundred bytes of
-context. That is why this is the default rather than `--combo`: no background agent, no
-token burn, real times.
-
-Each harness resolves the contract its own way. The skill states what it needs; it does not
-dictate a mechanism that only one host could satisfy.
-
-The ban stands: never emit an estimated timestamp, with or without a tilde. If the clock
-reports `evidence: none` and no commits exist, say `unknown` — do not decorate the gap.
+The ban stands regardless of mode: never emit an estimated timestamp, with or without
+a tilde. If no commit landed this session, say `unknown` — do not decorate the gap,
+and do not reach for the session clock just to fill it. That reach is `--bg`'s job,
+on request, not the default's.
 
 ## Host capability contract
 
@@ -123,7 +119,13 @@ git -C "$ORACLE_ROOT" log --since='18 hours ago' \
   --date=format-local:'%H:%M' --format='%ad — %s (%h)' --reverse
 ```
 
-**Session clock — the default path's primary time source.** Ask the host for observed
+**Default and `--fg` — `date` plus git commit history, nothing else.** Build the
+timeline from the verified GMT+7 commit timestamps gathered above (real `HH:MM`
+rows), with the current `date` output as the closing timestamp when there are no
+commits this session. Never touch a session clock, JSONL, rollout file, or session
+database in these two modes — that is exactly what keeps them cheap and host-neutral.
+
+**Session clock — `--bg` and `--combo`'s mining source only.** Ask the host for observed
 times. *How* is the adapter's business; **what** is fixed by the SessionClock contract in
 [HOSTS.md](HOSTS.md):
 
@@ -143,11 +145,9 @@ against another host's layout on the assumption that it matches.
 Place rows on beats. Never interpolate a time between two beats. On `evidence: none`, fall
 back to commit times, then to untimed ordered bullets.
 
-Skip the session clock entirely under `--fg`.
-
-Repository evidence is allowed in every mode. Persisted **agent-session** evidence is
-for `--bg` and `--combo` only. Commit timestamps are repository evidence, not session
-mining — a `--fg` retro may and should use them to build a real timeline.
+Repository evidence (`date`, git log) is allowed and required in every mode. Persisted
+**agent-session** evidence is for `--bg` and `--combo` only — the default and `--fg`
+never request it.
 
 ### 2. Resolve artifact paths
 
@@ -183,7 +183,7 @@ task remains active.
 The default path with the reflective sections dropped — for a quick checkpoint mid-work
 where a full retro is not worth the tokens. Write **only**:
 
-- header metadata (with real `Start / End` and `Duration` from the session clock)
+- header metadata (with real `Start / End` and `Duration` from git commit history / `date`)
 - `## Timeline`
 - `## Session Summary` (2–3 sentences)
 - `## Lessons Learned` (or an evidence-backed `none`)
@@ -194,14 +194,14 @@ Resources, and Self-Audit. Note `mode: light` in the evidence line so a reader k
 reflection was intentionally omitted rather than forgotten. The silent validation gate still
 applies to what *is* written.
 
-#### Foreground (`--fg`)
+#### Default / Foreground (no flag, or explicit `--fg`)
 
 Write the artifact synchronously using current conversation context and repository
 evidence only. Build the Timeline from the **verified GMT+7 commit timestamps** gathered
 in step 1 — real `HH:MM` rows, not `unknown`. Set the header `Start / End` to the first
-and last commit time (or the current clock when there are no commits this session), and
-`Duration` to their span. Only events with no timestamped evidence at all fall back to
-ordered untimed bullets. State `Persisted session mining: disabled by --fg` in the
+and last commit time (or the current `date` clock when there are no commits this
+session), and `Duration` to their span. Only events with no timestamped evidence at all
+fall back to ordered untimed bullets. State `Persisted session mining: disabled` in the
 evidence note.
 
 #### Combined (`--combo`)
@@ -238,10 +238,11 @@ required reflection sections, and must still pass the silent validation gate.
    signature of back-filling from the end time; real ones cluster unevenly.
 2. All times render in **GMT+7 (Asia/Bangkok)** — the `TZ` exported in step 1 covers
    `date` and `git --date=format-local` alike. Label rows plainly as `HH:MM` (GMT+7).
-3. Prefer verified times from these sources, in order: **session clock beats**
-   (host adapter, default path) → normalized session evidence
-   (`--bg`/`--combo`) → git commit timestamps (any mode) → the current clock for the
-   closing entry. Never interpolate a row time between two beats.
+3. Prefer verified times from these sources, in order: **git commit timestamps**
+   (any mode) → **session clock beats** / normalized session evidence
+   (`--bg`/`--combo` only) → `date`'s current clock for the closing entry when no
+   commits exist. Default and `--fg` stop at commit timestamps + `date` — they never
+   reach for the session clock. Never interpolate a row time between two beats.
 4. Same-day sessions show the date once and `HH:MM` in rows.
 5. Multi-day sessions group rows under `### YYYY-MM-DD`.
 6. Only fall back to ordered untimed bullets when NO timestamped evidence exists at all —
@@ -294,7 +295,7 @@ Announce absolute paths only:
 
 ## Rules
 
-- Default execution mode is `--fg`.
+- Default execution mode is the no-flag path — behaviorally identical to `--fg`: `date` + git evidence only, never a session clock.
 - `--fg` never mines persisted session data and never launches a hidden miner.
 - `--bg` and `--combo` are the only modes allowed to mine persisted session data.
 - `--combo` is the only foreground-plus-background-enrichment mode.

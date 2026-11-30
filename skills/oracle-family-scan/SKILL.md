@@ -305,7 +305,7 @@ the existing summary, recent births, and pending welcomes.
 🪦 vanished       4                                 Total: 33
 
 ### Summary
-- **Total Oracles**: 844  (retired 10) — snapshot 2026-07-25; always read the live number from `query.ts --stats`, never from this file
+- **Total Oracles**: 942  (retired 16) — snapshot 2026-11-24; always read the live number from `query.ts --stats`, never from this file
 - **Unique Humans**: 111
 - **Welcomed**: 150 / Unwelcomed: 0
 - **Nat's Fleet**: 29
@@ -403,7 +403,7 @@ Status   Oracle              Last Active   Owner       Note
 ⚪       test-yeast           never         mine        born 36d ago
 🪦       echo-test            —             community   repo 404
 ─────────────────────────────────────────────────────────────────────────
-Showing 10 of 844  |  --limit=10  |  --status= filters: none
+Showing 10 of 942  |  --limit=10  |  --status= filters: none
 ```
 
 **Examples**:
@@ -562,7 +562,7 @@ The registry is at `$MOTHER/registry/oracles.json`:
 ```json
 {
   "lastSync": "ISO timestamp",
-  "totalOracles": 844,
+  "totalOracles": 942,
   "uniqueHumans": 111,
   "oracles": [
     {
@@ -771,7 +771,7 @@ The dashboard degrades gracefully:
 **Version**: 3.1.0
 **Updated**: 2026-05-13
 **Author**: Mother Oracle 🔮
-**Registry**: 844 Oracles, 295 humans as of 2026-07-25 — these are a SNAPSHOT, not a source of truth. `bun $MOTHER/registry/query.ts --stats` is.
+**Registry**: 942 Oracles, 318 humans as of 2026-11-24 — these are a SNAPSHOT, not a source of truth. `bun $MOTHER/registry/query.ts --stats` is.
 
 ---
 

@@ -2,22 +2,45 @@ import { readFile, writeFile } from 'fs/promises';
 import { join } from 'path';
 import { execSync } from 'child_process';
 import { existsSync } from 'fs';
-import { profiles, ZOMBIE_SKILLS, skillDirFor } from '../src/profiles.js';
+import { profiles, resolveProfile, ZOMBIE_SKILLS, skillDirFor } from '../src/profiles.js';
+import { discoverSkills } from '../src/cli/installer.js';
 
 const README_PATH = join(process.cwd(), 'README.md');
 
-function generateProfileTable(totalSkills: number): string {
+/** Counts come from the SAME resolution `install` performs — discovered skills minus
+ *  secret, zombie and deprecated — never from the length of the shelf table.
+ *
+ *  The old version took `totalSkills` (the row count of the skills table, i.e. what
+ *  `skills/` holds) and printed it for any profile defined by `exclude` rather than
+ *  `include`. Those profiles reach into `src/skills/` too, so every vault skill was
+ *  invisible: on 2026-11-30 the README said `full 24 / lab 24` where install resolved
+ *  26 / 29, and the error had grown from 3 to 6 as the vault changed. A profile whose
+ *  membership is "everything except X" cannot be counted by counting one directory. */
+async function generateProfileTable(): Promise<string> {
+  const all = await discoverSkills();
+  const allNames = all.map((s) => s.name);
+  const secretNames = all.filter((s) => s.secret).map((s) => s.name);
+  const zombieNames = all.filter((s) => s.zombie).map((s) => s.name);
+  const deprecatedNames = all.filter((s) => s.deprecated).map((s) => s.name);
+  const installable = allNames.filter(
+    (s) => !secretNames.includes(s) && !zombieNames.includes(s) && !deprecatedNames.includes(s),
+  );
+
   const lines: string[] = [
     '| Profile | Count | Skills |',
     '|---------|-------|--------|',
   ];
 
   for (const [name, profile] of Object.entries(profiles)) {
-    const skills = profile.include;
-    if (skills && skills.length > 0) {
-      lines.push(`| **${name}** | ${skills.length} | ${skills.map(s => `\`${s}\``).join(', ')} |`);
+    const resolved =
+      resolveProfile(name, allNames, secretNames, zombieNames, deprecatedNames) ?? installable;
+
+    if (profile.include && profile.include.length > 0) {
+      lines.push(`| **${name}** | ${resolved.length} | ${resolved.map((s) => `\`${s}\``).join(', ')} |`);
     } else {
-      lines.push(`| **${name}** | ${totalSkills} | all |`);
+      const excluded = profile.exclude ?? [];
+      const note = excluded.length > 0 ? `all except ${excluded.map((s) => `\`${s}\``).join(', ')}` : 'all';
+      lines.push(`| **${name}** | ${resolved.length} | ${note} |`);
     }
   }
 
@@ -87,7 +110,7 @@ async function updateReadmeTable() {
     const profileBefore = readme.substring(0, profileStart + '<!-- profiles:start -->'.length);
     const profileAfter = readme.substring(profileEnd);
 
-    const profileTable = generateProfileTable(skillCount);
+    const profileTable = await generateProfileTable();
 
     readme = `${profileBefore}\n\n${profileTable}\n\nSwitch anytime: \`/go standard\`, \`/go full\`, \`/go lab\`\n\n${profileAfter}`;
   }

@@ -1,6 +1,7 @@
 import { existsSync, readdirSync, realpathSync } from 'fs';
 import { join, dirname, basename } from 'path';
 import { homedir, tmpdir } from 'os';
+import { claudePath } from './claude-config-dir.js';
 import { rm } from 'fs/promises';
 import * as p from '@clack/prompts';
 import { agents } from './agents.js';
@@ -518,7 +519,7 @@ export async function installSkills(
         }
 
         // Also remove from plugins if present
-        const pluginPath = join(homedir(), '.claude', 'plugins', name);
+        const pluginPath = claudePath('plugins', name);
         if (existsSync(pluginPath) && await isOurSkill(pluginPath)) {
           await rm(pluginPath, { recursive: true, force: true });
         }
@@ -655,7 +656,7 @@ export async function installSkills(
           }
 
           // Also cleanup from plugins if it was there
-          const pluginPath = join(homedir(), '.claude', 'plugins', installed);
+          const pluginPath = claudePath('plugins', installed);
           if (existsSync(pluginPath) && await isOurSkill(pluginPath)) {
             try {
               await mv(pluginPath, join(trashDir, basename(pluginPath)), shellMode);
@@ -747,7 +748,7 @@ export async function installSkills(
 
     // Install skills with hooks as Claude Code plugins
     if (skillsWithHooks.length > 0) {
-      const pluginsDir = join(homedir(), '.claude', 'plugins');
+      const pluginsDir = claudePath('plugins');
       await mkdirp(pluginsDir, shellMode);
 
       for (const skill of skillsWithHooks) {
@@ -1086,7 +1087,7 @@ export async function uninstallSkills(
       }
 
       // Also clean up from ~/.claude/plugins/ if it was installed there
-      const pluginPath = join(homedir(), '.claude', 'plugins', skill);
+      const pluginPath = claudePath('plugins', skill);
       if (existsSync(pluginPath)) {
         await rmrf(pluginPath, shellMode);
         p.log.info(`Removed plugin: ~/.claude/plugins/${skill}`);

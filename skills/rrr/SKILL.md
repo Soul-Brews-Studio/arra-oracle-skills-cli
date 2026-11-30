@@ -1,7 +1,7 @@
 ---
 name: rrr
 description: Create a session retrospective with an AI diary and reusable lessons. Supports foreground, background, and combined execution across compatible agent hosts.
-argument-hint: "[--fg | --bg | --combo]"
+argument-hint: "[--fg | --bg | --combo] [--light] [--relic]"
 ---
 
 # /rrr
@@ -21,6 +21,7 @@ Choose one execution mode:
 /rrr --light                      # fastest: timeline + summary + lesson only
 /rrr --combo                      # foreground draft, then background evidence enrichment
 /rrr --bg                         # full retrospective in the background (only mode that mines)
+/rrr --bg --relic                 # ...and ask the relic5 hub for history off this disk
 /rrr --fg                         # explicit synonym for the default — same behavior
 ```
 
@@ -136,6 +137,25 @@ times. *How* is the adapter's business; **what** is fixed by the SessionClock co
 - [ ] cheap: read timestamps, not content; if it would load the conversation into
       context, return `none` instead
 - [ ] degrades honestly: no source → `evidence: none`, and that is a correct answer
+
+**`--relic` — an EXTRA evidence source, never a faster default (#519).** When a relic
+hub is reachable, it holds every machine's history, so it can answer what this session did
+on a box whose transcript is not on this disk. It composes with `--bg`; it does not
+replace the session clock.
+
+```text
+/rrr --bg --relic          # mine the local transcript AND ask the hub
+```
+
+- The hub is **relic5**. relic3 was frozen on 2026-10-15 — do not reach for it, and do not
+  write `relic3` in a retrospective's `Evidence Source` line.
+- Ask by the rarest literal you have (a session id, a filename, an error), not by topic
+  words; the index ranks topics and that is the wrong shape for "what did I do".
+- Every number taken from the hub is still a measurement and still cites where it came
+  from: `evidence: session-clock + relic5`. A hub answer never upgrades a guess.
+- Hub unreachable is not a failure — it is `evidence: session-clock` alone, or `none`.
+  **The default path still does not mine** (#519 asked for a fast path; the answer is that
+  the default's speed comes from not mining at all, so `--relic` belongs beside `--bg`).
 
 Resolve it the way your harness allows — Claude Code has a reference implementation
 (`scripts/session-clock.py`, ~50ms on a 16MB transcript); Codex should use its own rollout

@@ -33,9 +33,17 @@ TS_KEY = '"timestamp":"'
 
 def find_transcript(cwd: str) -> str | None:
     """Locate the newest transcript for this working directory."""
-    # Claude Code maps every non-alphanumeric char (/, ., space, ...) to "-".
-    encoded = "-" + re.sub(r"[^A-Za-z0-9-]", "-", cwd.lstrip("/"))
-    base = os.path.join(os.path.expanduser("~/.claude/projects"), encoded)
+    # Claude Code maps the SEPARATORS to "-" and leaves everything else alone.
+    # Read off 2,738 real keys in a live projects dir: "/" and "." become "-", while
+    # "_" and upper case are KEPT (`-home-floodboy-00_mz_forwarder`, 15 such keys).
+    # A catch-all `[^A-Za-z0-9-]` also folds "_" and breaks every one of those paths —
+    # it was merged here on 2026-11-30 (#522) to fix the space case and generalised too
+    # far. Space, "\\" and ":" stay mapped for #490/#522; those three are reported,
+    # not measured.
+    encoded = "-" + re.sub(r"[/.\\: \t]", "-", cwd.lstrip("/"))
+    # #506: ~/.claude is the default, not the location.
+    root = os.environ.get("CLAUDE_CONFIG_DIR", "").strip() or os.path.expanduser("~/.claude")
+    base = os.path.join(os.path.expanduser(root), "projects", encoded)
     files = sorted(glob.glob(os.path.join(base, "*.jsonl")), key=os.path.getmtime, reverse=True)
     return files[0] if files else None
 

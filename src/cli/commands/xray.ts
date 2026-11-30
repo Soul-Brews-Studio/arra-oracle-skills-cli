@@ -3,13 +3,14 @@ import * as p from '@clack/prompts';
 import { agents, detectInstalledAgents } from '../agents.js';
 import { discoverSkills } from '../installer.js';
 import { profiles } from '../../profiles.js';
+import { encodeProjectDir, decodeProjectDir } from '../claude-project-dir.js';
+import { claudeConfigDir } from '../claude-config-dir.js';
 
 /** Decode Claude Code project dir name, stripping $HOME prefix */
 function decodeProjName(encoded: string, home: string): string {
-  const homeEncoded = home.replace(/^\//, '-').replace(/[/.]/g, '-');
-  let name = encoded;
-  if (name.startsWith(homeEncoded)) name = name.slice(homeEncoded.length);
-  return name.replace(/^-+/, '').replace(/-/g, '/');
+  // #490: one encoder for every caller — see src/cli/claude-project-dir.ts for the rule
+  // and the 2,738 real keys it was read off.
+  return decodeProjectDir(encoded, home);
 }
 
 // ── Skill inspect ─────────────────────────────────────────
@@ -110,7 +111,8 @@ async function xrayMemory(project?: string, showAll?: boolean) {
   const { homedir } = await import('os');
 
   const home = homedir();
-  const projectsDir = join(home, '.claude', 'projects');
+  // #506: Claude Code's projects live under CLAUDE_CONFIG_DIR when it is set.
+  const projectsDir = join(claudeConfigDir(), 'projects');
   if (!existsSync(projectsDir)) { console.log('\n  No Claude Code projects found.\n'); return; }
 
   const allProjects = readdirSync(projectsDir, { withFileTypes: true })
@@ -145,12 +147,12 @@ async function xrayMemory(project?: string, showAll?: boolean) {
 
   if (project) {
     // Normalize: convert slashes/dots to dashes for matching
-    const needle = project.replace(/[/.]/g, '-');
+    const needle = encodeProjectDir(project).replace(/^-/, '');
     // Prefer exact end match, then shortest substring match
     const matches = allProjects.filter((p) => p.includes(needle));
     targetProject = matches.find((p) => p.endsWith(needle)) || matches.sort((a, b) => a.length - b.length)[0];
   } else {
-    const encoded = process.cwd().replace(/^\//, '-').replace(/[/.]/g, '-');
+    const encoded = encodeProjectDir(process.cwd());
     targetProject = allProjects.find((p) => p === encoded);
     if (!targetProject) {
       targetProject = allProjects

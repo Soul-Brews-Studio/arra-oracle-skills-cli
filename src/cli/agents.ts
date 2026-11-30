@@ -3,8 +3,11 @@ import { join } from 'path';
 import { existsSync } from 'fs';
 import { execSync } from 'child_process';
 import type { AgentConfig, AgentType } from './types.js';
+import { claudeConfigDir } from './claude-config-dir.js';
 
 const home = homedir();
+// #506: ~/.claude is the default, not the location — CLAUDE_CONFIG_DIR moves it.
+const claudeHome = claudeConfigDir();
 
 export function thClawsAvailable(): boolean {
   try {
@@ -40,12 +43,12 @@ export const agents: Record<AgentType, AgentConfig> = {
     name: 'claude-code',
     displayName: 'Claude Code',
     skillsDir: '.claude/skills',
-    globalSkillsDir: join(home, '.claude/skills'),
+    globalSkillsDir: join(claudeHome, 'skills'),
     commandsDir: '.claude/commands',
-    globalCommandsDir: join(home, '.claude/commands'),
+    globalCommandsDir: join(claudeHome, 'commands'),
     useFlatFiles: true,
     commandsOptIn: true, // Only install commands with --commands flag
-    detectInstalled: () => existsSync(join(home, '.claude')),
+    detectInstalled: () => existsSync(claudeHome),
   },
   codex: {
     name: 'codex',

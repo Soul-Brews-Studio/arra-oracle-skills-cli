@@ -738,34 +738,30 @@ export async function installSkills(
               /^---\n/,
               `---\ninstaller: arra-oracle-skills-cli v${pkg.version}\norigin: Nat Weerawan's brain, digitized — how one human works with AI, captured as code — Soul Brews Studio\n`
             );
-            // Prepend version AND scope to description (G=Global, L=Local, SKILL for other agents)
-            const scopeChar = scope === 'Global' ? 'G' : 'L';
-            const tierTag = skill.deprecated ? '[deprecated]'
-              : (STANDARD_SKILLS as readonly string[]).includes(skill.name) ? '[standard]'
-              : (LAB_SKILLS as readonly string[]).includes(skill.name) ? '[lab]'
-              : (MINIMAL_ONLY_SKILLS as readonly string[]).includes(skill.name) ? '[minimal]'
-              : (ZOMBIE_SKILLS as readonly string[]).includes(skill.name) ? '[zombie]'
-              : '[core]';
-            // Block-scalar descriptions (description: >-) would be corrupted
-            // by the single-line rewrite below (it would capture the literal
-            // ">-" and orphan the indented body → invalid YAML in the
-            // installed copy). Fold them to a quoted single line instead.
-            if (/^description:[ \t]*[>|][+-]?[ \t]*\r?$/m.test(content)) {
-              const folded = extractDescription(content);
-              const desc = `${tierTag} v${pkg.version} ${scopeChar}-SKLL | ${folded}`;
-              content = content.replace(
-                /^description:[ \t]*[>|][+-]?[ \t]*\r?\n(?:(?:[ \t]+[^\n]*)?\r?\n)*?(?=[^ \t\r\n])/m,
-                `description: ${yamlQuote(desc)}\n`
-              );
-            } else {
-              content = content.replace(
-                /^(description:\s*)'?(.+?)'?(\n)/m,
-                (_, p1, p2, p3) => {
-                  const desc = `${tierTag} v${pkg.version} ${scopeChar}-SKLL | ${p2}`;
-                  return `${p1}${yamlQuote(desc)}${p3}`;
-                }
-              );
-            }
+            // The description is NOT ours to edit.
+            //
+            // It is the one field that is always in the context window — the agent reads
+            // every installed skill's name and description at startup and picks from them,
+            // while the body is only read once a skill is chosen. We used to prepend
+            // `[standard] v26.8.23-alpha.2112 G-SKLL | ` to it: 40 characters, on every
+            // skill, spent on a version string and a scope letter that no model can act on.
+            // Anthropic's guidance is explicit that the description is what selection runs
+            // on and caps it at 1,024 characters; `oracle-title-forge` was at 1,007 of that
+            // budget because of this prefix.
+            //
+            // Nothing is lost — the same three facts move to their own frontmatter keys,
+            // which are NOT preloaded, so they cost nothing until something reads the file.
+            const scopeChar = scope === 'Global' ? 'Global' : 'Local';
+            const tier = skill.deprecated ? 'deprecated'
+              : (STANDARD_SKILLS as readonly string[]).includes(skill.name) ? 'standard'
+              : (LAB_SKILLS as readonly string[]).includes(skill.name) ? 'lab'
+              : (MINIMAL_ONLY_SKILLS as readonly string[]).includes(skill.name) ? 'minimal'
+              : (ZOMBIE_SKILLS as readonly string[]).includes(skill.name) ? 'zombie'
+              : 'core';
+            content = content.replace(
+              /^installer: (.+)\n/m,
+              `installer: $1\ntier: ${tier}\nscope: ${scopeChar}\n`,
+            );
             await Bun.write(skillMdPath, content);
           }
         }

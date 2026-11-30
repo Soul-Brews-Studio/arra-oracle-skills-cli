@@ -73,7 +73,7 @@ import { makeInstallFixture, listSkillDirs } from "./helpers/install-fixture";
 
       for (const name of skills) {
         const content = await readFile(join(SKILLS_DIR, name, "SKILL.md"), "utf-8");
-        expect(content).toMatch(/v\d+\.\d+\.\d+(-[\w.]+)? G-SKLL(\s\[\w+\])? \|/);
+        expect(content).toMatch(/^installer: arra-oracle-skills-cli v\d+\.\d+\.\d+/m);
       }
     });
 
@@ -441,8 +441,9 @@ import { makeInstallFixture, listSkillDirs } from "./helpers/install-fixture";
       expect(existsSync(tracePath)).toBe(true);
 
       const content = await readFile(tracePath, "utf-8");
-      expect(content).toContain("G-SKLL");
       expect(content).toContain("installer: arra-oracle-skills-cli");
+      expect(content).toMatch(/^scope: Global$/m);
+      expect(content).not.toContain("G-SKLL");
       expect(content).toContain("# /trace");
       expect(content.length).toBeGreaterThan(100);
     });

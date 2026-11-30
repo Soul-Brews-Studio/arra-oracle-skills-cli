@@ -54,6 +54,29 @@ jobs:
       - run: bun run build
       - run: test -f dist/index.js
 
+  npx-install:
+    name: npx skills install (README path)
+    runs-on: ubuntu-latest
+    needs: [test]
+    # The first line of README.md tells a stranger to run
+    #   npx skills add Soul-Brews-Studio/arra-oracle-skills-cli
+    # and until 2026-11-30 nobody here had ever run it. This job runs it on every
+    # push so a layout change that breaks Vercel's scanner is caught by us rather
+    # than by whoever reads the README next.
+    #
+    # `npx skills` clones from GitHub, so this checks the PUSHED branch, not the
+    # merge commit. It is a smoke test of the published install path, not of the
+    # diff — which is why it is its own job and not a gate inside `bun run check`.
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+      - run: bun install
+      - name: Install this repo the way the README says
+        run: bun run verify:npx
+        env:
+          NPX_VERIFY_REPO: ${{ github.repository }}
+
   compile:
     name: Compile (skills)
     runs-on: ubuntu-latest

@@ -106,7 +106,7 @@ export function isCompiled(): boolean {
  * and dist-bundle layouts — unlike a fixed `../skills` hop that breaks the
  * moment this file's depth changes.
  */
-function findPackageRoot(): string {
+export function findPackageRoot(): string {
   let dir = dirname(import.meta.path);
   while (dir !== dirname(dir)) {
     if (existsSync(join(dir, 'package.json'))) return dir;

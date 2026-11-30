@@ -70,7 +70,16 @@ import { makeInstallFixture, listSkillDirs } from "./helpers/install-fixture";
       const installed = await listSkillDirs(SKILLS_DIR);
       for (const name of installed) {
         const content = await readFile(join(SKILLS_DIR, name, "SKILL.md"), "utf-8");
-        expect(content).toMatch(/v\d+\.\d+\.\d+(-[\w.]+)? G-SKLL(\s\[\w+\])? \|/);
+        const frontmatter = content.split(/^---\s*$/m)[1] ?? "";
+        // Provenance lives in its own frontmatter keys, which are not preloaded.
+        expect(frontmatter).toMatch(/^installer: arra-oracle-skills-cli v\d+\.\d+\.\d+/m);
+        expect(frontmatter).toMatch(/^tier: (core|minimal|standard|lab|zombie|deprecated)$/m);
+        expect(frontmatter).toMatch(/^scope: (Global|Local)$/m);
+        // ...and NOT in the description, which is the only always-in-context field and
+        // the one the agent selects on. See the comment in installer.ts.
+        const description = frontmatter.match(/^description:.*/m)?.[0] ?? "";
+        expect(description).not.toContain("SKLL |");
+        expect(description).not.toMatch(/^description: ['"]?\[(core|standard|lab|minimal|zombie|deprecated)\]/);
       }
     });
 

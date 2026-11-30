@@ -72,7 +72,7 @@ Local skills with no `installer:` field have no tag (origin unknown).
 For `--mine` and `--untagged`, the listing additionally shows:
 
 - `created_at` age (e.g. "2 days ago", "3 weeks ago") — pulled from the frontmatter `created_at:` field for `--mine`; absent for `--untagged`.
-- Approximate **usage count** — derived by greping the command name across `~/.claude/projects/*/*.jsonl` session files (read-only, no stored counter — counts stay computed, not persisted).
+- Approximate **usage count** — derived by greping the command name across `${CLAUDE_CONFIG_DIR:-~/.claude}/projects/*/*.jsonl` session files (read-only, no stored counter — counts stay computed, not persisted).
 
 Example `--mine` output:
 
@@ -256,7 +256,7 @@ Bulk-archive skills you created via `/create-shortcut` (anything stamped with `i
 1. **Scan** both `.claude/skills/` (local) and `~/.claude/skills/` (global). Read each `SKILL.md` frontmatter and keep only entries with `installer: create-shortcut`.
 2. **Enrich** each candidate with:
    - **Age** — relative form of `created_at` (e.g. "2 days ago", "3 weeks ago"). If `created_at` is missing, show "age unknown".
-   - **Last invoked** — grep the command name (e.g. `/deploy`) across `~/.claude/projects/*/*.jsonl` and report days since the most recent match (e.g. "used 4d ago", "never used").
+   - **Last invoked** — grep the command name (e.g. `/deploy`) across `${CLAUDE_CONFIG_DIR:-~/.claude}/projects/*/*.jsonl` and report days since the most recent match (e.g. "used 4d ago", "never used").
    - **Description** — first non-empty line of the `description:` field, truncated to ~60 chars.
 3. **Multi-select picker** using `@clack/prompts` `multiselect` (same library + style as the existing skill picker elsewhere in the CLI). Each row:
    ```

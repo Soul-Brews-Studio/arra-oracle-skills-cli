@@ -253,7 +253,7 @@ echo "  Summary: $ARRA_COUNT ok, $STALE_COUNT stale, $EXT_COUNT external"
 ```bash
 # Mine usage data from all sessions
 TOTAL=0
-for jsonl in ~/.claude/projects/*/*.jsonl; do
+for jsonl in "${CLAUDE_CONFIG_DIR:-$HOME/.claude}"/projects/*/*.jsonl; do
   [ -f "$jsonl" ] || continue
   TOTAL=$((TOTAL + 1))
 done
@@ -308,7 +308,7 @@ for skill in about-oracle awaken contacts create-shortcut \
   dig dream feel forward go inbox incubate learn oracle-family-scan \
   oracle-soul-sync-update philosophy project recap resonance rrr \
   schedule standup talk-to team-agents trace vault where-we-are who-are-you xray; do
-  count=$(grep -rl "/$skill" ~/.claude/projects/*/*.jsonl 2>/dev/null | wc -l)
+  count=$(grep -rl "/$skill" "${CLAUDE_CONFIG_DIR:-$HOME/.claude}"/projects/*/*.jsonl 2>/dev/null | wc -l)
   echo "$count $skill"
 done | sort -rn
 ```

@@ -124,8 +124,8 @@ ORACLE_ROOT=$(git rev-parse --show-toplevel 2>/dev/null || pwd)
 PSI="$ORACLE_ROOT/ψ"
 
 # Check if this session has been running long (many messages processed)
-ENCODED_PWD=$(echo "$ORACLE_ROOT" | sed 's|^/|-|; s|[/.]|-|g')
-PROJECT_DIR="$HOME/.claude/projects/${ENCODED_PWD}"
+ENCODED_PWD=$(echo "$ORACLE_ROOT" | tr '/.:\\ \t' '-')
+PROJECT_DIR="${CLAUDE_CONFIG_DIR:-$HOME/.claude}/projects/${ENCODED_PWD}"
 LATEST_JSONL=$(ls -t "$PROJECT_DIR"/*.jsonl 2>/dev/null | head -1)
 if [ -n "$LATEST_JSONL" ]; then
   FILE_SIZE=$(stat -c%s "$LATEST_JSONL" 2>/dev/null || stat -f%z "$LATEST_JSONL" 2>/dev/null)

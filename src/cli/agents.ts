@@ -128,9 +128,16 @@ export const agents: Record<AgentType, AgentConfig> = {
   kilo: {
     name: 'kilo',
     displayName: 'Kilo Code',
+    // Kilo's own docs (kilo.ai/docs/customize/skills) name `~/.kilo/skills/<name>/SKILL.md`
+    // as the global location, and say the user-level `~/.agents/skills` is also discovered
+    // by default. `~/.kilocode` is Kilo's *settings* dir and the project-scope prefix; the
+    // only source for a GLOBAL `~/.kilocode/skills` is a third-party gist. We had the
+    // unverified one, so `install -g -a kilo` wrote where nothing reads — the #506 failure
+    // shape again. Project scope keeps `.kilocode/skills`, which the docs do confirm.
     skillsDir: '.kilocode/skills',
-    globalSkillsDir: join(home, '.kilocode/skills'),
-    detectInstalled: () => existsSync(join(home, '.kilocode')),
+    globalSkillsDir: join(home, '.kilo/skills'),
+    detectInstalled: () =>
+      existsSync(join(home, '.kilo')) || existsSync(join(home, '.kilocode')),
   },
   roo: {
     name: 'roo',
@@ -218,9 +225,17 @@ export const agents: Record<AgentType, AgentConfig> = {
   zed: {
     name: 'zed',
     displayName: 'Zed',
-    skillsDir: '.zed/skills',
-    globalSkillsDir: join(home, '.zed/skills'),
-    detectInstalled: () => existsSync(join(home, '.zed')),
+    // Zed reads skills from EXACTLY two places (zed.dev/docs/ai/skills): the global
+    // `~/.agents/skills/` and the worktree's `<worktree>/.agents/skills/`. The docs are
+    // explicit that nowhere else is loaded and that a symlink is the only workaround. There
+    // is no `~/.zed/skills` — so every `install -g -a zed` we have ever run wrote a
+    // directory Zed does not open. Same silent-wrong-place bug as amp (#506) and kilo above.
+    skillsDir: '.agents/skills',
+    globalSkillsDir: AGENTS_SKILLS_DIR,
+    detectInstalled: () =>
+      existsSync(join(home, '.zed')) ||
+      existsSync(join(home, '.config/zed')) ||
+      existsSync(AGENTS_HOME),
   },
   grok: {
     name: 'grok',

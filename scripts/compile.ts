@@ -24,6 +24,22 @@ import pkg from '../package.json' with { type: 'json' };
 // too — so the minimal ⊆ standard ladder holds by construction.
 const TIERS = ['minimal', 'standard', 'full', 'lab'];
 
+// The SKILL.md body is progressive-disclosure level 2: the metadata is always in
+// context, the body loads in full the moment the skill triggers, and a bundled
+// file under references/ loads only when something reads it. So every line of
+// body is paid for by every invocation, including the ones that take a branch
+// the line does not describe.
+//
+// Anthropic's guidance is "keep the SKILL.md body under 500 lines for optimal
+// performance". We carried it as a warning for months and five shelf skills
+// drifted past it, the worst at 1,662 lines — a warning that nothing fails on is
+// a warning nobody reads. It is an error now.
+//
+// There is deliberately no allowlist. At the time this became an error every
+// skill in both roots was already under the limit, so an exception would be a
+// place for the next 1,662-line file to hide rather than a real need.
+const SKILL_BODY_MAX_LINES = 500;
+
 const SHELF_DIR = join(process.cwd(), 'skills');
 const VAULT_DIR = join(process.cwd(), 'src', 'skills');
 const MARKETPLACE_PATH = join(process.cwd(), '.claude-plugin', 'marketplace.json');
@@ -31,7 +47,7 @@ const MARKETPLACE_PATH = join(process.cwd(), '.claude-plugin', 'marketplace.json
 // ── Frontmatter validation (official Agent Skills spec) ────────────────
 // name: ≤64 chars, lowercase/digits/hyphens, no reserved words
 // description: non-empty, ≤1024 chars, no XML tags
-// body: >500 lines is a warning (official guidance, not a hard limit)
+// body: >500 lines is a hard error — see SKILL_BODY_MAX_LINES below
 // Ref: platform.claude.com/docs/en/agents-and-tools/agent-skills/overview
 
 interface ValidationIssue {
@@ -87,8 +103,16 @@ function validateSkill(
   }
 
   const lineCount = fullContent.split('\n').length;
-  if (lineCount > 500) {
-    warnings.push({ skill: skillName, message: `SKILL.md is ${lineCount} lines (official guidance: keep under 500 — move detail to references/)` });
+  if (lineCount > SKILL_BODY_MAX_LINES) {
+    errors.push({
+      skill: skillName,
+      message:
+        `SKILL.md is ${lineCount} lines (max ${SKILL_BODY_MAX_LINES}). ` +
+        `The body loads in full the moment the skill triggers, so detail only one ` +
+        `branch needs is paid for by every branch. Move it to references/ and leave ` +
+        `a pointer saying when to read it: scripts/split-skill.py does the move and ` +
+        `checks that no line was lost.`,
+    });
   }
 }
 

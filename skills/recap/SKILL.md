@@ -33,6 +33,12 @@ bun ~/.claude/skills/recap/recap-rich.ts
 Script reads retro summaries, handoff content, tracks, git state. Then LLM adds:
 - **What's next?** (2-3 options based on context)
 
+When the script's answer does not match what the session feels like — a path it
+did not detect, a repo it attributed wrongly, a state it reported as clean that is
+not — the full 18-path detection it implements is written out in
+[references/rich-paths.md](references/rich-paths.md). Read it to diagnose the
+detection itself, not for a normal recap.
+
 ### Step 1.5: Detect INCUBATED_BY (#229)
 
 The recap-rich.ts script auto-detects `.claude/INCUBATED_BY` breadcrumbs. If present, shows:

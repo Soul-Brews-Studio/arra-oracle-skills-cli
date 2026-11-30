@@ -80,6 +80,26 @@ function shortenDescription(desc: string): string {
   return body.replace(/[,;:\s]+$/, '') + '…';
 }
 
+/**
+ * Read every markdown file a skill ships, not just SKILL.md.
+ *
+ * The type column is derived from what the skill DOES, and what it does is spread
+ * across its bundled files once the body gets split for progressive disclosure.
+ * `learn` spawns 1/3/5 parallel agents depending on the mode; when those prompts
+ * moved to `references/agent-prompts.md`, a SKILL.md-only scan silently retyped it
+ * from `skill + subagent` to `skill`. The README then told a reader that the skill
+ * whose entire purpose is fanning out to subagents spawns none.
+ */
+async function skillProse(skillName: string): Promise<string> {
+  const dir = join(SKILLS_DIR, skillName);
+  const refs = join(dir, 'references');
+  if (!existsSync(refs)) return '';
+  const { readdir } = await import('fs/promises');
+  const names = (await readdir(refs)).filter((n) => n.endsWith('.md')).sort();
+  const parts = await Promise.all(names.map((n) => readFile(join(refs, n), 'utf-8')));
+  return parts.join('\n');
+}
+
 function isSubagent(frontmatter: string, body: string): boolean {
   // Check allowed-tools for Task in frontmatter
   if (/allowed-tools:[\s\S]*?- Task/i.test(frontmatter)) {
@@ -122,7 +142,7 @@ async function parseSkill(skillName: string): Promise<Skill | null> {
   
   // Determine type
   let type: string;
-  if (isSubagent(frontmatter, body)) {
+  if (isSubagent(frontmatter, body + '\n' + (await skillProse(skillName)))) {
     type = 'skill + subagent';
   } else if (scriptCount > 0) {
     type = 'skill + code';

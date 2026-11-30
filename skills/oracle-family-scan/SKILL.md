@@ -2,6 +2,7 @@
 name: oracle-family-scan
 description: Oracle Family Registry — the index of all known Oracles (800+ and growing). Use when user says "family scan", "oracle registry", "welcome new oracles", or needs to check Oracle population.
 argument-hint: "[--scan | --query <name> | --welcome | --activity-report | --timeline | --usage | --calibrate]"
+group: oracle
 ---
 
 # /oracle-family-scan — Oracle Family Registry

@@ -18,7 +18,21 @@ interface Skill {
   description: string;
   type: string;
   scriptCount: number;
+  group: string;
 }
+
+/** Reader-facing grouping, in the order the README prints them.
+ *  The key is the `group:` value in a skill's own frontmatter — one owner, no
+ *  second list to keep in sync. A skill with no group lands in "other", which
+ *  is visible in the table and therefore gets fixed. */
+const GROUPS: Record<string, { title: string; blurb: string }> = {
+  session:  { title: 'Session',   blurb: 'Where am I, what just happened, hand it over' },
+  code:     { title: 'Code',      blurb: 'Read a codebase, trace a cause, clone for work' },
+  thinking: { title: 'Thinking',  blurb: 'Look again, from more than one angle' },
+  oracle:   { title: 'Oracle',    blurb: 'Birth, identity and memory of an oracle' },
+  toolkit:  { title: 'Toolkit',   blurb: 'Manage the skills themselves' },
+  other:    { title: 'Other',     blurb: 'No `group:` in frontmatter yet' },
+};
 
 async function countScripts(skillDir: string): Promise<number> {
   try {
@@ -95,6 +109,8 @@ async function parseSkill(skillName: string): Promise<Skill | null> {
   const frontmatter = parts[1];
   const body = parts.slice(2).join('---');
   
+  const group = (frontmatter.match(/^group:\s*([a-z-]+)\s*$/m)?.[1] ?? 'other').trim();
+
   // Extract description from frontmatter (block-scalar aware)
   const rawDescription = extractDescription(frontmatter) || `${skillName} skill`;
   
@@ -119,6 +135,7 @@ async function parseSkill(skillName: string): Promise<Skill | null> {
     description: shortDesc,
     type,
     scriptCount,
+    group,
   };
 }
 
@@ -141,13 +158,36 @@ async function generateTable() {
   skills.sort((a, b) => a.name.localeCompare(b.name));
 
   const lines: string[] = [
-    '| # | Skill | Type | Description |',
-    '|---|-------|------|-------------|',
+    '| # | Skill | Group | Type | Description |',
+    '|---|-------|-------|------|-------------|',
   ];
 
   let num = 1;
   for (const s of skills) {
-    lines.push(`| ${num++} | **${s.name}** | ${s.type} | ${s.description} |`);
+    lines.push(`| ${num++} | **${s.name}** | ${s.group} | ${s.type} | ${s.description} |`);
+  }
+
+  if (process.argv.includes('--groups')) {
+    // The quick-pick block: what a reader needs before the A→Z index is useful.
+    // Every command here is one we have actually run against this repo.
+    const out: string[] = [];
+    const REPO = 'Soul-Brews-Studio/arra-oracle-skills-cli';
+    for (const [key, meta] of Object.entries(GROUPS)) {
+      const members = skills.filter((s) => s.group === key);
+      if (!members.length) continue;
+      out.push(`#### ${meta.title} — ${meta.blurb}`);
+      out.push('');
+      out.push('| skill | what it does |');
+      out.push('|---|---|');
+      for (const m of members) out.push(`| \`${m.name}\` | ${m.description} |`);
+      out.push('');
+      out.push('```bash');
+      out.push(`npx skills add ${REPO} -g ${members.map((m) => `-s ${m.name}`).join(' ')}`);
+      out.push('```');
+      out.push('');
+    }
+    console.log(out.join('\n').trimEnd());
+    return;
   }
 
   console.log(lines.join('\n'));

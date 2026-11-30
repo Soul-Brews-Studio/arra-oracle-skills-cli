@@ -1,6 +1,7 @@
 ---
 name: find-root-cause
 description: Trace the root cause of a problem — not just the symptom, but WHY it happens and WHERE the fix should go. Uses the Config Generation Chain pattern.
+group: code
 ---
 
 # /find-root-cause

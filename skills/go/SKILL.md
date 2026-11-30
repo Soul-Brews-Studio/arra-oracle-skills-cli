@@ -3,6 +3,7 @@ name: go
 description: Manage Oracle skills — list, install, remove, find, switch profiles, update. Use when user says "go", "install skill", "remove skill", "find skill", "switch profile", "go list", "go update", "go install", "go find". Single entry point for all skill management.
 argument-hint: "[list] | <standard|full|lab|cleanup|update> | install|remove|find <skill...>"
 disable-model-invocation: true
+group: toolkit
 ---
 
 # /go

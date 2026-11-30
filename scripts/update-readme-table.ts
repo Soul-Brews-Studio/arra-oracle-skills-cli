@@ -71,9 +71,22 @@ async function assertZombieDirsExist(): Promise<void> {
 async function updateReadmeTable() {
   // Generate new skills table
   const table = execSync('bun run scripts/generate-table.ts', { encoding: 'utf-8' }).trim();
+  // ...and the grouped quick-pick, from the same `group:` frontmatter key, so the
+  // two can never disagree about which skill is in which group.
+  const groups = execSync('bun run scripts/generate-table.ts --groups', { encoding: 'utf-8' }).trim();
 
   // Read current README
   let readme = await readFile(README_PATH, 'utf-8');
+
+  // --- Update grouped quick-pick ---
+  const groupsStart = readme.indexOf('<!-- groups:start -->');
+  const groupsEnd = readme.indexOf('<!-- groups:end -->');
+  if (groupsStart !== -1 && groupsEnd !== -1) {
+    readme =
+      readme.substring(0, groupsStart + '<!-- groups:start -->'.length) +
+      '\n\n' + groups + '\n\n' +
+      readme.substring(groupsEnd);
+  }
 
   // --- Update skills table ---
   const skillsStart = readme.indexOf('<!-- skills:start -->');

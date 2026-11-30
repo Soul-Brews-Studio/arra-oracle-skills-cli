@@ -3,6 +3,7 @@ name: recap
 description: Session orientation and awareness — retro summaries, handoffs, git state, focus. Use when starting a session, after /jump, lost your place, switching context, or when user asks "now", "where are we", "what are we doing", "status", "recap". Do NOT trigger for "standup" or "morning check" (use /standup), or session mining "dig", "past sessions" (use /dig).
 argument-hint: "[--now | --deep]"
 trigger: /recap
+group: session
 ---
 
 # /recap — Session Orientation & Awareness

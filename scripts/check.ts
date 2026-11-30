@@ -44,6 +44,7 @@ const gates: Gate[] = [
     run: sh('test -z "$(git status --porcelain --untracked-files=all .claude-plugin README.md | grep \'^??\')"'),
   },
   { name: 'skill scripts executable (mode 100755)', run: sh('bash scripts/check_skill_scripts_exec.sh >/dev/null') },
+  { name: 'no build junk tracked under skills/', run: sh('bash scripts/check_shelf_clean.sh >/dev/null') },
   { name: 'CLI answers --help, agents, --list', run: sh('bun run src/cli/index.ts --help >/dev/null && bun run src/cli/index.ts agents >/dev/null') },
   { name: 'tests (unit + e2e)', run: sh('bun test ./__tests__/ ./tests-e2e/') },
   { name: 'registry snapshot fresh', run: sh('bash scripts/check_registry_snapshot.sh >/dev/null') },

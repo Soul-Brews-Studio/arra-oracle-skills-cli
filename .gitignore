@@ -40,3 +40,11 @@ var/
 .claude/INCUBATED_BY
 agents/
 .claude/PSI_CARETAKER
+
+# Python bytecode — never shipped. Four .pyc files reached the shelf (and release
+# v26.11.30-alpha.1459) via `git add -A` after running the /rrr script tests, because
+# nothing ignored them and the "no untracked generated artifacts" gate only watches
+# .claude-plugin and README.md. They are per-interpreter (cpython-314) and would be
+# installed onto every user's disk by `npx skills` along with the skill.
+__pycache__/
+*.py[cod]

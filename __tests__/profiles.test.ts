@@ -26,9 +26,11 @@ describe("profiles", () => {
     expect(MINIMAL_SKILLS).toContain("go");
   });
 
-  it("standard has 20 skills", () => {
-    expect(STANDARD_SKILLS).toHaveLength(20);
-    expect(profiles.standard.include).toHaveLength(20);
+  it("standard has 22 skills", () => {
+    // 20 -> 22 on 2026-08-23: feel + psi promoted. Both are shelf-resident with
+    // no scripts, no fleet requirement and no external toolchain.
+    expect(STANDARD_SKILLS).toHaveLength(22);
+    expect(profiles.standard.include).toHaveLength(22);
   });
 
   // TIER LADDER (Nat, 2026-07-25): upgrading a profile must never REMOVE a
@@ -55,17 +57,22 @@ describe("profiles", () => {
     expect(STANDARD_SKILLS).toContain("dig");
   });
 
-  it("standard does NOT include dream or feel", () => {
+  it("standard excludes lab-only skills but now includes feel and psi", () => {
+    // feel was excluded while it was a zombie; it returned to the shelf on
+    // 2026-08-23 and was promoted the same day. dream stays lab-only.
     expect([...STANDARD_SKILLS]).not.toContain("dream");
-    expect([...STANDARD_SKILLS]).not.toContain("feel");
+    expect([...STANDARD_SKILLS]).toContain("feel");
+    expect([...STANDARD_SKILLS]).toContain("psi");
   });
 
   it("LAB_SKILLS has 3 experimental skills (zombie round 2 archived 8 of 11)", () => {
     expect(LAB_SKILLS).toHaveLength(3);
   });
 
-  it("ZOMBIE_SKILLS has 40 archived candidates (32 prior + zombie round 2: 9 from usage census)", () => {
-    expect(ZOMBIE_SKILLS).toHaveLength(40);
+  it("ZOMBIE_SKILLS is empty — the 39 moved to arra-oracle-skills-archive 2026-08-22", () => {
+    // Kept as a constant (not deleted) so the tier stays expressible if a skill
+    // is retired in place again. src/skills/.archive/MOVED.md is the breadcrumb.
+    expect(ZOMBIE_SKILLS).toHaveLength(0);
   });
 
   it("labOnly matches LAB_SKILLS", () => {
@@ -123,9 +130,9 @@ describe("resolveProfile", () => {
     expect(result).toHaveLength(7);
   });
 
-  it("standard returns 20 skills", () => {
+  it("standard returns 22 skills", () => {
     const result = resolveProfile("standard", ALL_SKILLS);
-    expect(result).toHaveLength(20);
+    expect(result).toHaveLength(22);
   });
 
   it("full returns all minus lab-only, minimal-only, and zombies", () => {
@@ -143,12 +150,19 @@ describe("resolveProfile", () => {
     }
   });
 
-  it("lab returns all minus zombies", () => {
-    const result = resolveProfile("lab", ALL_SKILLS, [], ZOMBIE_LIST)!;
+  it("lab excludes whatever zombie list it is given", () => {
+    // Uses a SYNTHETIC zombie list, not ZOMBIE_SKILLS. Since the archive moved out
+    // (2026-08-22) the real constant is empty, and passing it here made this test
+    // vacuous — resolveProfile returned null (no exclusions) and the loop body
+    // never ran. Testing the resolver instead of the current inventory keeps the
+    // exclusion logic covered no matter how many zombies exist today.
+    const synthetic = [ALL_SKILLS[0], ALL_SKILLS[1]];
+    const result = resolveProfile("lab", ALL_SKILLS, [], synthetic)!;
     expect(result).not.toBeNull();
-    for (const name of ZOMBIE_LIST) {
+    for (const name of synthetic) {
       expect(result).not.toContain(name);
     }
+    expect(result.length).toBe(ALL_SKILLS.length - synthetic.length);
   });
 
   it("lab returns null (all skills) when no secrets/zombies — lites killed, no exclusions", () => {

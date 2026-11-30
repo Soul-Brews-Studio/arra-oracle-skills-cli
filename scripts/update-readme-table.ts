@@ -2,32 +2,58 @@ import { readFile, writeFile } from 'fs/promises';
 import { join } from 'path';
 import { execSync } from 'child_process';
 import { existsSync } from 'fs';
-import { profiles, ZOMBIE_SKILLS, skillDirFor } from '../src/profiles.js';
+import { profiles, resolveProfile, ZOMBIE_SKILLS, skillDirFor } from '../src/profiles.js';
+import { discoverSkills } from '../src/cli/installer.js';
 
 const README_PATH = join(process.cwd(), 'README.md');
 
-function generateProfileTable(totalSkills: number): string {
+/** Counts come from the SAME resolution `install` performs — discovered skills minus
+ *  secret, zombie and deprecated — never from the length of the shelf table.
+ *
+ *  The old version took `totalSkills` (the row count of the skills table, i.e. what
+ *  `skills/` holds) and printed it for any profile defined by `exclude` rather than
+ *  `include`. Those profiles reach into `src/skills/` too, so every vault skill was
+ *  invisible: on 2026-11-30 the README said `full 24 / lab 24` where install resolved
+ *  26 / 29, and the error had grown from 3 to 6 as the vault changed. A profile whose
+ *  membership is "everything except X" cannot be counted by counting one directory. */
+async function generateProfileTable(): Promise<string> {
+  const all = await discoverSkills();
+  const allNames = all.map((s) => s.name);
+  const secretNames = all.filter((s) => s.secret).map((s) => s.name);
+  const zombieNames = all.filter((s) => s.zombie).map((s) => s.name);
+  const deprecatedNames = all.filter((s) => s.deprecated).map((s) => s.name);
+  const installable = allNames.filter(
+    (s) => !secretNames.includes(s) && !zombieNames.includes(s) && !deprecatedNames.includes(s),
+  );
+
   const lines: string[] = [
     '| Profile | Count | Skills |',
     '|---------|-------|--------|',
   ];
 
   for (const [name, profile] of Object.entries(profiles)) {
-    const skills = profile.include;
-    if (skills && skills.length > 0) {
-      lines.push(`| **${name}** | ${skills.length} | ${skills.map(s => `\`${s}\``).join(', ')} |`);
+    const resolved =
+      resolveProfile(name, allNames, secretNames, zombieNames, deprecatedNames) ?? installable;
+
+    if (profile.include && profile.include.length > 0) {
+      lines.push(`| **${name}** | ${resolved.length} | ${resolved.map((s) => `\`${s}\``).join(', ')} |`);
     } else {
-      lines.push(`| **${name}** | ${totalSkills} | all |`);
+      const excluded = profile.exclude ?? [];
+      const note = excluded.length > 0 ? `all except ${excluded.map((s) => `\`${s}\``).join(', ')}` : 'all';
+      lines.push(`| **${name}** | ${resolved.length} | ${note} |`);
     }
   }
 
   return lines.join('\n');
 }
 
-async function generateZombieTable(): Promise<string> {
+/** Guard, not a renderer. The zombie table left the README on 2026-08-22, but the
+ *  constant↔disk invariant still matters: a ZOMBIE_SKILLS entry with no directory
+ *  means someone retired a skill in place and forgot the files (or vice versa).
+ *  With the archive moved out the constant is empty, so this is a no-op today —
+ *  it exists so the next in-place retirement cannot drift silently. */
+async function assertZombieDirsExist(): Promise<void> {
   const skillsRoot = join(process.cwd(), 'src', 'skills');
-  const rows: string[] = [];
-
   for (const name of ZOMBIE_SKILLS) {
     const dir = skillDirFor(name, skillsRoot);
     const skillFile = join(dir, 'SKILL.md');
@@ -38,21 +64,8 @@ async function generateZombieTable(): Promise<string> {
       throw new Error(`ZOMBIE_SKILLS entry "${name}" has no SKILL.md at ${skillFile} — fix src/profiles.ts or restore the archive dir.`);
     }
 
-    const content = await readFile(skillFile, 'utf-8');
-    const frontmatterMatch = content.match(/^---\n([\s\S]*?)\n---/);
-    if (!frontmatterMatch) continue;
 
-    const fm = frontmatterMatch[1];
-    const descMatch = fm.match(/^description:\s*['"]?(.*?)['"]?\s*$/m);
-    let desc = descMatch ? descMatch[1] : name;
-    // Strip [core]/[lab] markers and version prefixes from description
-    desc = desc.replace(/^\[.*?\]\s*/g, '').replace(/^v[\d.]+-?\S*\s*\|\s*/, '');
-    if (desc.length > 60) desc = desc.substring(0, 57) + '...';
-
-    rows.push(`| \`/${name}\` | ${desc} |`);
   }
-
-  return rows.join('\n');
 }
 
 async function updateReadmeTable() {
@@ -77,19 +90,17 @@ async function updateReadmeTable() {
   // --- Count total skills (used in both summary + profile table) ---
   const skillCount = (table.match(/^\| \d+/gm) || []).length;
 
-  // Wrap the long skills table in <details> so it collapses by default.
-  // GitHub Markdown requires a blank line between <summary> and the table
-  // for the table to render correctly inside the collapsed block.
-  const collapsibleTable = [
-    '<details>',
-    `<summary>📚 <strong>${skillCount} skills installed</strong> — click to expand</summary>`,
+  // Render the skills table open. It was collapsed back when the shelf carried 32
+  // skills; the 2026-07-25 curation cut it to ~22, and the graveyard table further
+  // down (39 rows) sits expanded — so collapsing the shorter, more useful one hid
+  // the thing the README exists to advertise.
+  const skillsSection = [
+    `📚 **${skillCount} skills**`,
     '',
     table,
-    '',
-    '</details>',
   ].join('\n');
 
-  readme = `${before}\n\n${collapsibleTable}\n\n${after}`;
+  readme = `${before}\n\n${skillsSection}\n\n${after}`;
 
   // --- Update profiles section ---
   const profileStart = readme.indexOf('<!-- profiles:start -->');
@@ -99,7 +110,7 @@ async function updateReadmeTable() {
     const profileBefore = readme.substring(0, profileStart + '<!-- profiles:start -->'.length);
     const profileAfter = readme.substring(profileEnd);
 
-    const profileTable = generateProfileTable(skillCount);
+    const profileTable = await generateProfileTable();
 
     readme = `${profileBefore}\n\n${profileTable}\n\nSwitch anytime: \`/go standard\`, \`/go full\`, \`/go lab\`\n\n${profileAfter}`;
   }
@@ -120,26 +131,38 @@ async function updateReadmeTable() {
   const secretStart = readme.indexOf('<!-- secret-skills:start -->');
   const secretEnd = readme.indexOf('<!-- secret-skills:end -->');
 
+  await assertZombieDirsExist();
+
   if (secretStart !== -1 && secretEnd !== -1) {
     const secretBefore = readme.substring(0, secretStart + '<!-- secret-skills:start -->'.length);
     const secretAfter = readme.substring(secretEnd);
 
-    const zombieTable = await generateZombieTable();
-    const zombieCount = zombieTable.split('\n').filter(l => l.startsWith('|')).length;
-
+    // The 39 zombies moved to their own repo on 2026-08-22. This section used to
+    // render them as a 39-row table with an `install -s <name>` command that no
+    // longer resolves. Now it is a forwarding address — the table lives in the
+    // archive repo's own README, where it is generated next to the skills it
+    // describes rather than three files away from them.
     const secretSection = [
       '',
       `## Zombie Skills`,
       '',
-      `${zombieCount} skills excluded from all profiles. Install by name:`,
+      // No count here. It was hardcoded as 39 on 2026-08-22 and was wrong by the 23rd
+      // (44 after a second archiving round) — the exact stale-number trap this repo
+      // keeps re-learning. The archive repo's own README counts itself.
+      'Archived skills — excluded from every profile — live in their own repository:',
+      '',
+      '**→ https://github.com/Soul-Brews-Studio/arra-oracle-skills-archive**',
+      '',
+      'Moved out of this repo starting 2026-08-22. Nothing was deleted: their full history',
+      'remains in this git log, and `src/skills/.archive/MOVED.md` is the breadcrumb.',
       '',
       '```bash',
-      'bunx --bun github:Soul-Brews-Studio/arra-oracle-skills-cli#alpha install -g -y -s <name>',
+      'git clone https://github.com/Soul-Brews-Studio/arra-oracle-skills-archive',
+      'cp -R arra-oracle-skills-archive/skills/<name> ~/.claude/skills/',
       '```',
       '',
-      '| Skill | What |',
-      '|-------|------|',
-      zombieTable,
+      '`arra install -s <zombie-name>` no longer resolves — those skills are not bundled',
+      'in the CLI any more. That path was removed deliberately, not by accident.',
       '',
     ].join('\n');
 

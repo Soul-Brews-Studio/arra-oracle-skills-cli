@@ -56,6 +56,39 @@ export function extractDescription(content: string): string {
   return out.join(' ').trim();
 }
 
+/**
+ * Extract a single-line frontmatter scalar field (e.g. `superseded-by: dig`),
+ * stripping matching quotes. Unlike `extractDescription`, this never folds
+ * block scalars — deprecation fields are always short one-liners.
+ */
+/** The leading `---` block, or '' when a file has none.
+ *
+ *  Flags MUST be read from here and nowhere else. The flag regexes used to scan the
+ *  whole file, so any skill that *documents* the frontmatter keys — a line like
+ *  "`deprecated: true` in frontmatter" inside a table — flagged itself. That is not
+ *  hypothetical: /evolution shipped on 2026-11-30 with a row explaining how to spot a
+ *  retired skill and was immediately dropped from `full` and `lab` by its own
+ *  documentation, with every test still green. */
+export function frontmatterOf(content: string): string {
+  const m = content.match(/^---\r?\n([\s\S]*?)\r?\n---/);
+  return m ? m[1] : '';
+}
+
+/** Read a boolean-ish flag from the frontmatter only. */
+function flagOf(content: string, field: string): boolean {
+  return new RegExp(`^${field}:\\s*(true|yes)\\s*$`, 'im').test(frontmatterOf(content));
+}
+
+function extractField(content: string, field: string): string | undefined {
+  const m = content.match(new RegExp(`^${field}:[ \\t]*(.*)$`, 'm'));
+  if (!m) return undefined;
+  let v = m[1].trim();
+  if ((v.startsWith('"') && v.endsWith('"')) || (v.startsWith("'") && v.endsWith("'"))) {
+    v = v.slice(1, -1);
+  }
+  return v || undefined;
+}
+
 /** Check if running as a compiled binary */
 export function isCompiled(): boolean {
   try {
@@ -87,7 +120,8 @@ export function getPublicSkillsDir(): string {
   return join(findPackageRoot(), 'skills');
 }
 
-/** Vault: src/skills/ — secrets, .archive zombies, .template. */
+/** Vault: src/skills/ — secrets, .template. (.archive holds only the
+ *  MOVED.md breadcrumb since 2026-08-22; zombies live in their own repo.) */
 function getVaultSkillsDir(): string {
   return join(findPackageRoot(), 'src', 'skills');
 }
@@ -95,10 +129,13 @@ function getVaultSkillsDir(): string {
 /**
  * Resolve a skill name to its on-disk directory.
  * Order: public shelf (`skills/<name>`) → vault (`src/skills/<name>`) →
- * vault archive (`src/skills/.archive/<name>`). The archive fallback keeps
- * zombie skills installable via `-s <name>`.
+ * vault archive (`src/skills/.archive/<name>`).
+ *
+ * The archive fallback is retained but finds nothing: the 39 zombies moved to
+ * Soul-Brews-Studio/arra-oracle-skills-archive on 2026-08-22, leaving only a
+ * MOVED.md breadcrumb. Kept so a future retirement works without re-plumbing.
  */
-function resolveSkillDir(skillName: string): string {
+export function resolveSkillDir(skillName: string): string {
   const shelf = join(getPublicSkillsDir(), skillName);
   if (existsSync(shelf)) return shelf;
   const vaultRoot = getVaultSkillsDir();
@@ -121,9 +158,13 @@ export async function discoverSkills(): Promise<Skill[]> {
       const files = vfs.get(name);
       const skillMd = files?.get('SKILL.md');
       if (skillMd) {
-        const hiddenMatch = skillMd.match(/hidden:\s*(true|yes)/i);
-        const secretMatch = skillMd.match(/secret:\s*(true|yes)/i);
-        const zombieMatch = skillMd.match(/zombie:\s*(true|yes)/i);
+        const hiddenMatch = flagOf(skillMd, 'hidden');
+        const secretMatch = flagOf(skillMd, 'secret');
+        const zombieMatch = flagOf(skillMd, 'zombie');
+        const deprecatedMatch = flagOf(skillMd, 'deprecated');
+        const fm = frontmatterOf(skillMd);
+        const deprecatedMessage = extractField(fm, 'deprecated-message');
+        const supersededBy = extractField(fm, 'superseded-by');
         skills.push({
           name,
           description: extractDescription(skillMd),
@@ -131,6 +172,9 @@ export async function discoverSkills(): Promise<Skill[]> {
           ...(hiddenMatch ? { hidden: true } : {}),
           ...(secretMatch ? { secret: true } : {}),
           ...(zombieMatch ? { zombie: true } : {}),
+          ...(deprecatedMatch ? { deprecated: true } : {}),
+          ...(deprecatedMessage ? { deprecatedMessage } : {}),
+          ...(supersededBy ? { supersededBy } : {}),
         });
       }
     }
@@ -139,8 +183,9 @@ export async function discoverSkills(): Promise<Skill[]> {
 
   // Filesystem mode — dual root.
   // Public shelf (skills/): curated skills, every channel serves these.
-  // Vault (src/skills/): secret skills; .archive/ zombies stay discoverable
-  // by name for the `-s` opt-in path but are excluded from listings/profiles.
+  // Vault (src/skills/): secret skills. .archive/ is scanned but empty since
+  // 2026-08-22 — zombies moved to arra-oracle-skills-archive. The scan stays so
+  // a future retirement needs no re-plumbing.
   const listDirs = (root: string) =>
     existsSync(root)
       ? readdirSync(root, { withFileTypes: true })
@@ -173,9 +218,13 @@ export async function discoverSkills(): Promise<Skill[]> {
     const skillMdPath = join(dir, 'SKILL.md');
     if (existsSync(skillMdPath)) {
       const content = await Bun.file(skillMdPath).text();
-      const hiddenMatch = content.match(/hidden:\s*(true|yes)/i);
-      const secretMatch = content.match(/secret:\s*(true|yes)/i);
-      const zombieMatch = content.match(/zombie:\s*(true|yes)/i);
+      const hiddenMatch = flagOf(content, 'hidden');
+      const secretMatch = flagOf(content, 'secret');
+      const zombieMatch = flagOf(content, 'zombie');
+      const deprecatedMatch = flagOf(content, 'deprecated');
+      const fm = frontmatterOf(content);
+      const deprecatedMessage = extractField(fm, 'deprecated-message');
+      const supersededBy = extractField(fm, 'superseded-by');
       skills.push({
         name,
         description: extractDescription(content),
@@ -183,6 +232,9 @@ export async function discoverSkills(): Promise<Skill[]> {
         ...(hiddenMatch ? { hidden: true } : {}),
         ...(secretMatch ? { secret: true } : {}),
         ...(zombieMatch ? { zombie: true } : {}),
+        ...(deprecatedMatch ? { deprecated: true } : {}),
+        ...(deprecatedMessage ? { deprecatedMessage } : {}),
+        ...(supersededBy ? { supersededBy } : {}),
       });
     }
   }

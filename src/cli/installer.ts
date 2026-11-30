@@ -1,6 +1,7 @@
 import { existsSync, readdirSync, realpathSync } from 'fs';
 import { join, dirname, basename } from 'path';
 import { homedir, tmpdir } from 'os';
+import { claudePath } from './claude-config-dir.js';
 import { rm } from 'fs/promises';
 import * as p from '@clack/prompts';
 import { agents } from './agents.js';
@@ -325,6 +326,51 @@ async function isOurSkill(skillPath: string): Promise<boolean> {
   }
 }
 
+/** Version stamped into an installed skill by a previous run, or null. */
+async function installedVersionOf(skillPath: string): Promise<string | null> {
+  try {
+    const content = await Bun.file(join(skillPath, 'SKILL.md')).text();
+    return /^installer:\s*arra-oracle-skills-cli v(\S+)/m.exec(content)?.[1] ?? null;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Compare two CalVer-ish versions: 26.7.27-alpha.947 vs 26.7.16.
+ * Returns >0 if a is newer, <0 if older, 0 if equal/incomparable.
+ *
+ * A release is newer than any prerelease of the same numbers (26.7.27 >
+ * 26.7.27-alpha.947), matching semver ordering.
+ */
+export function compareVersions(a: string, b: string): number {
+  const split = (v: string) => {
+    const [core, pre = ''] = v.split('-', 2);
+    return {
+      nums: core.split('.').map((n) => parseInt(n, 10) || 0),
+      pre: pre ? pre.split('.').map((p) => (/^\d+$/.test(p) ? parseInt(p, 10) : p)) : null,
+    };
+  };
+  const [x, y] = [split(a), split(b)];
+  for (let i = 0; i < Math.max(x.nums.length, y.nums.length); i++) {
+    const d = (x.nums[i] ?? 0) - (y.nums[i] ?? 0);
+    if (d !== 0) return d;
+  }
+  // Core equal: no prerelease outranks a prerelease.
+  if (!x.pre && y.pre) return 1;
+  if (x.pre && !y.pre) return -1;
+  if (!x.pre || !y.pre) return 0;
+  for (let i = 0; i < Math.max(x.pre.length, y.pre.length); i++) {
+    const [p, q] = [x.pre[i], y.pre[i]];
+    if (p === undefined) return -1;
+    if (q === undefined) return 1;
+    if (p === q) continue;
+    if (typeof p === 'number' && typeof q === 'number') return p - q;
+    return String(p) < String(q) ? -1 : 1;
+  }
+  return 0;
+}
+
 export async function listSkills(): Promise<void> {
   const skills = await discoverSkills();
 
@@ -336,7 +382,7 @@ export async function listSkills(): Promise<void> {
   p.log.info(`Found ${skills.length} skills:\n`);
 
   for (const skill of skills) {
-    const tag = skill.hidden ? ' (hidden)' : skill.zombie ? ' (zombie)' : '';
+    const tag = skill.hidden ? ' (hidden)' : skill.zombie ? ' (zombie)' : skill.deprecated ? ' (deprecated)' : '';
     console.log(`  ${skill.name}${tag}`);
     if (skill.description) {
       console.log(`    ${skill.description}\n`);
@@ -359,11 +405,26 @@ export async function installSkills(
   let skillsToInstall = allSkills;
   let profileSkillNames: string[] | null = null;
 
-  if (options.profile) {
+  // #458 root cause: this branch used to ask `if (options.profile)`, but commander
+  // gives --profile a DEFAULT of 'minimal', so options.profile is always truthy and
+  // the additive `-s` branch below was unreachable. `install -s psi` therefore
+  // installed psi PLUS the seven minimal skills, every time.
+  //
+  // The signal needed already existed — profileExplicit (#285) is computed in
+  // install.ts and passed in — it was simply never consulted here, only further
+  // down for profile alignment. The question is not "is there a profile?" but
+  // "did the user ask for one?": a profile the user typed wins; a profile that is
+  // only commander's default loses to explicitly named skills.
+  const profileRequested =
+    !!options.profile &&
+    (options.profileExplicit === true || !(options.skills && options.skills.length > 0));
+
+  if (profileRequested) {
     const allNames = allSkills.map((s) => s.name);
     const secretNames = allSkills.filter((s) => s.secret).map((s) => s.name);
     const zombieNames = allSkills.filter((s) => s.zombie).map((s) => s.name);
-    profileSkillNames = resolveProfile(options.profile, allNames, secretNames, zombieNames);
+    const deprecatedNames = allSkills.filter((s) => s.deprecated).map((s) => s.name);
+    profileSkillNames = resolveProfile(options.profile, allNames, secretNames, zombieNames, deprecatedNames);
 
     if (profileSkillNames) {
       const extras = options.skills || [];
@@ -458,7 +519,7 @@ export async function installSkills(
         }
 
         // Also remove from plugins if present
-        const pluginPath = join(homedir(), '.claude', 'plugins', name);
+        const pluginPath = claudePath('plugins', name);
         if (existsSync(pluginPath) && await isOurSkill(pluginPath)) {
           await rm(pluginPath, { recursive: true, force: true });
         }
@@ -478,6 +539,14 @@ export async function installSkills(
       p.log.info('Installation cancelled');
       return;
     }
+  }
+
+  // npm-deprecate style: still installs when named explicitly, but always warns.
+  for (const skill of skillsToInstall) {
+    if (!skill.deprecated) continue;
+    const reason = skill.deprecatedMessage ? `: ${skill.deprecatedMessage}` : '';
+    const replacement = skill.supersededBy ? ` — use '${skill.supersededBy}' instead` : '';
+    p.log.warn(`'${skill.name}' is deprecated${reason}${replacement}`);
   }
 
   const spinner = p.spinner();
@@ -561,6 +630,20 @@ export async function installSkills(
 
         // Only cleanup if: 1) it's ours, 2) not in source anymore
         if (await isOurSkill(installedPath) && !sourceSkillNames.includes(installed)) {
+          // #500: absence from THIS source tree does not mean the skill is dead —
+          // it may simply be newer than the tree we are installing from. Installing
+          // a `main` checkout (v26.7.16) over a skill stamped v26.7.25-alpha.1900
+          // evicted the newer copy, because the check was name-membership only.
+          // The installer is neither the only writer nor always the latest
+          // authority, so never let an older tree eat newer work.
+          const onDisk = await installedVersionOf(installedPath);
+          if (onDisk && compareVersions(onDisk, pkg.version) > 0) {
+            p.log.warn(
+              `Keeping ${installed}: installed v${onDisk} is newer than this tree (v${pkg.version}). ` +
+                `Not in source here — install from a tree that has it, or remove it explicitly.`,
+            );
+            continue;
+          }
           try {
             if (!movedAny) {
               await mkdirp(trashDir, shellMode);
@@ -573,7 +656,7 @@ export async function installSkills(
           }
 
           // Also cleanup from plugins if it was there
-          const pluginPath = join(homedir(), '.claude', 'plugins', installed);
+          const pluginPath = claudePath('plugins', installed);
           if (existsSync(pluginPath) && await isOurSkill(pluginPath)) {
             try {
               await mv(pluginPath, join(trashDir, basename(pluginPath)), shellMode);
@@ -632,7 +715,8 @@ export async function installSkills(
             );
             // Prepend version AND scope to description (G=Global, L=Local, SKILL for other agents)
             const scopeChar = scope === 'Global' ? 'G' : 'L';
-            const tierTag = (STANDARD_SKILLS as readonly string[]).includes(skill.name) ? '[standard]'
+            const tierTag = skill.deprecated ? '[deprecated]'
+              : (STANDARD_SKILLS as readonly string[]).includes(skill.name) ? '[standard]'
               : (LAB_SKILLS as readonly string[]).includes(skill.name) ? '[lab]'
               : (MINIMAL_ONLY_SKILLS as readonly string[]).includes(skill.name) ? '[minimal]'
               : (ZOMBIE_SKILLS as readonly string[]).includes(skill.name) ? '[zombie]'
@@ -664,7 +748,7 @@ export async function installSkills(
 
     // Install skills with hooks as Claude Code plugins
     if (skillsWithHooks.length > 0) {
-      const pluginsDir = join(homedir(), '.claude', 'plugins');
+      const pluginsDir = claudePath('plugins');
       await mkdirp(pluginsDir, shellMode);
 
       for (const skill of skillsWithHooks) {
@@ -1003,7 +1087,7 @@ export async function uninstallSkills(
       }
 
       // Also clean up from ~/.claude/plugins/ if it was installed there
-      const pluginPath = join(homedir(), '.claude', 'plugins', skill);
+      const pluginPath = claudePath('plugins', skill);
       if (existsSync(pluginPath)) {
         await rmrf(pluginPath, shellMode);
         p.log.info(`Removed plugin: ~/.claude/plugins/${skill}`);

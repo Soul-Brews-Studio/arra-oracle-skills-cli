@@ -46,6 +46,11 @@ export interface Skill {
   hidden?: boolean; // If true, install SKILL.md but skip command stub (hidden from autocomplete)
   secret?: boolean; // If true, excluded from ALL profiles — install only by name (-s flag)
   zombie?: boolean; // If true, excluded from ALL profiles — internal development candidates, not for users
+  // npm-deprecate style: still bundled + installable by name, excluded from ALL
+  // profiles, warns on install. Set via `arra-oracle-skills deprecate <name>`.
+  deprecated?: boolean;
+  deprecatedMessage?: string; // Why it's deprecated / what to do instead
+  supersededBy?: string; // Name of the replacement skill, if any
 }
 
 import type { ShellMode } from './fs-utils.js';

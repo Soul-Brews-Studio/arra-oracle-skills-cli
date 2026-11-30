@@ -1,6 +1,6 @@
 {
   "name": "arra-oracle-skills",
-  "version": "26.7.27-alpha.947",
+  "version": "26.11.30-alpha.1206",
   "description": "Install Oracle skills to Claude Code, OpenCode, Cursor, and 11+ AI coding agents",
   "type": "module",
   "bin": {
@@ -18,6 +18,8 @@
     "test:e2e": "bun test ./tests-e2e/",
     "test:full": "bun test ./__tests__/ ./tests-e2e/",
     "compile": "bun scripts/compile.ts",
+    "check": "bun scripts/check.ts",
+    "new": "bun scripts/new-skill.ts",
     "calver": "bun scripts/calver.ts",
     "version": "bun run compile && bun scripts/update-readme-table.ts && git add .claude-plugin/marketplace.json README.md",
     "prepare": "lefthook install",

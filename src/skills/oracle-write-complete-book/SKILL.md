@@ -1,6 +1,6 @@
 ---
 name: oracle-write-complete-book
-description: "Write a complete book from scratch — outline, parallel Sonnet drafting, Thai word break, typst PDF rendering, review, title brainstorm, publish to GitHub. Full pipeline proven on 'The Oracle Pattern' (15 chapters, 200+ pages). TRIGGER when: user says 'เขียนหนังสือ', 'write book', 'complete book', 'เขียนเล่มยาว', or wants a full book with PDF output. DO NOT TRIGGER for: short guides (use /oracle-write-book), cheatsheets (use /oracle-cheatsheet), single docs."
+description: "Write a complete book from scratch — outline, parallel Sonnet drafting, Thai word break, typst PDF rendering, review, title brainstorm, publish to GitHub. Two size targets: standard <=100 pages (8-12 chapters), short <=50-60 pages (5-8 chapters). Pipeline proven on 'The Oracle Pattern'. TRIGGER when: user says 'เขียนหนังสือ', 'write book', 'complete book', 'เขียนเล่มยาว', or wants a full book with PDF output. DO NOT TRIGGER for: short guides (use /oracle-write-book), cheatsheets (use /oracle-cheatsheet), single docs."
 created_at: 2026-06-09T13:40:00+07:00
 hidden: true
 metadata:
@@ -9,11 +9,15 @@ metadata:
 
 # /oracle-write-complete-book — Complete Book Pipeline
 
-> จาก idea สู่หนังสือ 200+ หน้า PDF — proven pipeline จาก "The Oracle Pattern"
+> จาก idea สู่หนังสือ PDF — standard <=100 หน้า, short <=50-60 หน้า
+> proven pipeline จาก "The Oracle Pattern"
 
 ## When to Use
 
-- หนังสือเต็มเล่ม 10-20 บท (200+ หน้า)
+- **standard** — 8-12 บท, **<=100 หน้า** (default)
+- **short** — 5-8 บท, **<=50-60 หน้า** (`--short`)
+
+ถ้าร่างเกิน cap ให้ตัด/รวมบท ไม่ใช่ปล่อยยาว — page cap เป็นข้อจำกัดจริง ไม่ใช่คำแนะนำ
 - ต้องการ PDF สวย (typst + Thai font + code blocks)
 - ต้องการ parallel agents เขียนขนาน
 - ต้องการ Thai word segmentation ที่ถูกต้อง
@@ -34,6 +38,31 @@ Step 9:  Iterate              ← fix findings, re-render
 Step 9.5: Save to working repo ← commit PDF+sources to ψ/writing/books/, THEN copy to ~/Downloads/
 Step 10: Publish              ← separate public GitHub repo + release — confirm with human first
 ```
+
+---
+
+## Model routing — เขียนให้ชัดทุก agent() call
+
+`agent()` ที่ **ไม่ใส่** `model` จะสืบทอด session model ซึ่งปกติคือ Opus
+เขียนว่า "Sonnet agents" ไว้ในเอกสารเฉย ๆ ไม่มีผลอะไรเลย ต้องใส่ในโค้ด
+
+| Step | model | เพราะ |
+|------|-------|-------|
+| 3 title brainstorm + judges | `sonnet` | คิดชื่อหลายมุมแล้วให้คะแนน ไม่ใช่งานตัดสินใจสถาปัตยกรรม |
+| 4 draft รายบท | `sonnet` | เขียน prose ตาม outline ที่ตัดสินใจไปแล้ว |
+| 8 review 3 ตัว | `sonnet` | ค้น เทียบ นับ — งาน verification |
+| 9 แก้ตาม finding | `sonnet` | แก้ตามรายการที่ระบุไฟล์:บรรทัดมาแล้ว |
+| outline / prism / เลือกชื่อ / ตรวจ PDF ด้วยตา | main thread (Opus) | ตัดสินใจโครงสร้างและคุณภาพ |
+
+```javascript
+await parallel(CH.map((c) => () =>
+  agent(prompt(c), { label: `ch${c.n}`, phase: 'Draft', model: 'sonnet' })))
+//                                                      ^^^^^^^^^^^^^^^^^ ห้ามลืม
+```
+
+**วัดจริง 2026-09-21** (เล่ม "ตอบ 200 แล้วเงียบ" 9 บท 94 หน้า) — ลืมใส่ `model` ทั้ง pipeline
+ทุก agent เลยรันบน Opus: title 9 ตัว 456k token · draft 9 ตัว 976k · review 3 ตัว 853k
+รวมเกิน 2.3M token สำหรับงานที่ skill ระบุไว้เองตั้งแต่ต้นว่าให้ใช้ Sonnet
 
 ---
 
@@ -70,7 +99,8 @@ author: <oracle-name>
 date: YYYY-MM-DD
 language: Thai (kien-thai 7 frames)
 register: <pick from kien-thai 6 registers>
-target_chapters: 10-20
+target_chapters: 8-12      # standard, <=100 pages
+# target_chapters: 5-8    # --short, <=50-60 pages
 target_words_per_chapter: 3000-4000
 parts: 2-3 (Overview / Technical / Vision)
 ```
@@ -128,14 +158,14 @@ checklist:
 
 ใช้ Workflow tool — 2 phases:
 
-**Phase 1: 10 perspectives brainstorm** (Sonnet ขนาน):
+**Phase 1: 10 perspectives brainstorm** (`model: 'sonnet'` ขนาน):
 System Architect, AI Researcher, DevTool Marketer, Philosophy Writer,
 Thai Copywriter, O'Reilly Editor, Indie Hacker, Conference Speaker,
 Manga/LN Author, Builder (Nat's perspective)
 
 แต่ละ perspective เสนอ 5 ชื่อ + subtitle → รวม 50 candidates
 
-**Phase 2: 3 judges score** (Sonnet ขนาน):
+**Phase 2: 3 judges score** (`model: 'sonnet'` ขนาน):
 - Developer Judge — curiosity, clarity, memorability
 - Publisher Judge — market fit, uniqueness, shelf appeal
 - kien-thai Judge — Thai naturalness, rhythm, emotional impact
@@ -153,6 +183,7 @@ Tagline (hook — 1-2 lines)
 ## Step 4: Parallel Draft (Sonnet Agents Write Files)
 
 ### CRITICAL: Agents MUST write files, NOT return text
+### CRITICAL: ทุก agent() ต้องมี `model: 'sonnet'`
 
 ใช้ Workflow tool pipeline pattern — 1 agent per chapter, ทุกตัวเขียนไฟล์เอง
 
@@ -370,9 +401,30 @@ typst compile --font-path fonts book-full.typ book-typst.pdf 2>&1 | rg -i "unkno
 
 ---
 
+## Step 7.5: Cover — default is kicker + Codex art + title (Nat, 2026-10-05)
+
+ทุกเล่มได้ปกแบบเดียวกัน: **layout C**. Nat chose it on 2026-10-03 and on 2026-10-05 said *"update the skills to default do always this version"*.
+
+```
+เขียนโดย AI เพื่อ AI                  ← kicker, 18pt, always the first line
+$ <the story's command>               ← 16pt, dim (optional; only if the book has a real trap command)
+[ Codex art, fading into the dark ]
+<title 56pt>
+<promise line 36pt — the ONLY accent colour>
+───  subtitle · tagline · author
+```
+
+1. Make the art (direct `codex exec`, seconds, no pane):
+   `zsh ~/.claude/skills/oracle-write-proof-book/scripts/make-cover-art.sh <book dir> "<one quiet object tied to the story>"`
+   → `images/cover-art.jpg`. Read it; keep only dark, quiet, text-free, true-to-the-book art.
+2. Paste the COVER block from `~/.claude/skills/oracle-write-proof-book/templates/book.typ` (variables `book-kicker`, `book-cover-art`, `book-title-1/2`, `book-subtitle`, `book-tagline`, `book-author`, `book-credit`) over any older cover. Image path starts with `/` (typst `--root .` from `build/`).
+3. The art is AI-generated. Say so in the tagline (e.g. `ยกเว้นภาพปกที่ AI วาด`) and in README § Cover art. Never present it as a photograph.
+4. Cover = title + one subtitle + tagline + author. No explainer rows, no finding (words: `/oracle-title-forge` § Cover text).
+5. Licence-checked found art, social crops, or a typographic-only cover → `/oracle-book-cover`, only when the human asks.
+
 ## Step 8: Review (3 Sonnet Agents)
 
-Dispatch 3 agents ขนาน — แต่ละตัวเขียนผลลงไฟล์:
+Dispatch 3 agents ขนาน (`model: 'sonnet'` ทุกตัว) — แต่ละตัวเขียนผลลงไฟล์:
 
 ### Agent 1: Permissions Review
 - หา repo references (GitHub URLs, `gh` commands)
@@ -478,6 +530,7 @@ Credits ทุก open source tool + skill + community ที่ใช้:
 
 ## Global Checklist
 
+- [ ] ปกเป็น layout C: kicker "เขียนโดย AI เพื่อ AI" + ภาพ Codex (`images/cover-art.jpg`) + title; tagline บอกว่าภาพปก AI วาด (Step 7.5)
 - [ ] ทุกบทมี proof จริง (code path, issue #, trace log)
 - [ ] DNA weave เข้า narrative ไม่ใช่ list
 - [ ] Soul (ψ/) เป็น thread ตลอดเล่ม (ถ้าเกี่ยว)
@@ -497,6 +550,8 @@ Credits ทุก open source tool + skill + community ที่ใช้:
 - ❌ Agents return text แทน write files — context ท่วม
 - ❌ รวมทุกบทเป็น 1 ไฟล์ — แก้ยาก
 - ❌ Opus draft ทั้งเล่ม — แพง ช้า
+- ❌ **ไม่ใส่ `model` ใน `agent()`** — default คือ session model (Opus) เอกสารเขียนว่า Sonnet
+  ไม่ได้บังคับอะไร วัดแล้ว 2026-09-21: ลืมใส่ทั้ง pipeline = 2.3M token บน Opus
 - ❌ เขียนก่อน outline — ต้อง outline ก่อนเสมอ
 - ❌ Skip prism review — โครงสร้างอ่อน
 - ❌ ใช้ mono font ทั้งเล่ม — แน่น อ่านยาก
@@ -517,11 +572,14 @@ Credits ทุก open source tool + skill + community ที่ใช้:
 | `/kien-thai` | Thai prose engine (ถูกเรียกภายใน) |
 | `/oracle-prism` | Structure review (Step 2) |
 | `/kode-thai` | Iterative Thai audit loop |
+| **`/oracle-write-proof-book` § 2c / `make-cover-art.sh`** | **ต้นทางของปกค่าเริ่มต้น (layout C + Codex art) — Step 7.5 ใช้ร่วมกัน** |
 | **`/oracle-book-cover`** | **ออกแบบปก (แทนการทำปกเอง) — art จริง + IP-check + black-gold + social crops** |
 
 ## Proven On
 
 **The Oracle Pattern** — 15 บท, 200+ หน้า, 2.3MB PDF
+(สร้างก่อนตั้ง page cap 2026-08-23 — เก็บไว้เป็นหลักฐานว่า pipeline ทำได้จริง
+ไม่ใช่ target ปัจจุบัน)
 - https://github.com/the-oracle-keeps-the-human-human/the-oracle-pattern
 - Pipeline: MD → PyThaiNLP → pandoc → typst → PDF
 - 15 Sonnet agents draft + 14 Sonnet agents write files + 3 review agents

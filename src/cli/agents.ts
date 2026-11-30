@@ -1,13 +1,43 @@
 import { homedir } from 'os';
 import { join } from 'path';
-import { existsSync } from 'fs';
+import { existsSync, readdirSync } from 'fs';
 import { execSync } from 'child_process';
 import type { AgentConfig, AgentType } from './types.js';
+import { claudeConfigDir } from './claude-config-dir.js';
 
 const home = homedir();
+// #506: ~/.claude is the default, not the location — CLAUDE_CONFIG_DIR moves it.
+const claudeHome = claudeConfigDir();
+// #493: Hermes reads the same kind of override, and a profile on top of it.
+//
+// `skills/oracle/<name>` is right, checked against a real install: Hermes groups skills
+// into CATEGORY directories (`skills/apple/apple-notes`, `skills/creative/…`, 15 of them,
+// 13 carrying a DESCRIPTION.md), so `oracle` is our category, not an extra level.
+//
+// The profile is the part that needed fixing. Defaulting to the literal string 'default'
+// writes into `profiles/default/`, which on a real install does not exist — the profiles
+// here are named `beta` and `ghosty-oracle`. The directory would be created, Hermes would
+// never read it, and the installer would report success: the same silent-wrong-place
+// failure as #506. So: the env vars win; failing that, if the install has exactly ONE
+// profile that one is unambiguous and is used; only a multi-profile install with no env
+// var falls back to 'default', which is then a visible miss rather than a silent one.
 const hermesHome = process.env.HERMES_HOME || join(home, '.hermes');
-const hermesProfile =
-  process.env.HERMES_ACTIVE_PROFILE || process.env.HERMES_PROFILE || 'default';
+
+function resolveHermesProfile(): string {
+  const explicit = process.env.HERMES_ACTIVE_PROFILE || process.env.HERMES_PROFILE;
+  if (explicit) return explicit;
+  try {
+    const dirs = readdirSync(join(hermesHome, 'profiles'), { withFileTypes: true })
+      .filter((d) => d.isDirectory() && !d.name.startsWith('.'))
+      .map((d) => d.name);
+    if (dirs.length === 1) return dirs[0];
+  } catch {
+    // no Hermes install here — 'default' is as good a guess as any
+  }
+  return 'default';
+}
+
+const hermesProfile = resolveHermesProfile();
 
 export function thClawsAvailable(): boolean {
   try {
@@ -43,12 +73,12 @@ export const agents: Record<AgentType, AgentConfig> = {
     name: 'claude-code',
     displayName: 'Claude Code',
     skillsDir: '.claude/skills',
-    globalSkillsDir: join(home, '.claude/skills'),
+    globalSkillsDir: join(claudeHome, 'skills'),
     commandsDir: '.claude/commands',
-    globalCommandsDir: join(home, '.claude/commands'),
+    globalCommandsDir: join(claudeHome, 'commands'),
     useFlatFiles: true,
     commandsOptIn: true, // Only install commands with --commands flag
-    detectInstalled: () => existsSync(join(home, '.claude')),
+    detectInstalled: () => existsSync(claudeHome),
   },
   codex: {
     name: 'codex',

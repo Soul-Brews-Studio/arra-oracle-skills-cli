@@ -1,0 +1,11 @@
+{
+  "my-project": {
+    "ledger": "<abs path>/ψ/writing/feature-ledger/my-project.md",
+    "repos": [
+      { "name": "server", "dir": "<abs path to the working checkout>", "base": "origin/alpha", "routes": true },
+      { "name": "web", "dir": "<abs path to the working checkout>", "base": "origin/main", "routes": false }
+    ],
+    "live": "http://127.0.0.1:<port>",
+    "related": ["PR #123 (the branch this one grew out of)"]
+  }
+}

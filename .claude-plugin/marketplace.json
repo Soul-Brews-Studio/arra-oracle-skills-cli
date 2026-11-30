@@ -20,6 +20,7 @@
         "./skills/bud",
         "./skills/create-shortcut",
         "./skills/dig",
+        "./skills/evolution",
         "./skills/feel",
         "./skills/find-root-cause",
         "./skills/forward",

@@ -4,20 +4,37 @@
 
 ## Install
 
-**In Claude Code** — no bun, no git, nothing installed first:
+**One line, any agent** — [Vercel's `skills` CLI](https://skills.sh), nothing installed first:
+
+```bash
+npx skills add Soul-Brews-Studio/arra-oracle-skills-cli
+```
+
+It clones this repo, finds the skills in `skills/`, and asks which of them and which
+agents you want. Add `--all` to take every skill without being asked, `-g` for
+user-level instead of this project, and `-s <name>` for one skill. Files land in
+`~/.agents/skills/<name>/` and each agent directory gets a symlink, so one copy serves
+Claude Code, Codex, Cursor, Zed and the rest at once. `npx skills ls` lists what you have,
+`npx skills update` refreshes it.
+
+**In Claude Code** — as a plugin, if you prefer `/plugin` to a terminal:
 
 ```
 /plugin marketplace add Soul-Brews-Studio/arra-oracle-skills-cli
 /plugin install oracle-skills@oracle-skills
 ```
 
-**In a terminal** — for any of the 19 supported agents:
+**With our own CLI** — the only path that knows about *profiles*:
 
 ```bash
 bunx --bun github:Soul-Brews-Studio/arra-oracle-skills-cli#alpha install -g -y -p full
 ```
 
-`-p full` gives you every stable skill — see the Profiles table below for the current count. Everything else is a flag on that same command.
+`-p full` gives you every stable skill — see the Profiles table below for the current count.
+Everything else is a flag on that same command.
+
+Which to use: `npx skills` if you want skills; our CLI if you want a *set* of them
+(`minimal` / `standard` / `full` / `lab`) or an agent it supports that Vercel's does not.
 
 <details>
 <summary>Flags, other agents, updating</summary>
@@ -118,6 +135,41 @@ deprecate <skill> [message]         # mark a bundled skill deprecated (maintaine
 `--help` on any of them is the authority; this list is checked against
 `src/cli/commands/*.ts` (13 modules, 14 commands — `xray.ts` registers both `inspect`
 and `xray`, and `install` answers to `add`).
+
+## Developing a Skill
+
+Two commands. Both are safe to run repeatedly.
+
+```bash
+bun run new my-skill "What it does. Use when user says \"my-skill\"."
+bun run check
+```
+
+`new` writes `skills/my-skill/SKILL.md` with frontmatter that passes validation, then
+compiles so the skill is in `marketplace.json` before you start writing. `--vault` puts it
+in `src/skills/` with `hidden: true` instead — for a skill that needs a fleet, an extra
+toolchain, or this repo to be useful (see the day-one test in `CLAUDE.md`).
+
+`check` runs every gate CI runs, in CI's order, and names the ones that fail:
+
+```
+  ok   compile (validate skills + regenerate manifest)
+  ok   manifest committed and current
+  ok   README regenerated from disk
+  ok   no untracked generated artifacts
+  ok   skill scripts executable (mode 100755)
+  ok   CLI answers --help, agents, --list
+  ok   tests (unit + e2e)
+  ok   registry snapshot fresh
+
+✨ 8/8 gates pass — safe to open a PR against alpha
+```
+
+The one people used to forget is `manifest committed and current` — `.claude-plugin/marketplace.json`
+is generated from `skills/`, and CI fails on drift, so it must be committed alongside the skill.
+
+Everything targets the `alpha` branch (`gh pr create --base alpha`); see `CLAUDE.md` for why
+`main` is dead.
 
 ## Deprecating a Skill
 

@@ -54,7 +54,13 @@ export function registerSelect(program: Command, version: string) {
               label: s.name,
               hint: s.description.split('.')[0].substring(0, 50),
             })),
-          initialValues: [...installedSet],
+          // Only names the picker actually offers. A secret skill already on disk would
+          // otherwise be pre-selected against an option list that does not contain it:
+          // clack renders no checkbox for it, and the user cannot deselect what they
+          // cannot see.
+          initialValues: [...installedSet].filter((name) =>
+            visibleSkills.some((skill) => skill.name === name),
+          ),
           required: true,
         });
 

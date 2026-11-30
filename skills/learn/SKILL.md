@@ -64,14 +64,22 @@ Restore all origins after cloning (like `git submodule init`):
 
 ```bash
 ROOT="$(pwd)"
-# Read .origins manifest and restore symlinks
-while read repo; do
-  ghq get -u "https://github.com/$repo"
-  OWNER=$(dirname "$repo")
-  REPO=$(basename "$repo")
+# .origins entries are "host/owner/repo" (current) or bare "owner/repo" (legacy — github.com)
+while read entry; do
+  SLASHES=$(tr -cd '/' <<< "$entry" | wc -c)
+  if [ "$SLASHES" -ge 2 ]; then
+    HOST=$(cut -d/ -f1 <<< "$entry")
+    OWNER=$(cut -d/ -f2 <<< "$entry")
+    REPO=$(cut -d/ -f3- <<< "$entry")
+  else
+    HOST="github.com"
+    OWNER=$(dirname "$entry")
+    REPO=$(basename "$entry")
+  fi
+  ghq get -u "https://$HOST/$OWNER/$REPO"
   mkdir -p "$ROOT/ψ/learn/$OWNER/$REPO"
-  ln -sf "$(ghq root)/github.com/$repo" "$ROOT/ψ/learn/$OWNER/$REPO/origin"
-  echo "✓ Restored: $repo"
+  ln -sf "$(ghq root)/$HOST/$OWNER/$REPO" "$ROOT/ψ/learn/$OWNER/$REPO/origin"
+  echo "✓ Restored: $HOST/$OWNER/$REPO"
 done < "$ROOT/ψ/learn/.origins"
 ```
 
@@ -180,14 +188,36 @@ URL="[URL]"
 ROOT="$(pwd)"  # CRITICAL: Save current directory!
 ghq get -u "$URL" && \
   GHQ_ROOT=$(ghq root) && \
-  OWNER=$(echo "$URL" | sed -E 's|.*github.com/([^/]+)/.*|\1|') && \
-  REPO=$(echo "$URL" | sed -E 's|.*/([^/]+)(\.git)?$|\1|') && \
+  SLUG=$(echo "$URL" | sed -E 's|^[a-z+]+://||; s|^[^@]+@||; s|:|/|') && \
+  HOST=$(cut -d/ -f1 <<< "$SLUG") && \
+  OWNER=$(cut -d/ -f2 <<< "$SLUG") && \
+  REPO=$(basename "$(cut -d/ -f3- <<< "$SLUG")" .git) && \
   mkdir -p "$ROOT/ψ/learn/$OWNER/$REPO" && \
-  ln -sf "$GHQ_ROOT/github.com/$OWNER/$REPO" "$ROOT/ψ/learn/$OWNER/$REPO/origin" && \
-  echo "$OWNER/$REPO" >> "$ROOT/ψ/learn/.origins" && \
+  ln -sf "$GHQ_ROOT/$HOST/$OWNER/$REPO" "$ROOT/ψ/learn/$OWNER/$REPO/origin" && \
+  echo "$HOST/$OWNER/$REPO" >> "$ROOT/ψ/learn/.origins" && \
   sort -u -o "$ROOT/ψ/learn/.origins" "$ROOT/ψ/learn/.origins" && \
-  echo "✓ Ready: $ROOT/ψ/learn/$OWNER/$REPO/origin → source"
+  echo "✓ Ready: $ROOT/ψ/learn/$OWNER/$REPO/origin → source (host: $HOST)"
 ```
+
+⚠️ **The host is not always `github.com`.** `ghq` clones under a host-named directory —
+`github.com/owner/repo`, but `gist.github.com/owner/<hash>` for a gist, and whatever the
+host is for GitLab, Codeberg or a private forge. Hardcoding `github.com` here produces a
+symlink to a path that does not exist, and the failure is quiet: `ln -sf` happily creates a
+dangling link, so the error only surfaces later as an empty read. Derive `HOST` from the URL.
+
+The `SLUG` line normalises the four URL shapes ghq accepts before splitting, so one parser
+covers them all — verified against each:
+
+| input | host | owner | repo |
+|---|---|---|---|
+| `https://github.com/acme/cool-lib` | `github.com` | `acme` | `cool-lib` |
+| `https://github.com/acme/cool-lib.git` | `github.com` | `acme` | `cool-lib` |
+| `https://gist.github.com/nazt/abc123def` | `gist.github.com` | `nazt` | `abc123def` |
+| `git@github.com:acme/cool-lib.git` | `github.com` | `acme` | `cool-lib` |
+
+Do not reach for a lazy quantifier to strip `.git` (`([^/]+?)(\.git)?$`): BSD `sed -E`
+rejects `+?` outright with `repetition-operator operand invalid`, so the whole line yields
+an empty `REPO` on macOS. `basename "$x" .git` does the same job on both platforms.
 
 **Verify:**
 ```bash
@@ -211,12 +241,40 @@ find ψ/learn -name "origin" -type l | xargs -I{} dirname {} | grep -i "$INPUT" 
 **For external repos**: Clone with script first, then explore via `origin/`
 **For local projects** (in `specs/`, `ψ/lib/`): Read directly
 
+## Step 0.5: Detect a single-file target
+
+A gist, and some repos, is one file rather than a codebase. Check before picking agents:
+
+```bash
+FILE_COUNT=$(find "$SOURCE_DIR" -type f -not -path '*/.git/*' | wc -l | tr -d ' ')
+echo "Files in source: $FILE_COUNT"
+```
+
+**If `FILE_COUNT` is 1, or a small handful all readable in one pass:**
+
+- **Do not spawn the Haiku agents.** Read the file yourself. Parallel agents exist to divide
+  a codebase too large to hold at once; delegating a file you already hold costs a full
+  round-trip per agent and returns what you could have read directly.
+- **Drop the fixed Architecture / Code Snippets / Testing / API Surface categories** — they
+  assume a codebase. Name 3–5 docs after what the file actually contains (a guideline or
+  config document, say: Structure, its core mechanism, Rules and Constraints, Templates,
+  Lessons).
+- Still write the number of files the mode implies — 1 for `--fast`, 3 by default, 5 for
+  `--deep`. The count is adapted by content, not by role.
+- Step 2 (the hub file) and the Trace Connection are unchanged.
+
+Say so plainly when it triggers: *"This gist is a single 240-line file, not a codebase —
+reading it directly instead of spawning agents."*
+
+If `FILE_COUNT` is more than a handful, continue to Step 1.
+
 ## Step 1: Detect Mode & Calculate Paths
 
 Check arguments for `--fast` or `--deep`:
 - `--fast` → Single overview agent
 - `--deep` → 5 parallel agents
 - (neither) → 3 parallel agents (default)
+- single-file target, any mode → no agents; see Step 0.5
 
 **Calculate ACTUAL paths (replace variables with real values):**
 ```

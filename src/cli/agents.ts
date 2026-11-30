@@ -167,9 +167,26 @@ export const agents: Record<AgentType, AgentConfig> = {
   antigravity: {
     name: 'antigravity',
     displayName: 'Antigravity',
-    skillsDir: '.agent/skills',
-    globalSkillsDir: join(home, '.gemini/antigravity/skills'),
-    detectInstalled: () => existsSync(join(home, '.gemini/antigravity')),
+    // Measured on Antigravity 2.3.1 (macOS) 2026-11-30. Antigravity ships its own
+    // documentation as builtin skills, and `migrate-workflows/SKILL.md` names both
+    // destinations in a table: global skills are `~/.gemini/config/skills/<name>/SKILL.md`,
+    // workspace skills are `<workspace>/.agents/skills/<name>/SKILL.md` (or `_agents/`).
+    // `agy-customizations/docs/skills.md` says the same for the workspace root.
+    //
+    // Both of our previous values were wrong. `~/.gemini/antigravity/skills` does not
+    // exist on a machine with Antigravity installed — the real directories are
+    // `~/.gemini/config/skills` (which already held skills put there by other tools),
+    // `~/.gemini/antigravity-cli/skills` and the read-only `*/builtin/skills`. And the
+    // project dir was `.agent/skills`, singular, which no Antigravity doc mentions.
+    // detectInstalled was broken for the same reason: it tested `~/.gemini/antigravity`,
+    // a path that does not exist; the app's own dirs are `antigravity-acp`/`antigravity-cli`.
+    // This is the #506 shape — we wrote files, reported success, and nothing read them.
+    skillsDir: '.agents/skills',
+    globalSkillsDir: join(home, '.gemini/config/skills'),
+    detectInstalled: () =>
+      existsSync(join(home, '.gemini/antigravity-acp')) ||
+      existsSync(join(home, '.gemini/antigravity-cli')) ||
+      existsSync(join(home, '.gemini/config/skills')),
   },
   copilot: {
     name: 'copilot',

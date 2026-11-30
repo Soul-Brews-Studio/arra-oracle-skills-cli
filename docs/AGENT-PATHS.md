@@ -93,9 +93,22 @@ name clash. `npx skills` maps it to `.agents/skills`; that mapping is third-part
 not Cline's.
 
 **Hermes** groups skills under category directories on a real install
-(`skills/apple/apple-notes`, 15 of them) and keys them off the active profile, so
-the flat `~/.hermes/skills` misses twice over. See the comment in `agents.ts` and
-`__tests__/hermes-agent.test.ts`.
+(`skills/apple/apple-notes`) and keys them off the active profile, so the flat
+`~/.hermes/skills` misses the category level. The profile half of that claim needed
+correcting, though — see below.
+
+**Hermes, corrected 2026-11-30.** The install this repo is developed against has
+profiles `beta` (15 skill categories) and `ghosty-oracle` (55), **no `default`**, and a
+populated SHARED store at `~/.hermes/skills` — 57 categories, same
+`<category>/<skill>/` shape, `apple/DESCRIPTION.md` and the rest. With two profiles and
+no `HERMES_ACTIVE_PROFILE`, our resolver answered `profiles/default/skills/oracle`, and
+the code called that "a visible miss rather than a silent one". It is not visible: the
+installer creates the directory, reports success, and Hermes never looks there.
+
+The fallback is the shared store now (`~/.hermes/skills/oracle`). Both answers are a
+choice made without the user naming a profile — but one names a directory a real install
+has, and the other invents a profile. So npx's flat `~/.hermes/skills` was half right
+all along: right about the root, missing the category.
 
 ### The two rows that were unresolved — settled 2026-11-30
 

@@ -103,21 +103,49 @@ export function windsurfInstalled(
   return hasContentBeyondMcpConfig(join(home, '.codeium/windsurf'), probes.read ?? readdirSync);
 }
 
-function resolveHermesProfile(): string {
+/**
+ * Which Hermes skills root — a profile's, or the shared one?
+ *
+ * An env var wins. Failing that, an install with exactly ONE profile is unambiguous and
+ * that profile is used. The interesting case is several profiles and nothing saying which.
+ *
+ * That used to answer `profiles/default`, with a comment calling it "a visible miss rather
+ * than a silent one". It is not visible: the installer creates the directory, reports
+ * success, and Hermes never looks there. Measured on the install this repo is developed
+ * against — profiles `beta` (15 skill categories) and `ghosty-oracle` (55), no `default`
+ * at all, and a populated SHARED store at `~/.hermes/skills` with 57 categories in the
+ * same `<category>/<skill>/` shape, `apple/DESCRIPTION.md` and the rest.
+ *
+ * So the fallback is now the shared store. Both answers are a choice made without the
+ * user saying which profile they meant, but one of them names a directory that exists on
+ * a real install and the other invents a profile. `multiplex_profiles: true` in
+ * `config.yaml` is consistent with profiles overlaying that shared store, though we have
+ * not watched Hermes read it — which is why this is written down rather than asserted.
+ */
+function resolveHermesSkillsRoot(): { relative: string; absolute: string; profile: string | null } {
   const explicit = process.env.HERMES_ACTIVE_PROFILE || process.env.HERMES_PROFILE;
-  if (explicit) return explicit;
+  const profileRoot = (p: string) => ({
+    relative: `.hermes/profiles/${p}/skills/oracle`,
+    absolute: join(hermesHome, 'profiles', p, 'skills', 'oracle'),
+    profile: p,
+  });
+  if (explicit) return profileRoot(explicit);
   try {
     const dirs = readdirSync(join(hermesHome, 'profiles'), { withFileTypes: true })
       .filter((d) => d.isDirectory() && !d.name.startsWith('.'))
       .map((d) => d.name);
-    if (dirs.length === 1) return dirs[0];
+    if (dirs.length === 1) return profileRoot(dirs[0]);
   } catch {
-    // no Hermes install here — 'default' is as good a guess as any
+    // no profiles directory: either no Hermes here, or a shared-store-only install
   }
-  return 'default';
+  return {
+    relative: '.hermes/skills/oracle',
+    absolute: join(hermesHome, 'skills', 'oracle'),
+    profile: null,
+  };
 }
 
-const hermesProfile = resolveHermesProfile();
+const hermesSkills = resolveHermesSkillsRoot();
 
 export function thClawsAvailable(): boolean {
   try {
@@ -173,14 +201,8 @@ export const agents: Record<AgentType, AgentConfig> = {
   hermes: {
     name: 'hermes',
     displayName: 'Hermes Agent',
-    skillsDir: `.hermes/profiles/${hermesProfile}/skills/oracle`,
-    globalSkillsDir: join(
-      hermesHome,
-      'profiles',
-      hermesProfile,
-      'skills',
-      'oracle'
-    ),
+    skillsDir: hermesSkills.relative,
+    globalSkillsDir: hermesSkills.absolute,
     detectInstalled: () => existsSync(hermesHome),
   },
   cursor: {

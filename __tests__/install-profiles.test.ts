@@ -42,18 +42,24 @@ import { makeInstallFixture, listSkillDirs } from "./helpers/install-fixture";
   }
 
   describe("hermes: agent entry shape", () => {
-    it("agents map includes Hermes Agent with profile-scoped oracle path", () => {
+    // WHICH directory Hermes gets is decided in one place and tested in one place —
+    // __tests__/hermes-agent.test.ts, which drives it through env vars in a subprocess
+    // because the path is computed at module load. This test used to re-derive it here,
+    // defaulting to the literal "default" profile, so it was a second owner of the same
+    // fact and agreed with the first only by both making the same wrong guess. It now
+    // asserts identity and internal consistency, which is what it is placed to check.
+    it("agents map includes Hermes Agent, with project scope matching global scope", () => {
       const expectedHome = process.env.HERMES_HOME ?? join(homedir(), ".hermes");
-      const expectedProfile = process.env.HERMES_ACTIVE_PROFILE ?? process.env.HERMES_PROFILE ?? "default";
 
       expect(agents.hermes).toBeDefined();
       expect(agents.hermes.name).toBe("hermes");
       expect(agents.hermes.displayName).toBe("Hermes Agent");
-      expect(agents.hermes.globalSkillsDir).toBe(
-        join(expectedHome, "profiles", expectedProfile, "skills", "oracle")
-      );
+      // Our skills live in their own `oracle` CATEGORY, under that Hermes home.
+      expect(agents.hermes.globalSkillsDir.startsWith(expectedHome + "/")).toBe(true);
+      expect(agents.hermes.globalSkillsDir.endsWith("/skills/oracle")).toBe(true);
+      // The relative dir used inside a repo is the same decision, minus the home prefix.
       expect(agents.hermes.skillsDir).toBe(
-        `.hermes/profiles/${expectedProfile}/skills/oracle`
+        agents.hermes.globalSkillsDir.replace(expectedHome + "/", ".hermes/")
       );
     });
   });

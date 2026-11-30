@@ -324,11 +324,26 @@ async function main() {
   writeFileSync(pkgPath, JSON.stringify(pkg, null, 2) + "\n");
   console.log(`✓ package.json: ${old} → ${version}`);
 
+  // Say only what the workflow does. This message used to name `main` as the push
+  // target and promise a `dist/maw` build attached to the release; all three were
+  // wrong, and the first was dangerous:
+  //
+  //   - `main` is dead here (CLAUDE.md, Nat 2026-07-25). Every delivery path reads
+  //     alpha, and a PreToolUse hook blocks `gh pr create --base main`. Worse, a
+  //     bump landed on main computes a tag that alpha already created and dies on
+  //     the collision guard AFTER CI went green — that is what killed PR #474.
+  //   - calver-release.yml has no build step and no upload step. Checked: the last
+  //     three releases carry 0 assets each, and `grep -n 'maw|upload|asset' ` over
+  //     the workflow returns nothing.
+  //
+  // A tool that reports work it did not do is worse than one that reports nothing:
+  // it costs a human the time to find out, and it was wrong for every release ever
+  // cut from this script.
   console.log(`
 Next:
-  git add package.json && git commit -m "bump: v${version}" && git push origin main
-  → calver-release.yml creates v${version} tag + GitHub release (+ builds dist/maw)
-  → dist/maw attached to release`);
+  git add package.json && git commit -m "bump: v${version}" && git push origin alpha
+  → calver-release.yml tags v${version} off that commit and creates the GitHub release
+  → no build artifacts are attached; the release is the tag plus its notes`);
 }
 
 if (import.meta.main) main();

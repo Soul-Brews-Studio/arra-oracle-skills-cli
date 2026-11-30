@@ -1,4 +1,6 @@
 import { describe, it, expect } from "bun:test";
+import { readFileSync } from "fs";
+import { join } from "path";
 import {
   compareBases,
   computeVersion,
@@ -344,5 +346,31 @@ describe("calver computeVersion future-dated package.json (#819, HMM-adapted)", 
     expect(
       computeVersion({ stable: true, check: false, now: apr28_1200 }, [], "26.4.29-alpha.5"),
     ).toBe("26.4.28");
+  });
+});
+
+describe("the bump instructions tell the truth", () => {
+  // This message was wrong in three ways for every release ever cut from this
+  // script: it named `main` as the push target, claimed the workflow builds
+  // dist/maw, and claimed the binary is attached to the release. The last three
+  // releases carry 0 assets each and the workflow has no build or upload step.
+  const src = readFileSync(join(import.meta.dir, "..", "scripts", "calver.ts"), "utf8");
+  const next = src.slice(src.indexOf("\nNext:"), src.indexOf("}\n\nif (import.meta.main)"));
+
+  it("pushes to alpha, never main", () => {
+    expect(next).toContain("git push origin alpha");
+    expect(next).not.toContain("push origin main");
+  });
+
+  it("does not promise build artifacts the workflow never produces", () => {
+    expect(next).not.toContain("dist/maw");
+    const wf = readFileSync(
+      join(import.meta.dir, "..", ".github", "workflows", "calver-release.yml"),
+      "utf8",
+    );
+    // The guard that matters: if someone adds an upload step, this fails and the
+    // message gets updated with it, rather than drifting again in the other
+    // direction.
+    expect(/upload|softprops|gh release upload/.test(wf)).toBe(false);
   });
 });

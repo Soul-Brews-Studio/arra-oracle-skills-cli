@@ -24,6 +24,41 @@ const claudeHome = claudeConfigDir();
 // var falls back to 'default', which is then a visible miss rather than a silent one.
 const hermesHome = process.env.HERMES_HOME || join(home, '.hermes');
 
+/** Is a command on PATH? Same probe thclaws and grok already use, named once. */
+function binaryExists(bin: string): boolean {
+  try {
+    execSync(`command -v ${bin}`, { stdio: 'ignore' });
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * Is the Gemini CLI really here?
+ *
+ * `~/.gemini` is Google's SHARED home, not the Gemini CLI's own marker. Antigravity
+ * creates `~/.gemini/antigravity-acp`, `~/.gemini/antigravity-cli` and `~/.gemini/config`
+ * in it. On this machine `~/.gemini` exists, no `gemini` binary is on PATH, and we still
+ * reported Gemini CLI as installed — so a plain `install -g` wrote a skills directory AND
+ * TOML command stubs for an agent that is not on the box. #506's shape again, this time
+ * caused by two Google products sharing one dot-dir.
+ *
+ * The probes, in order of strength: the binary on PATH, then files only the CLI itself
+ * writes. `settings.json` is deliberately NOT one of them — it is the shared settings
+ * file, and third-party installers write it (ours is 278 bytes of nothing but mcpServers).
+ */
+export function geminiCliInstalled(
+  probes: { hasBinary?: (bin: string) => boolean; exists?: (path: string) => boolean } = {},
+): boolean {
+  const hasBinary = probes.hasBinary ?? binaryExists;
+  const exists = probes.exists ?? existsSync;
+  if (hasBinary('gemini')) return true;
+  return ['oauth_creds.json', 'google_accounts.json', 'tmp'].some((f) =>
+    exists(join(home, '.gemini', f)),
+  );
+}
+
 function resolveHermesProfile(): string {
   const explicit = process.env.HERMES_ACTIVE_PROFILE || process.env.HERMES_PROFILE;
   if (explicit) return explicit;
@@ -162,7 +197,7 @@ export const agents: Record<AgentType, AgentConfig> = {
     globalCommandsDir: join(home, '.gemini/commands'),
     useFlatFiles: true,
     commandFormat: 'toml',
-    detectInstalled: () => existsSync(join(home, '.gemini')),
+    detectInstalled: () => geminiCliInstalled(),
   },
   antigravity: {
     name: 'antigravity',

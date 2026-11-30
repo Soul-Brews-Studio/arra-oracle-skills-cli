@@ -143,6 +143,30 @@ installed on any machine checked here, so this is measured from the vendor's
 documentation, not from a running agent — but the documentation is now unambiguous
 and both candidate paths are in it.
 
+### A fourth bug of the same family: detection, not destination
+
+Measuring Antigravity turned up one more, found by listing every agent's
+`globalSkillsDir` and `detectInstalled()` against this machine:
+
+```
+gemini        no-dir      parent-yes  detected   ~/.gemini/skills
+antigravity   DIR-EXISTS  parent-yes  detected   ~/.gemini/config/skills
+```
+
+**Gemini CLI is not installed here** — no `gemini` on PATH, no `oauth_creds.json`, no
+`google_accounts.json`, no `tmp/`. It was reported as installed because
+`detectInstalled` tested the bare `~/.gemini`, and `~/.gemini` is Google's **shared**
+home: Antigravity creates `antigravity-acp/`, `antigravity-cli/` and `config/` inside
+it. So a plain `install -g` wrote a skills directory *and* TOML command stubs for an
+agent that is not on the box, and reported success.
+
+The destination was never wrong — `~/.gemini/skills` is Gemini CLI's own path. Only the
+question "is it here?" was, which is the same class of failure read from the other end:
+not *writing to the wrong place*, but *writing at all*. `geminiCliInstalled()` now
+probes the binary first, then files only the CLI itself writes; `settings.json` is
+deliberately excluded, because the one on this machine is 278 bytes containing nothing
+but `mcpServers` and was written by something else entirely.
+
 ## What this says about retiring the installer
 
 Deleting our installer in favour of `npx skills` would, today, move or lose:

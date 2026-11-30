@@ -1,6 +1,7 @@
 ---
 name: oracle-cheatsheet
 description: "Generate a copy-paste cheat sheet from the current session — commands used, traps hit, shortcuts discovered. Style: icon sections, code blocks, quick-ref tables, trap warnings. Use when user says 'cheatsheet', 'cheat sheet', 'สูตรโกง', 'รวมคำสั่ง', 'command reference', or wants a reusable command summary from what just happened."
+group: toolkit
 ---
 
 # /oracle-cheatsheet — Session Command Cheat Sheet Generator

@@ -2,6 +2,7 @@
 name: resonance
 description: Capture a resonance moment — when something clicks, sparks joy, or feels right. Logs what resonated, when, why, and how. Use when user says "resonance", "yes!", "cool!", "very cool!", "love it", "that's it!", "exactly!", or expresses strong positive reaction to something just discussed. Do NOT trigger for general praise like "thanks" or "ok".
 argument-hint: "[note]"
+group: session
 ---
 
 # /resonance — Capture What Resonates

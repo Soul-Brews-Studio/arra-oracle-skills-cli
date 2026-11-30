@@ -2,6 +2,7 @@
 name: forward
 description: Hand off the current session to the next one. Use when user says "forward", "handoff", "wrap up", or before ending a session.
 argument-hint: "[--bg | asap | --only]"
+group: session
 ---
 
 # /forward - Handoff to Next Session

@@ -2,6 +2,7 @@
 name: bud
 description: 'Create a new oracle via maw bud — yeast-colony reproduction. Use when user says "bud", "new oracle", "create oracle", "spawn oracle", or wants to create a new permanent oracle from the current one.'
 argument-hint: "<name> [--from <parent>] [--split] [--birth] [--org <org>] [--note <text>] [--dry-run]"
+group: oracle
 ---
 
 # /bud — Create New Oracle

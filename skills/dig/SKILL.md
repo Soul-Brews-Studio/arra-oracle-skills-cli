@@ -2,6 +2,7 @@
 name: dig
 description: Mine Claude Code sessions — timeline, gaps, repo attribution, session history. Use when user says "dig", "sessions", "past sessions", "timeline", "what did I work on", or wants to see session history. Do NOT trigger for finding code/projects (use /trace), exploring repos (use /learn), or current session status (use /recap).
 argument-hint: "[N] | --all | --timeline | --deep"
+group: session
 ---
 
 # /dig - Session Goldminer v2

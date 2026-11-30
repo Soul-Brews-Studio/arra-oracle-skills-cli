@@ -1,6 +1,7 @@
 ---
 name: evolution
 description: Learn a codebase by reading what CHANGED — old features, new features, reversals, the full CLI/API surface compared against the modules that back it, every branch and every tag, and the release gap between them. Appends each run to a growing ledger so successive runs compound instead of repeating. Use when user says "evolution", "what changed", "old vs new features", "learn our code", "read all changes", "list all branches and tags", or returns to a repo after time away. Do NOT trigger for a single commit (use git show), session history (use /dig), or finding where code lives (use /trace).
+group: code
 ---
 
 # /evolution

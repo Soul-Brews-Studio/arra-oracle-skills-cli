@@ -1,6 +1,9 @@
 # arra-oracle-skills-cli
 
-29 skills for AI coding agents — persistent memory, session awareness, and collaborative tools.
+Agent skills for AI coding agents — session memory, codebase reading, and the rituals an
+oracle runs on itself. Written for Claude Code, portable to anything that reads the
+[Agent Skills](https://platform.claude.com/docs/en/agents-and-tools/agent-skills/overview)
+format.
 
 ## Install
 
@@ -10,12 +13,41 @@
 npx skills add Soul-Brews-Studio/arra-oracle-skills-cli
 ```
 
-It clones this repo, finds the skills in `skills/`, and asks which of them and which
-agents you want. Add `--all` to take every skill without being asked, `-g` for
-user-level instead of this project, and `-s <name>` for one skill. Files land in
-`~/.agents/skills/<name>/` and each agent directory gets a symlink, so one copy serves
-Claude Code, Codex, Cursor, Zed and the rest at once. `npx skills ls` lists what you have,
-`npx skills update` refreshes it.
+With no flags it lists what is here and asks which skills and which agents you want.
+Nothing is installed until you pick.
+
+| you want | run |
+|---|---|
+| see what's here, install nothing | `npx skills add Soul-Brews-Studio/arra-oracle-skills-cli -l` |
+| a few named skills | `… -s recap -s rrr -s trace` |
+| everything, no questions | `… --all` |
+| user-level, not this project | add `-g` |
+| one agent only | `-a claude-code` |
+| try a skill without installing it | `npx skills use Soul-Brews-Studio/arra-oracle-skills-cli@recap` |
+
+Then: `npx skills ls -g` lists what you have, `npx skills update` refreshes it,
+`npx skills remove <name>` takes one away.
+
+<details>
+<summary>Where the files actually land — measured, because it differs by flag</summary>
+
+**Without `-a`:** the real directory is `~/.agents/skills/<name>/`, and each agent
+directory gets a symlink to it. One copy serves everything. On this machine a single
+`--all` install wrote one store and linked it into **54 agent directories**, Claude Code,
+Hermes, OpenClaw, Windsurf, Roo, Goose and Grok among them.
+
+**With `-a claude-code`:** the files are **copied straight into `~/.claude/skills/<name>/`**
+and the shared store is not used. Same skills, different layout — worth knowing before you
+go looking for them.
+
+Either way the install is recorded in `~/.agents/.skill-lock.json`, which is what makes
+`ls`, `update` and `remove` able to see it. A skill sitting in that directory with no lock
+entry is invisible to all three.
+
+`ls` and `remove` default to **project** scope. Pass `-g` for the global ones or they will
+tell you they found nothing.
+
+</details>
 
 **In Claude Code** — as a plugin, if you prefer `/plugin` to a terminal:
 
@@ -24,25 +56,26 @@ Claude Code, Codex, Cursor, Zed and the rest at once. `npx skills ls` lists what
 /plugin install oracle-skills@oracle-skills
 ```
 
-**With our own CLI** — the only path that knows about *profiles*:
+**With our own CLI** — for the agents Vercel's does not reach, and for *profiles*:
 
 ```bash
 bunx --bun github:Soul-Brews-Studio/arra-oracle-skills-cli#alpha install -g -y -p full
 ```
 
-`-p full` gives you every stable skill — see the Profiles table below for the current count.
-Everything else is a flag on that same command.
-
-Which to use: `npx skills` if you want skills; our CLI if you want a *set* of them
-(`minimal` / `standard` / `full` / `lab`) or an agent it supports that Vercel's does not.
+Which to use: **`npx skills` unless you need something it lacks.** It is the path this
+repo is tested against on every push, it installs skills from *any* repo rather than only
+ours, and it keeps a lockfile. Ours adds profiles (`minimal` / `standard` / `full` / `lab`),
+`uninstall` with orphan cleanup, and agents Vercel's CLI has no entry for — of our 21,
+`npx skills` writes a dedicated directory for 9 and not for 12, though it serves several of
+those 12 through the shared store instead.
 
 <details>
-<summary>Flags, other agents, updating</summary>
+<summary>Our CLI's flags, other agents, updating</summary>
 
 | want | add |
 |---|---|
 | a smaller set | `-p standard` · `-p minimal` — counts in the Profiles table below |
-| experimental too | `-p lab` — same as `full` whenever nothing is currently flagged experimental |
+| experimental too | `-p lab` |
 | a few extra skills | `-s recap rrr trace` — added **on top of** the profile |
 | a specific agent | `--agent codex` · `cursor` · `opencode` · `gemini-cli` · `claude-code` |
 | several at once | `--agent claude-code codex opencode` |
@@ -50,57 +83,148 @@ Which to use: `npx skills` if you want skills; our CLI if you want a *set* of th
 | this project only | drop `-g` → installs to `./.claude/skills/` |
 | federated agents | `--with-thclaws` / `-a thclaws` / `--all-detected` — never auto-detected (#330) |
 
-**Update** the way you installed: plugin → `/plugin update oracle-skills@oracle-skills`; terminal → re-run the command. Don't update *through* an installed `arra-oracle-skills` binary — it carries its own frozen copy of the skills, so once it's older than yours, "update" writes the old set back. Always fetch from GitHub.
+**Update** the way you installed: plugin → `/plugin update oracle-skills@oracle-skills`;
+terminal → re-run the command. Don't update *through* an installed
+`arra-oracle-skills` binary — it carries its own frozen copy of the skills, so once it is
+older than yours, "update" writes the old set back. Always fetch from GitHub.
 
-**npm** is a lagging mirror (publishing is manual). `npx arra-oracle-skills@latest` works; never pin an exact `-alpha` version from git history — not every bump is published.
+**npm** is a lagging mirror (publishing is manual). `npx arra-oracle-skills@latest` works;
+never pin an exact `-alpha` version from git history — not every bump is published.
 
-**zsh note:** `-s` needs each name as its own word, and zsh doesn't split `$VARS` — write names literally or use `${=NAMES}`, or you'll silently get only the profile.
+**zsh note:** `-s` needs each name as its own word, and zsh doesn't split `$VARS` — write
+names literally or use `${=NAMES}`, or you'll silently get only the profile.
 
-**20 agents:** Claude Code, Codex, Hermes Agent, OpenCode, Cursor, Gemini CLI, Amp, Kilo Code, Roo Code, Goose, Antigravity, GitHub Copilot, OpenClaw, Droid, Windsurf, Cline, Aider, Continue, Zed, thClaws
+**21 agents:** Claude Code, Codex, Hermes Agent, OpenCode, Cursor, Gemini CLI, Amp,
+Kilo Code, Roo Code, Goose, Antigravity, GitHub Copilot, OpenClaw, Droid, Windsurf, Cline,
+Aider, Continue, Zed, Grok CLI, thClaws
 
 </details>
 
-## Skills
+## Start here
+
+Pick a group rather than the whole shelf. Each block installs only its own skills.
+
+<!-- groups:start -->
+
+#### Session — Where am I, what just happened, hand it over
+
+| skill | what it does |
+|---|---|
+| `dig` | Mine Claude Code sessions |
+| `feel` | Capture how the system feels |
+| `forward` | Hand off the current session to the next one |
+| `recap` | Session orientation and awareness |
+| `resonance` | Capture a resonance moment |
+| `rrr` | Create a session retrospective with an AI… |
+| `where-we-are` | Session awareness |
+
+```bash
+npx skills add Soul-Brews-Studio/arra-oracle-skills-cli -g -s dig -s feel -s forward -s recap -s resonance -s rrr -s where-we-are
+```
+
+#### Code — Read a codebase, trace a cause, clone for work
+
+| skill | what it does |
+|---|---|
+| `evolution` | Learn a codebase by reading what CHANGED |
+| `find-root-cause` | Trace the root cause of a problem |
+| `incubate` | Clone or create repos for active development |
+| `learn` | Explore a codebase with parallel Haiku… |
+| `project` | Clone and track external repos |
+| `trace` | Find projects, code, and knowledge across… |
+
+```bash
+npx skills add Soul-Brews-Studio/arra-oracle-skills-cli -g -s evolution -s find-root-cause -s incubate -s learn -s project -s trace
+```
+
+#### Thinking — Look again, from more than one angle
+
+| skill | what it does |
+|---|---|
+| `bampenpien` | บำเพ็ญเพียร |
+| `fearless` | Turn "I am afraid to do this" into a list of… |
+| `oracle-prism` | Multi-perspective analysis |
+| `philosophy` | Display Oracle philosophy |
+| `trinity` | Retire something properly |
+
+```bash
+npx skills add Soul-Brews-Studio/arra-oracle-skills-cli -g -s bampenpien -s fearless -s oracle-prism -s philosophy -s trinity
+```
+
+#### Oracle — Birth, identity and memory of an oracle
+
+| skill | what it does |
+|---|---|
+| `about-oracle` | What is Oracle |
+| `awaken` | Guided Oracle birth and awakening ritual |
+| `bud` | Create a new oracle via maw bud |
+| `oracle-family-scan` | Oracle Family Registry |
+| `psi` | Attach a code repo's ψ vault to a caretaker… |
+| `round-table` | Convene a Round Table (โต๊ะกลม): 3–8 souls |
+| `soul` | Bring an Oracle into the current repo |
+| `who-are-you` | Know ourselves |
+
+```bash
+npx skills add Soul-Brews-Studio/arra-oracle-skills-cli -g -s about-oracle -s awaken -s bud -s oracle-family-scan -s psi -s round-table -s soul -s who-are-you
+```
+
+#### Toolkit — Manage the skills themselves
+
+| skill | what it does |
+|---|---|
+| `create-shortcut` | Create local skills as shortcuts |
+| `go` | Manage Oracle skills |
+| `oracle-cheatsheet` | Generate a copy-paste cheat sheet from the… |
+
+```bash
+npx skills add Soul-Brews-Studio/arra-oracle-skills-cli -g -s create-shortcut -s go -s oracle-cheatsheet
+```
+
+<!-- groups:end -->
+
+## All skills
 
 <!-- skills:start -->
 
 📚 **29 skills**
 
-| # | Skill | Type | Description |
-|---|-------|------|-------------|
-| 1 | **about-oracle** | skill + subagent | What is Oracle |
-| 2 | **awaken** | skill | Guided Oracle birth and awakening ritual |
-| 3 | **bampenpien** | skill | บำเพ็ญเพียร |
-| 4 | **bud** | skill | Create a new oracle via maw bud |
-| 5 | **create-shortcut** | skill | Create local skills as shortcuts |
-| 6 | **dig** | skill | Mine Claude Code sessions |
-| 7 | **evolution** | skill | Learn a codebase by reading what CHANGED |
-| 8 | **fearless** | skill | Turn "I am afraid to do this" into a list of… |
-| 9 | **feel** | skill | Capture how the system feels |
-| 10 | **find-root-cause** | skill | Trace the root cause of a problem |
-| 11 | **forward** | skill | Hand off the current session to the next one |
-| 12 | **go** | skill | Manage Oracle skills |
-| 13 | **incubate** | skill | Clone or create repos for active development |
-| 14 | **learn** | skill + subagent | Explore a codebase with parallel Haiku… |
-| 15 | **oracle-cheatsheet** | skill | Generate a copy-paste cheat sheet from the… |
-| 16 | **oracle-family-scan** | skill + code | Oracle Family Registry |
-| 17 | **oracle-prism** | skill | Multi-perspective analysis |
-| 18 | **philosophy** | skill | Display Oracle philosophy |
-| 19 | **project** | skill + code | Clone and track external repos |
-| 20 | **psi** | skill | Attach a code repo's ψ vault to a caretaker… |
-| 21 | **recap** | skill + code | Session orientation and awareness |
-| 22 | **resonance** | skill | Capture a resonance moment |
-| 23 | **round-table** | skill + code | Convene a Round Table (โต๊ะกลม): 3–8 souls |
-| 24 | **rrr** | skill | Create a session retrospective with an AI… |
-| 25 | **soul** | skill + code | Bring an Oracle into the current repo |
-| 26 | **trace** | skill | Find projects, code, and knowledge across… |
-| 27 | **trinity** | skill | Retire something properly |
-| 28 | **where-we-are** | skill | Session awareness |
-| 29 | **who-are-you** | skill | Know ourselves |
+| # | Skill | Group | Type | Description |
+|---|-------|-------|------|-------------|
+| 1 | **about-oracle** | oracle | skill + subagent | What is Oracle |
+| 2 | **awaken** | oracle | skill | Guided Oracle birth and awakening ritual |
+| 3 | **bampenpien** | thinking | skill | บำเพ็ญเพียร |
+| 4 | **bud** | oracle | skill | Create a new oracle via maw bud |
+| 5 | **create-shortcut** | toolkit | skill | Create local skills as shortcuts |
+| 6 | **dig** | session | skill | Mine Claude Code sessions |
+| 7 | **evolution** | code | skill | Learn a codebase by reading what CHANGED |
+| 8 | **fearless** | thinking | skill | Turn "I am afraid to do this" into a list of… |
+| 9 | **feel** | session | skill | Capture how the system feels |
+| 10 | **find-root-cause** | code | skill | Trace the root cause of a problem |
+| 11 | **forward** | session | skill | Hand off the current session to the next one |
+| 12 | **go** | toolkit | skill | Manage Oracle skills |
+| 13 | **incubate** | code | skill | Clone or create repos for active development |
+| 14 | **learn** | code | skill + subagent | Explore a codebase with parallel Haiku… |
+| 15 | **oracle-cheatsheet** | toolkit | skill | Generate a copy-paste cheat sheet from the… |
+| 16 | **oracle-family-scan** | oracle | skill + code | Oracle Family Registry |
+| 17 | **oracle-prism** | thinking | skill | Multi-perspective analysis |
+| 18 | **philosophy** | thinking | skill | Display Oracle philosophy |
+| 19 | **project** | code | skill + code | Clone and track external repos |
+| 20 | **psi** | oracle | skill | Attach a code repo's ψ vault to a caretaker… |
+| 21 | **recap** | session | skill + code | Session orientation and awareness |
+| 22 | **resonance** | session | skill | Capture a resonance moment |
+| 23 | **round-table** | oracle | skill + code | Convene a Round Table (โต๊ะกลม): 3–8 souls |
+| 24 | **rrr** | session | skill | Create a session retrospective with an AI… |
+| 25 | **soul** | oracle | skill + code | Bring an Oracle into the current repo |
+| 26 | **trace** | code | skill | Find projects, code, and knowledge across… |
+| 27 | **trinity** | thinking | skill | Retire something properly |
+| 28 | **where-we-are** | session | skill | Session awareness |
+| 29 | **who-are-you** | oracle | skill | Know ourselves |
 
 <!-- skills:end -->
 
 ## Profiles
+
+Profiles are our CLI's idea, not `npx skills`'s — one flag for a whole set.
 
 <!-- profiles:start -->
 
@@ -114,6 +238,8 @@ Which to use: `npx skills` if you want skills; our CLI if you want a *set* of th
 Switch anytime: `/go standard`, `/go full`, `/go lab`
 
 <!-- profiles:end -->
+
+Switch anytime: `/go standard`, `/go full`, `/go lab`
 
 ## CLI
 
@@ -160,18 +286,44 @@ toolchain, or this repo to be useful (see the day-one test in `CLAUDE.md`).
   ok   README regenerated from disk
   ok   no untracked generated artifacts
   ok   skill scripts executable (mode 100755)
+  ok   no build junk tracked under skills/
   ok   CLI answers --help, agents, --list
   ok   tests (unit + e2e)
   ok   registry snapshot fresh
 
-✨ 8/8 gates pass — safe to open a PR against alpha
+✨ 9/9 gates pass — safe to open a PR against alpha
 ```
 
-The one people used to forget is `manifest committed and current` — `.claude-plugin/marketplace.json`
-is generated from `skills/`, and CI fails on drift, so it must be committed alongside the skill.
+Two of these exist because something got through:
+
+- **`manifest committed and current`** — `.claude-plugin/marketplace.json` is generated
+  from `skills/`, and CI fails on drift, so it must be committed alongside the skill.
+- **`no build junk tracked under skills/`** — four `__pycache__/*.pyc` files reached a
+  published release through one `git add -A`. Everything under `skills/` is copied onto a
+  user's disk verbatim, so anything stray there ships.
+
+A tenth check runs only in CI: **`npx skills install (README path)`** installs this repo
+the way the first line of this README tells a stranger to, in a throwaway HOME, and
+asserts every shelf skill lands and reaches the lockfile. Run it yourself with
+`bun run verify:npx`. It clones from GitHub, so it tests the pushed branch rather than
+your working tree.
 
 Everything targets the `alpha` branch (`gh pr create --base alpha`); see `CLAUDE.md` for why
 `main` is dead.
+
+## Writing a good skill
+
+Three things carry most of the weight, all from
+[Anthropic's authoring guide](https://platform.claude.com/docs/en/agents-and-tools/agent-skills/best-practices):
+
+1. **The `description` is the whole selection surface.** Only `name` and `description` are
+   preloaded; the body is read after the skill is chosen. Say what it does *and when to use
+   it*, in third person, with the words someone would actually type. We stopped prepending
+   version tags to it for exactly this reason — provenance lives in its own frontmatter keys.
+2. **Keep `SKILL.md` under 500 lines.** Longer material goes in `references/*.md`, one level
+   deep, loaded only when needed. `compile` warns above 500.
+3. **Match specificity to fragility.** Prose where several approaches work; an exact script
+   where one wrong step is expensive.
 
 ## Deprecating a Skill
 

@@ -2,6 +2,7 @@
 name: project
 description: Clone and track external repos. Use when user shares a GitHub URL to study or develop, or says "search repos", "find repo", "where is [project]". For active development, use /incubate.
 argument-hint: "<github-url> | search <query>"
+group: code
 ---
 
 # project-manager

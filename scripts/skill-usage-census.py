@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 skill-usage-census.py — count Oracle skill invocations across all Claude Code
-session transcripts under ~/.claude/projects/*/*.jsonl.
+session transcripts under $CLAUDE_CONFIG_DIR/projects/*/*.jsonl (default ~/.claude).
 
 Detects two kinds of invocation, structurally (not raw grep) to avoid
 false positives from pasted documentation / tool_result echoes:
@@ -41,7 +41,11 @@ import sys
 from collections import defaultdict
 
 HOME = os.path.expanduser("~")
-DEFAULT_GLOB = os.path.join(HOME, ".claude", "projects", "*", "*.jsonl")
+# Claude Code honours CLAUDE_CONFIG_DIR; ~/.claude is only the default (#506). Reading the
+# wrong dir here does not raise — the glob simply matches nothing and every skill reports
+# zero uses, which reads as "unused" and gets a skill archived.
+CLAUDE_CONFIG_DIR = os.environ.get("CLAUDE_CONFIG_DIR") or os.path.join(HOME, ".claude")
+DEFAULT_GLOB = os.path.join(CLAUDE_CONFIG_DIR, "projects", "*", "*.jsonl")
 
 # Pure envelope tags emitted by Claude Code for a real slash-command invocation.
 COMMAND_NAME_RE = re.compile(r"<command-name>/([A-Za-z0-9_.\-]+)</command-name>")
@@ -120,7 +124,7 @@ def run_census(file_glob=DEFAULT_GLOB, skill_filter=None):
 
     # Claude Code re-parents a session's project directory when a repo is
     # renamed/moved: the *same* sessionId/message uuid then lives on under two
-    # (or more) different ~/.claude/projects/<encoded-path>/ directories, with
+    # (or more) different projects/<encoded-path>/ directories, with
     # divergent tails appended after the rename point. Naively summing over
     # every top-level file double-counts every message dated before the
     # rename. Dedup globally on each line's own "uuid" field (unique per

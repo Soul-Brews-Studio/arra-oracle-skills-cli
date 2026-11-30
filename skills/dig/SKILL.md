@@ -45,14 +45,14 @@ Output metadata includes detected timezone name and offset.
 
 ```bash
 date "+🕐 %H:%M %Z (%A %d %B %Y)"
-ENCODED_PWD=$(pwd | sed 's|^/|-|; s|[/.]|-|g')
-PROJECT_BASE=$(ls -d "$HOME/.claude/projects/${ENCODED_PWD}" 2>/dev/null | head -1)
+ENCODED_PWD=$(pwd | tr '/.:\\ \t' '-')
+PROJECT_BASE=$(ls -d "${CLAUDE_CONFIG_DIR:-$HOME/.claude}/projects/${ENCODED_PWD}" 2>/dev/null | head -1)
 export PROJECT_DIRS="$PROJECT_BASE"
 
 # Strip -wt* suffix to find parent project dir
 PARENT_ENCODED=$(echo "$ENCODED_PWD" | sed 's/-wt-[^/]*$//')
 if [ "$PARENT_ENCODED" != "$ENCODED_PWD" ]; then
-  PARENT_BASE=$(ls -d "$HOME/.claude/projects/${PARENT_ENCODED}" 2>/dev/null | head -1)
+  PARENT_BASE=$(ls -d "${CLAUDE_CONFIG_DIR:-$HOME/.claude}/projects/${PARENT_ENCODED}" 2>/dev/null | head -1)
   [ -n "$PARENT_BASE" ] && export PROJECT_DIRS="$PROJECT_DIRS:$PARENT_BASE"
 fi
 
@@ -65,11 +65,11 @@ for base in "$PROJECT_BASE" "$PARENT_BASE"; do
 done
 ```
 
-Encodes `pwd` the same way Claude does (replace `/` and `.` with `-`, prepend `-`) to match the `.claude/projects/` directory naming (e.g. `github.com` → `github-com`). Detects parent project from worktree dirs (strips `-wt-*` suffix) and includes both parent and self worktrees. The `(N)` qualifier prevents zsh crashes when no worktrees exist.
+Encodes `pwd` the same way Claude Code does — `/` `.` `:` `\` space and tab all become `-`, and `_` and upper case are **kept** — to match the `projects/` directory naming (e.g. `github.com` → `github-com`, but `00_mz_forwarder` stays). The config dir is `$CLAUDE_CONFIG_DIR` when set, `~/.claude` otherwise. Detects parent project from worktree dirs (strips `-wt-*` suffix) and includes both parent and self worktrees. The `(N)` qualifier prevents zsh crashes when no worktrees exist.
 
 **With `--all`** (all repos):
 ```bash
-export PROJECT_DIRS=$(ls -d "$HOME/.claude/projects/"*/ | tr '\n' ':')
+export PROJECT_DIRS=$(ls -d "${CLAUDE_CONFIG_DIR:-$HOME/.claude}/projects/"*/ | tr '\n' ':')
 ```
 
 ## Step 2: Extract Session Data

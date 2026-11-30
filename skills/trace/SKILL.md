@@ -167,13 +167,13 @@ Return findings as text. Main agent compiles.
 You are mining session history for: [query]
 
 Run the dig script to get all sessions:
-ENCODED_PWD=$(pwd | sed 's|^/|-|; s|[/.]|-|g')
-PROJECT_BASE=$(ls -d "$HOME/.claude/projects/${ENCODED_PWD}" 2>/dev/null | head -1)
+ENCODED_PWD=$(pwd | tr '/.:\\ \t' '-')
+PROJECT_BASE=$(ls -d "${CLAUDE_CONFIG_DIR:-$HOME/.claude}/projects/${ENCODED_PWD}" 2>/dev/null | head -1)
 export PROJECT_DIRS="$PROJECT_BASE"
 
 PARENT_ENCODED=$(echo "$ENCODED_PWD" | sed 's/-wt-[^/]*$//')
 if [ "$PARENT_ENCODED" != "$ENCODED_PWD" ]; then
-  PARENT_BASE=$(ls -d "$HOME/.claude/projects/${PARENT_ENCODED}" 2>/dev/null | head -1)
+  PARENT_BASE=$(ls -d "${CLAUDE_CONFIG_DIR:-$HOME/.claude}/projects/${PARENT_ENCODED}" 2>/dev/null | head -1)
   [ -n "$PARENT_BASE" ] && export PROJECT_DIRS="$PROJECT_DIRS:$PARENT_BASE"
 fi
 

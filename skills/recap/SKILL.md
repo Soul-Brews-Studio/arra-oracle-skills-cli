@@ -95,14 +95,14 @@ Read those top 5 files. This recovers the same context `/compact` restores — h
 
 ```bash
 ORACLE_ROOT=$(git rev-parse --show-toplevel 2>/dev/null || pwd)
-ENCODED_PWD=$(echo "$ORACLE_ROOT" | sed 's|^/|-|; s|[/.]|-|g')
-PROJECT_BASE=$(ls -d "$HOME/.claude/projects/${ENCODED_PWD}" 2>/dev/null | head -1)
+ENCODED_PWD=$(echo "$ORACLE_ROOT" | tr '/.:\\ \t' '-')
+PROJECT_BASE=$(ls -d "${CLAUDE_CONFIG_DIR:-$HOME/.claude}/projects/${ENCODED_PWD}" 2>/dev/null | head -1)
 export PROJECT_DIRS="$PROJECT_BASE"
 
 # Strip -wt* suffix to find parent project dir
 PARENT_ENCODED=$(echo "$ENCODED_PWD" | sed 's/-wt-[^/]*$//')
 if [ "$PARENT_ENCODED" != "$ENCODED_PWD" ]; then
-  PARENT_BASE=$(ls -d "$HOME/.claude/projects/${PARENT_ENCODED}" 2>/dev/null | head -1)
+  PARENT_BASE=$(ls -d "${CLAUDE_CONFIG_DIR:-$HOME/.claude}/projects/${PARENT_ENCODED}" 2>/dev/null | head -1)
   [ -n "$PARENT_BASE" ] && export PROJECT_DIRS="$PROJECT_DIRS:$PARENT_BASE"
 fi
 
@@ -317,7 +317,7 @@ The recap scripts (`recap.ts` and `recap-rich.ts`) auto-detect and display the c
 📡 Session: 74c32f34 | arra-oracle-skills-cli | 2h 15m
 ```
 
-Detection: scans `~/.claude/projects/[encoded-pwd]/*.jsonl` for the most recent session file, extracts short ID and elapsed time from first timestamp.
+Detection: scans `${CLAUDE_CONFIG_DIR:-~/.claude}/projects/[encoded-pwd]/*.jsonl` for the most recent session file, extracts short ID and elapsed time from first timestamp.
 
 If session detection fails, skip silently — it's informational only.
 

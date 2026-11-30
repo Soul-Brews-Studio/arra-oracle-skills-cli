@@ -38,7 +38,7 @@ Read the signals and report:
 git log --oneline --since="7 days ago" --all 2>/dev/null | wc -l
 
 # Session frequency — are we showing up?
-ls -t ~/.claude/projects/*/**.jsonl 2>/dev/null | head -10
+ls -t "${CLAUDE_CONFIG_DIR:-$HOME/.claude}"/projects/*/**.jsonl 2>/dev/null | head -10
 
 # Open issues — overwhelmed or on track?
 gh issue list --state open --limit 50 --json number 2>/dev/null | jq 'length'

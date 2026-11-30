@@ -1,4 +1,5 @@
 import { describe, expect, it } from "bun:test";
+import { readFileSync } from "fs";
 import { homedir } from "os";
 import { join } from "path";
 import { agents } from "../src/cli/agents.js";
@@ -26,7 +27,7 @@ const EXPECTED: Record<string, string> = {
   roo: join(home, ".roo/skills"),
   goose: join(home, ".config/goose/skills"),
   gemini: join(home, ".gemini/skills"),
-  antigravity: join(home, ".gemini/antigravity/skills"),
+  antigravity: join(home, ".gemini/config/skills"),
   copilot: join(home, ".copilot/skills"),
   openclaw: join(home, ".openclaw/skills"),
   droid: join(home, ".factory/skills"),
@@ -62,6 +63,20 @@ describe("agent global skills destinations", () => {
       expect(agents[name].globalSkillsDir).toBe(AGENTS_SKILLS_DIR);
       expect(agents[name].skillsDir).toBe(".agents/skills");
     }
+  });
+
+  it("uses the .agents/ project convention for every agent that documents it", () => {
+    // Antigravity 2.3.1 ships its own docs as builtin skills; migrate-workflows/SKILL.md
+    // names `<workspace>/.agents/skills/<name>/SKILL.md` for workspace scope and
+    // `~/.gemini/config/skills/<name>/SKILL.md` for global. We had `.agent/skills`
+    // (singular) and `~/.gemini/antigravity/skills`, a directory that does not exist on
+    // a machine with Antigravity installed.
+    expect(agents.antigravity.skillsDir).toBe(".agents/skills");
+    expect(agents.antigravity.globalSkillsDir).toBe(join(home, ".gemini/config/skills"));
+    // Detection must test a path the app really creates. `~/.gemini/antigravity` is not
+    // one: the app's own directories are antigravity-acp and antigravity-cli.
+    expect(readFileSync(join(import.meta.dir, "../src/cli/agents.ts"), "utf8"))
+      .not.toContain("join(home, '.gemini/antigravity')");
   });
 
   it("keeps project scope out of the shared global store", () => {

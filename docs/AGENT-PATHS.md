@@ -1,6 +1,6 @@
 # Where each agent actually reads its skills
 
-Measured 2026-11-30 against `skills@1.6.x`, Codex CLI 0.172.0, and each agent's own
+Measured 2026-11-30 against `skills@1.6.x`, Codex CLI 0.172.0, Antigravity 2.3.1, and each agent's own
 documentation. Re-measure before changing any row; `__tests__/agent-paths.test.ts`
 pins the result so a silent edit fails CI.
 
@@ -10,9 +10,10 @@ The question behind it was whether `npx skills add` can replace our installer
 outright. Answering it needed a number, not an opinion: *for how many of our 21
 agents does `npx skills` write to the same directory we do?*
 
-The answer is **12 of 21 agree, 7 differ, and 2 are agents `npx skills` has never
-heard of.** So the installer is not a lane we can delete today — but the exercise
-also found two destinations of our own that were wrong, which matters more.
+The answer, after the fixes this file records, is **16 of 21 agree, 3 differ where
+ours is the right one, and 2 are agents `npx skills` has never heard of.** So the
+installer is not a lane we can delete today — but the exercise also found **three**
+destinations of our own that were wrong (zed, kilo, antigravity), which matters more.
 
 ## What the measurement was
 
@@ -50,8 +51,8 @@ grep -A12 '	codex: {' package/dist/_chunks/remove.mjs
 | codex | `~/.codex/skills` | `~/.agents/skills` | both work; ours is canonical |
 | cline | `~/.cline/skills` | `~/.agents/skills` | ours matches Cline's docs |
 | hermes | `~/.hermes/profiles/<p>/skills/oracle` | `~/.hermes/skills` | ours matches a real install |
-| antigravity | `~/.gemini/antigravity/skills` | `~/.gemini/config/skills` | unresolved |
-| amp | `~/.agents/skills` | `~/.config/agents/skills` | unresolved |
+| **antigravity** | ~~`~/.gemini/antigravity/skills`~~ → `~/.gemini/config/skills` | `~/.gemini/config/skills` | **we were wrong — fixed** |
+| amp | `~/.agents/skills` | `~/.config/agents/skills` | both work; Amp reads both |
 | aider | `~/.aider/skills` | — | absent from npx |
 | thclaws | `~/.config/thclaws/skills` | — | absent from npx |
 
@@ -96,27 +97,71 @@ not Cline's.
 the flat `~/.hermes/skills` misses twice over. See the comment in `agents.ts` and
 `__tests__/hermes-agent.test.ts`.
 
-### Still unresolved — say so rather than guess
+### The two rows that were unresolved — settled 2026-11-30
 
-- **amp** — we write `~/.agents/skills`; npx writes `~/.config/agents/skills`.
-  Amp is not installed on any machine checked here, so neither path has been seen
-  read. Our reasoning: npx's own amp entry uses `.agents/skills` for project
-  scope, so the global analogue of that is `~/.agents/skills`. That is an
-  argument, not a measurement.
-- **antigravity** — npx points at `~/.gemini/config/skills` and marks its own
-  entry `globalReadsCanonical: false`, i.e. it does not claim the canonical store
-  is read. Ours is `~/.gemini/antigravity/skills`. Not measured either.
+Both rows carried an argument, not a measurement, and the file said so. They are
+measured now, and one of them was another directory nothing reads.
 
-Both rows stay as they are until someone can run the agent and look.
+**Antigravity — we were wrong, and detection was broken too.** Antigravity 2.3.1 is
+installed on this machine (`/Applications/Antigravity.app`, `CFBundleShortVersionString
+2.3.1`), and it ships its own documentation as builtin skills. Its
+`migrate-workflows/SKILL.md` gives both destinations in a table:
+
+| scope | path it names |
+|---|---|
+| Global | `~/.gemini/config/skills/<name>/SKILL.md` |
+| Workspace | `<workspace>/.agents/skills/<name>/SKILL.md` (or `_agents/skills/`) |
+
+`agy-customizations/docs/skills.md` says the same for the workspace root. On disk:
+
+```
+~/.gemini/config/skills/            exists, 2 skills already in it
+~/.gemini/antigravity-cli/skills/   exists
+~/.gemini/antigravity-acp/builtin/skills/   exists, read-only, 10+ shipped skills
+~/.gemini/antigravity/skills/       DOES NOT EXIST  ← what we were writing
+```
+
+So npx was right and we were wrong twice: the global dir, and the project dir, which
+we had as `.agent/skills` — singular, a spelling no Antigravity document uses. The
+`detectInstalled` probe was wrong for the same reason: it tested `~/.gemini/antigravity`,
+which does not exist, so `install -g` never auto-detected an installed Antigravity.
+Fixed; `__tests__/agent-paths.test.ts` pins all three.
+
+**Amp — ours is right, and so is npx's.** [Amp's own skills
+docs](https://ampcode.com/docs/customize/skills) give the lookup order, and the first
+three entries are all global:
+
+1. `~/.config/agents/skills/`
+2. `~/.agents/skills/`
+3. `~/.config/amp/skills/`
+
+Amp reads **both** the path we write and the path npx writes, so this was never a
+disagreement — it was two correct answers. `amp.skills.disableGlobalAgentsSkills`
+turns the first two off together, which is also what tells you they are one
+convention rather than one of them being Amp's private dir. Amp is still not
+installed on any machine checked here, so this is measured from the vendor's
+documentation, not from a running agent — but the documentation is now unambiguous
+and both candidate paths are in it.
 
 ## What this says about retiring the installer
 
 Deleting our installer in favour of `npx skills` would, today, move or lose:
 
-- **9 of 21 agents** — 7 to a different directory, 2 to nowhere at all.
+- **5 of 21 agents** — 3 to a different directory, 2 to nowhere at all. (It was 9
+  when this file was written: fixing zed, kilo and antigravity removed three
+  disagreements by making us right, and measuring amp removed a fourth by showing
+  there was never one.)
 - **Codex**, one of only two agents we install to by default, to a path its own
   documentation does not name.
+- **Cline** to `~/.agents/skills`, a mapping that is npx's, not Cline's — Cline
+  documents `~/.cline/skills`.
+- **Hermes** to a flat `~/.hermes/skills`, which misses both the category
+  directories and the active profile.
 - **thclaws and aider** entirely.
+
+The gap closed by more than half, and every step of the closing was us finding our
+own mistake. That is the honest reading: the comparison's value has been in
+auditing our own destinations, not in scoring npx.
 
 `npx skills` is the better front door — it is the path CI exercises on every push,
 it reaches 78 agents, and it owns the shared store and the lockfile. That is why

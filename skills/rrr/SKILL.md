@@ -3,6 +3,7 @@ name: rrr
 description: Create a session retrospective with an AI diary and reusable lessons. Supports foreground, background, and combined execution across compatible agent hosts.
 argument-hint: "[--fg | --bg | --combo] [--light] [--relic]"
 group: session
+tier: minimal
 ---
 
 # /rrr

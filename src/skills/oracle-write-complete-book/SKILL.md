@@ -5,6 +5,7 @@ created_at: 2026-06-09T13:40:00+07:00
 hidden: true
 metadata:
   internal: true
+tier: standard
 ---
 
 # /oracle-write-complete-book — Complete Book Pipeline

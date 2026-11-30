@@ -4,6 +4,7 @@ description: 'Design a beautiful, social-ready book cover — find real art (LIC
 hidden: true
 metadata:
   internal: true
+tier: full
 ---
 
 # /oracle-book-cover — beautiful, social-ready, license-clean covers

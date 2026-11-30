@@ -20,6 +20,10 @@ import pkg from '../package.json' with { type: 'json' };
 // Until the shelf exists (pre-move), the vault is the single root and the
 // manifest is emitted byte-identically to the legacy ./src/skills/* shape.
 
+// Profile tiers. A tier is a FLOOR, not a bucket — standard ships tier:minimal
+// too — so the minimal ⊆ standard ladder holds by construction.
+const TIERS = ['minimal', 'standard', 'full', 'lab'];
+
 // The SKILL.md body is progressive-disclosure level 2: the metadata is always in
 // context, the body loads in full the moment the skill triggers, and a bundled
 // file under references/ loads only when something reads it. So every line of
@@ -84,6 +88,18 @@ function validateSkill(
     if (/<[a-zA-Z][^>]*>/.test(description)) {
       errors.push({ skill: skillName, message: 'description contains XML/HTML tags' });
     }
+  }
+
+  // `tier:` is how a skill declares its profile membership, in the file it lives
+  // in. It was three hand-maintained arrays in src/profiles.ts; see
+  // scripts/generate-profiles.ts for why that drifted. Missing is an error rather
+  // than a default, because a silent default is exactly how a skill ends up in no
+  // profile — installable only by name — with nothing failing.
+  const tier = frontmatter.match(/^tier:\s*(\S+)\s*$/m)?.[1];
+  if (!tier) {
+    errors.push({ skill: skillName, message: `tier is missing (one of: ${TIERS.join(', ')})` });
+  } else if (!TIERS.includes(tier)) {
+    errors.push({ skill: skillName, message: `tier is "${tier}" (one of: ${TIERS.join(', ')})` });
   }
 
   const lineCount = fullContent.split('\n').length;

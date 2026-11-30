@@ -4,6 +4,7 @@ description: "Read every change on a project's working branches (and list every 
 hidden: true
 metadata:
   internal: true
+tier: full
 ---
 
 # /feature-ledger — old features · new features · changes · every API path

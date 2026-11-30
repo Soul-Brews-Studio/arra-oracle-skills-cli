@@ -4,6 +4,7 @@ description: Session orientation and awareness — retro summaries, handoffs, gi
 argument-hint: "[--now | --deep]"
 trigger: /recap
 group: session
+tier: minimal
 ---
 
 # /recap — Session Orientation & Awareness

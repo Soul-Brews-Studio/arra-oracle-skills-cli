@@ -6,6 +6,7 @@ argument-hint: "<youtube-url> [--raw | --learn | --summary]"
 hidden: true
 metadata:
   internal: true
+tier: lab
 ---
 
 # /watch — YouTube → Knowledge Pipeline

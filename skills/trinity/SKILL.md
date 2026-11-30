@@ -2,6 +2,7 @@
 name: trinity
 description: Retire something properly — arise, stand, cease (เกิดขึ้น · ตั้งอยู่ · ดับไป). Stop it, lock its data where it can be found, name what replaced it, and write one ledger row. Use when user says "trinity", "ไตรลักษณ์", "เกิดขึ้น ตั้งอยู่ ดับไป", "retire this", "archive this", "can we delete this", "cleanup", or when something old is still sitting in the live path looking current. Do NOT trigger for writing a retrospective (use /rrr) or for reading what changed (use /evolution).
 group: thinking
+tier: full
 ---
 
 # /trinity — เกิดขึ้น · ตั้งอยู่ · ดับไป

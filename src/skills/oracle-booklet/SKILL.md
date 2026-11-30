@@ -5,6 +5,7 @@ argument-hint: "<topic — what the booklet is about> [pages: ~12-15]"
 hidden: true
 metadata:
   internal: true
+tier: full
 ---
 
 # /oracle-booklet — a proof-dense ~12-15 page PDF booklet, never-miss

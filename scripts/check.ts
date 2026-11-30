@@ -33,6 +33,13 @@ const gates: Gate[] = [
   // someone improved the Install section, which is most of why a local gate gets
   // ignored. The generator prints "README is up to date" only when its own sections
   // already match `skills/`; that is the invariant CI checks on a clean checkout.
+  // Same shape as the manifest and README gates: profile membership is declared in
+  // each skill's `tier:` frontmatter and src/profiles.generated.ts is derived from
+  // it. The generator prints "up to date" only when the file already matches disk.
+  {
+    name: 'profiles match skill tiers',
+    run: sh('bun scripts/generate-profiles.ts | grep -q "up to date"'),
+  },
   {
     name: 'README generated sections match disk',
     run: sh('bun scripts/update-readme-table.ts | grep -q "up to date"'),
@@ -41,7 +48,7 @@ const gates: Gate[] = [
   // this covers. Modified-and-staged is the normal state mid-change.
   {
     name: 'no untracked generated artifacts',
-    run: sh('test -z "$(git status --porcelain --untracked-files=all .claude-plugin README.md | grep \'^??\')"'),
+    run: sh('test -z "$(git status --porcelain --untracked-files=all .claude-plugin README.md src/profiles.generated.ts | grep \'^??\')"'),
   },
   { name: 'skill scripts executable (mode 100755)', run: sh('bash scripts/check_skill_scripts_exec.sh >/dev/null') },
   { name: 'no build junk tracked under skills/', run: sh('bash scripts/check_shelf_clean.sh >/dev/null') },

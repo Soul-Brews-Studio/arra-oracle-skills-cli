@@ -4,6 +4,7 @@ description: Show or bump the project's CalVer version. Use when user says "calv
 hidden: true
 metadata:
   internal: true
+tier: full
 ---
 
 # /calver

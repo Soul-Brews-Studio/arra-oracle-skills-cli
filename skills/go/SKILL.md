@@ -4,6 +4,7 @@ description: Manage Oracle skills — list, install, remove, find, switch profil
 argument-hint: "[list] | <standard|full|lab|cleanup|update> | install|remove|find <skill...>"
 disable-model-invocation: true
 group: toolkit
+tier: minimal
 ---
 
 # /go

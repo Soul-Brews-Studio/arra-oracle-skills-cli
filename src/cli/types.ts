@@ -51,6 +51,11 @@ export interface Skill {
   deprecated?: boolean;
   deprecatedMessage?: string; // Why it's deprecated / what to do instead
   supersededBy?: string; // Name of the replacement skill, if any
+  // Profile membership, declared in the skill's own `tier:` frontmatter and read
+  // by discoverSkills. A tier is a FLOOR: `standard` ships tier:minimal too, so
+  // the minimal ⊆ standard ladder holds by construction rather than by assertion.
+  // src/profiles.generated.ts is derived from these; see scripts/generate-profiles.ts.
+  tier?: 'minimal' | 'standard' | 'full' | 'lab';
 }
 
 import type { ShellMode } from './fs-utils.js';

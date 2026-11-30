@@ -6,6 +6,7 @@ hidden: true
 metadata:
   internal: true
 deprecated: true
+tier: full
 ---
 
 # /oracle-title-forge — forge a title that has life, honestly

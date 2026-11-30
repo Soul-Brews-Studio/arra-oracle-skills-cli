@@ -5,6 +5,7 @@ argument-hint: "[--pain | --plan | --gain | --all | --speculate | --between]"
 hidden: true
 metadata:
   internal: true
+tier: lab
 ---
 
 # /dream — Speculative Dreaming

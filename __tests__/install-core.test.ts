@@ -73,8 +73,13 @@ import { makeInstallFixture, listSkillDirs } from "./helpers/install-fixture";
         const frontmatter = content.split(/^---\s*$/m)[1] ?? "";
         // Provenance lives in its own frontmatter keys, which are not preloaded.
         expect(frontmatter).toMatch(/^installer: arra-oracle-skills-cli v\d+\.\d+\.\d+/m);
-        expect(frontmatter).toMatch(/^tier: (core|minimal|standard|lab|zombie|deprecated)$/m);
         expect(frontmatter).toMatch(/^scope: (Global|Local)$/m);
+        // `tier:` comes from the skill's own source frontmatter and is copied, not
+        // rewritten. It must appear exactly ONCE: the installer used to add its own
+        // on top of the source's, and our regex reader takes the first key while a
+        // strict YAML parser takes the last.
+        expect((frontmatter.match(/^tier:/gm) ?? []).length).toBe(1);
+        expect(frontmatter).toMatch(/^tier: (minimal|standard|full|lab)$/m);
         // ...and NOT in the description, which is the only always-in-context field and
         // the one the agent selects on. See the comment in installer.ts.
         const description = frontmatter.match(/^description:.*/m)?.[0] ?? "";

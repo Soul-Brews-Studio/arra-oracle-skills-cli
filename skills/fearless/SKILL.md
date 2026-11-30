@@ -2,6 +2,7 @@
 name: fearless
 description: Turn "I am afraid to do this" into a list of things to prove, then act. Names the irreversible step, enumerates what could be lost, proves the way back for each with a real command, and fixes the one that cannot be proven. Use when user says "fearless", "ไม่กลัว", "จัดการความกลัว", "กลัวจะพัง", "afraid to delete", "scared to deploy", "is it safe to", "what if we lose", or when work has been stalling without a technical blocker. Do NOT trigger for retiring a thing (use /trinity) or for tracing a bug (use /find-root-cause).
 group: thinking
+tier: full
 ---
 
 # /fearless — ความกลัวมีเหตุ ไม่ใช่มีไว้ให้ทน

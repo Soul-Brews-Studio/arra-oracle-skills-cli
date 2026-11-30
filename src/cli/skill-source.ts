@@ -147,6 +147,15 @@ export function resolveSkillDir(skillName: string): string {
   return vault;
 }
 
+
+/** Profile tier declared in the skill's own frontmatter (`tier: minimal` etc).
+ *  Undefined when absent or unrecognised — scripts/compile.ts makes that a hard
+ *  error at build time, so a shipped skill always carries one. */
+export function tierOf(content: string): 'minimal' | 'standard' | 'full' | 'lab' | undefined {
+  const m = frontmatterOf(content).match(/^tier:\s*(minimal|standard|full|lab)\s*$/m);
+  return m ? (m[1] as 'minimal' | 'standard' | 'full' | 'lab') : undefined;
+}
+
 // ── Unified API ────────────────────────────────────────────
 
 /** Discover all available skills */
@@ -165,6 +174,7 @@ export async function discoverSkills(): Promise<Skill[]> {
         const fm = frontmatterOf(skillMd);
         const deprecatedMessage = extractField(fm, 'deprecated-message');
         const supersededBy = extractField(fm, 'superseded-by');
+        const tier = tierOf(skillMd);
         skills.push({
           name,
           description: extractDescription(skillMd),
@@ -175,6 +185,7 @@ export async function discoverSkills(): Promise<Skill[]> {
           ...(deprecatedMatch ? { deprecated: true } : {}),
           ...(deprecatedMessage ? { deprecatedMessage } : {}),
           ...(supersededBy ? { supersededBy } : {}),
+          ...(tier ? { tier } : {}),
         });
       }
     }
@@ -225,6 +236,7 @@ export async function discoverSkills(): Promise<Skill[]> {
       const fm = frontmatterOf(content);
       const deprecatedMessage = extractField(fm, 'deprecated-message');
       const supersededBy = extractField(fm, 'superseded-by');
+      const tier = tierOf(content);
       skills.push({
         name,
         description: extractDescription(content),
@@ -235,6 +247,7 @@ export async function discoverSkills(): Promise<Skill[]> {
         ...(deprecatedMatch ? { deprecated: true } : {}),
         ...(deprecatedMessage ? { deprecatedMessage } : {}),
         ...(supersededBy ? { supersededBy } : {}),
+        ...(tier ? { tier } : {}),
       });
     }
   }

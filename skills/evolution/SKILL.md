@@ -4,6 +4,7 @@ description: Learn a codebase by reading what CHANGED — old features, new feat
 group: code
 tier: full
 ---
+
 # /evolution
 
 > Read the diff of the project against itself. Features arrive, features reverse, and the
@@ -157,6 +158,7 @@ Append one section per run:
 
 ```markdown
 ---
+
 ## <YYYY-MM-DD HH:MM> · <HEAD short sha> · <branch>
 
 **Surface**: N commands / M modules · mismatches: <list or none>

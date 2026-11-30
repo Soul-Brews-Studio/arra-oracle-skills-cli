@@ -5,6 +5,7 @@ argument-hint: "<oracle-path | org/name | name> [--show] · off <name>"
 group: oracle
 tier: full
 ---
+
 # /soul — bring an Oracle, whole
 
 > Many bodies, one soul. The form can move; the soul stays in its own repo.

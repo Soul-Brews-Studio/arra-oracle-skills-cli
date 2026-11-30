@@ -5,6 +5,7 @@ argument-hint: "[list [--mine|--untagged] | create <name> <description> | delete
 group: toolkit
 tier: standard
 ---
+
 # /create-shortcut - Local Skill Factory
 
 Create real local skills (`.claude/skills/<name>/SKILL.md`) that show up as `/commands` in autocomplete.
@@ -30,6 +31,7 @@ Creates a SKILL.md in `.claude/skills/<name>/` (project-local) or `~/.claude/ski
 The skill immediately appears in `/` autocomplete after creation.
 
 ---
+
 ## Mode 1: List (default)
 
 Scan both local and global skills directories:
@@ -89,6 +91,7 @@ Bulk-archive: /create-shortcut --cleanup
 Implementation hint: parse each SKILL.md frontmatter (top YAML block between `---` lines) and check for the `installer:` key. `--mine` keeps only `installer: create-shortcut`; `--untagged` keeps only entries with no `installer:` key at all. Core skills (`installer: arra-oracle-skills-cli ...`) are excluded from both filtered views.
 
 ---
+
 ## Mode 2: Create
 
 ### `/create-shortcut create <name> [description]`
@@ -116,6 +119,7 @@ installer: create-shortcut
 created_at: <ISO 8601 timestamp with timezone, e.g. 2026-05-14T04:15:00+07:00>
 created_session: <first 8 chars of $CLAUDE_SESSION_ID, optional but nice>
 ---
+
 # /<name>
 
 <description>
@@ -133,6 +137,7 @@ date "+🕐 %H:%M %Z (%A %d %B %Y)" && <first-real-command-here>
 <Ask user what the skill should do, or generate from description>
 
 ---
+
 ARGUMENTS: $ARGUMENTS
 ```
 
@@ -168,6 +173,7 @@ These three fields (`installer`, `created_at`, `created_session`) are **always w
 Creates in `~/.claude/skills/` instead of `.claude/skills/`.
 
 ---
+
 ## Mode 3: Delete
 
 ### `/create-shortcut delete <name or number>`
@@ -189,6 +195,7 @@ Creates in `~/.claude/skills/` instead of `.claude/skills/`.
 ```
 
 ---
+
 ## Mode 4: Auto-Create (catch unknown commands)
 
 When the agent encounters an unknown `/slash-command` (e.g. "Unknown skill: resonance", "skill not found: push-further", or any unrecognized `/command`), this skill activates automatically.
@@ -239,6 +246,7 @@ Agent: [sees "Unknown skill: resonance"]
 > Skills create themselves from usage. The user never hits a dead end.
 
 ---
+
 ## Mode 5: Cleanup (interactive bulk archive)
 
 ### `/create-shortcut --cleanup`
@@ -302,6 +310,7 @@ Default behavior is OFF — you must opt in with `--auto`. Designed for power us
 - **Always** moves to `.trash/`, never deletes outright. Recovery is a single `mv` away. Nothing is Deleted.
 
 ---
+
 ## Examples
 
 ```
@@ -312,4 +321,5 @@ Default behavior is OFF — you must opt in with `--auto`. Designed for power us
 ```
 
 ---
+
 ARGUMENTS: $ARGUMENTS

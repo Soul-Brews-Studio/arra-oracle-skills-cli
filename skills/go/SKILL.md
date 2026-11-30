@@ -6,6 +6,7 @@ disable-model-invocation: true
 group: toolkit
 tier: minimal
 ---
+
 # /go
 
 > Switch gear. Single source of truth.
@@ -32,6 +33,7 @@ tier: minimal
 > A pre-removal diff is shown before any deletion occurs.
 
 ---
+
 ## CLI Detection
 
 Before running any command, detect the CLI path. It may not be in `$PATH` on all machines.
@@ -63,6 +65,7 @@ take the network hit only when writing.
 Use `$ARRA` for reads and `$ARRA_INSTALL` for installs/updates below.
 
 ---
+
 ## Execution
 
 Parse the user's `/go` arguments and run the matching `$ARRA` command.
@@ -486,6 +489,7 @@ Show all skills from the lab profile (the superset) and highlight any matching t
 - `/go find team` → show team-agents in standard tier, installed
 
 ---
+
 ## Available Profiles
 
 | Profile | Count | Description |
@@ -496,6 +500,7 @@ Show all skills from the lab profile (the superset) and highlight any matching t
 | **lab** | ~48 | Everything including experimental (excludes minimal-only lite variants) |
 
 ---
+
 ## Rules
 
 1. **Always `-g`** — global (user-level) skills
@@ -505,4 +510,5 @@ Show all skills from the lab profile (the superset) and highlight any matching t
 5. **Show result** — after running the command, tell the user what changed and remind them to restart
 
 ---
+
 ARGUMENTS: $ARGUMENTS

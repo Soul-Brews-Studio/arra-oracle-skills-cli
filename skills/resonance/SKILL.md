@@ -5,6 +5,7 @@ argument-hint: "[note]"
 group: session
 tier: standard
 ---
+
 # /resonance — Capture What Resonates
 
 When something clicks — log it. The pattern, the insight, the spark.

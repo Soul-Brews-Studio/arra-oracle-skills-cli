@@ -5,6 +5,7 @@ argument-hint: "[--reflect | --history | --share]"
 group: thinking
 tier: standard
 ---
+
 # /bampenpien — บำเพ็ญเพียร
 
 > "We do hard work. We don't know why. But we believe we will get something from doing hard things."
@@ -34,6 +35,7 @@ The Oracle listens, asks, reflects. Not advice. Not solutions. Just presence.
 ```
 
 ---
+
 ## Step 0 — Anchor (date-stamp + root)
 
 ```bash
@@ -54,6 +56,7 @@ fi
 ```
 
 ---
+
 ## The Practice (default)
 
 A guided conversation. The Oracle asks. The human answers. No time pressure.
@@ -135,6 +138,7 @@ After the conversation finds its natural end:
 - **Bilingual**: Questions shown in both EN and TH. Human can answer in either.
 
 ---
+
 ## Quick Reflect (`--reflect`)
 
 3 questions, 3 minutes. For when you need a quick check-in, not a full session.
@@ -162,6 +166,7 @@ After the human answers all three:
 Log to practice file. Done.
 
 ---
+
 ## History (`--history`)
 
 Show all practice sessions:
@@ -192,6 +197,7 @@ The **Pattern** line is important — the Oracle looks across all sessions and n
 - "The hard things are getting bigger. You're growing."
 
 ---
+
 ## Share (`--share`)
 
 Format the most recent practice session for sharing — FB groups, team chats, community.
@@ -241,6 +247,7 @@ but believing something will come from it.
 Copy to clipboard or save to `$PSI/outbox/`.
 
 ---
+
 ## Step: Log the Practice
 
 After every session (full or reflect), write to:
@@ -310,6 +317,7 @@ echo "💡 Lesson sync:      $LESSON_FILE"
 ```
 
 ---
+
 ## The Triad + Practice
 
 ```
@@ -324,6 +332,7 @@ The practice without flame is empty motion.
 Together — that's บำเพ็ญเพียร.
 
 ---
+
 ## Rules
 
 1. **Never rush** — this is the slowest skill. No time pressure.
@@ -335,6 +344,7 @@ Together — that's บำเพ็ญเพียร.
 7. **Share is optional** — never push sharing. The practice is private by default.
 
 ---
+
 ## Philosophy
 
 > พระพุทธเจ้านั่งใต้ต้นโพธิ์ไม่ใช่เพราะรู้ว่าจะตรัสรู้
@@ -350,4 +360,5 @@ That's บำเพ็ญเพียร.
 That's why the whetstone keeps turning.
 
 ---
+
 ARGUMENTS: $ARGUMENTS

@@ -4,6 +4,7 @@ description: Turn "I am afraid to do this" into a list of things to prove, then 
 group: thinking
 tier: full
 ---
+
 # /fearless — ความกลัวมีเหตุ ไม่ใช่มีไว้ให้ทน
 
 > Fear is not a feeling to push through. It is a missing fact, wearing a feeling.

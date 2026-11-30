@@ -5,6 +5,7 @@ argument-hint: "<repo-url> [--fast | --deep]"
 group: code
 tier: standard
 ---
+
 # /learn - Deep Dive Learning Pattern
 
 Explore a codebase with 3 parallel Haiku agents → create organized documentation.
@@ -307,6 +308,7 @@ Example:
 **Multiple runs same day?** Each run gets unique TIME prefix → no overwrites.
 
 ---
+
 ## Mode: --fast (1 agent)
 
 ### Single Agent: Quick Overview
@@ -330,6 +332,7 @@ Analyze:
 **Skip to Step 2** after agent completes.
 
 ---
+
 ## Mode: Default (3 agents)
 
 Launch 3 agents in parallel. Each prompt must include (use LITERAL paths!):
@@ -360,6 +363,7 @@ WRITE your output to:   [DOCS_DIR]/[TIME]_[filename].md
 **Skip to Step 2** after all agents complete.
 
 ---
+
 ## Mode: --deep (5 agents)
 
 Launch 5 agents in parallel. Each prompt must include (use LITERAL paths!):

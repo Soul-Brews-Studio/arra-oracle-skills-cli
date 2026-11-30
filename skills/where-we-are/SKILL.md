@@ -4,6 +4,7 @@ description: Session awareness — alias for /recap --now deep. Quick mid-sessio
 group: session
 tier: standard
 ---
+
 # /where-we-are
 
 Alias for `/recap --now deep`.

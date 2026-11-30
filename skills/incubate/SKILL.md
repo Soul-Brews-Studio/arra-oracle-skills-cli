@@ -5,6 +5,7 @@ argument-hint: "<repo-url|slug|name> [--wt <slug> [--task \"...\"] [--from <ref>
 group: code
 tier: standard
 ---
+
 # /incubate — Active Development Workflow
 
 Clone or create repos for active development → set up branches, make changes, push PRs.
@@ -42,6 +43,7 @@ git init`) or inspect first:
 ```
 
 ---
+
 ## Workflow Modes
 
 | Flag | Scope | Duration | Cleanup |
@@ -75,6 +77,7 @@ wins** and the losers touch nothing. No lockfiles, no `flock` (unreliable on NFS
 meaningless across machines), no claim directory.
 
 ---
+
 ## Directory Structure
 
 ```
@@ -176,6 +179,7 @@ unlink ψ/incubate/OWNER/REPO/origin   # Remove symlink
 ```
 
 ---
+
 ## /incubate --init
 
 Restore all origins after cloning (like `git submodule init`):
@@ -244,6 +248,7 @@ must `--init` re-clone" and a body's mother is already listed. No migration, no
 dual-read, no version marker.
 
 ---
+
 ## Step 0: Detect Input Type + Resolve Path
 
 **CRITICAL: Capture ABSOLUTE paths first:**
@@ -469,6 +474,7 @@ ls -la "$ROOT/ψ/incubate/$OWNER/$REPO/"
 ```
 
 ---
+
 ## Step 1: Detect Workflow Mode
 
 Check arguments for workflow flags:
@@ -510,6 +516,7 @@ is fetch-only.
 ⚠️ IMPORTANT: Always use literal paths. Never pass shell variables to subagents.
 
 ---
+
 ## Mode: Default (long-term dev)
 
 After Step 0 (clone + symlink), the repo is ready for development.
@@ -526,6 +533,7 @@ echo "Last commit: $(git -C "$WORK_DIR" log --oneline -1)"
 **Skip to Step 2** (create/update hub file).
 
 ---
+
 ## Mode: --wt (parallel bodies, one per agent) — #487
 
 Use when **more than one agent develops the same repo at once**. Each agent gets
@@ -757,6 +765,7 @@ create `incubate/fix-auth` from different bases and only discover it at push tim
 The namespace is per-mother, per-machine. Known limitation (#487).
 
 ---
+
 ## Mode: --flash (single-fix cycle)
 
 Complete contribution cycle: Issue → Branch → Fix → PR → Offload.
@@ -880,6 +889,7 @@ echo "✓ Issue #$ISSUE_NUM → PR #$PR_NUM → Offloaded & Purged"
 **Update hub file before offload** (Step 2), then offload.
 
 ---
+
 ## Mode: --contribute (multi-feature contribution)
 
 For extended contribution over days/weeks. Forks if needed.
@@ -923,6 +933,7 @@ echo "✓ Offloaded (ghq kept for PR feedback)"
 ```
 
 ---
+
 ## Mode: --status (list incubations)
 
 No clone needed. Lists every mother, every body under it, and everything that
@@ -1154,6 +1165,7 @@ Crash states, heal recipes, and the full error catalogue live in
 **Done.** No hub file update needed.
 
 ---
+
 ## Mode: --offload (cleanup)
 
 Remove symlink, keep ghq clone and hub file.
@@ -1383,6 +1395,7 @@ idempotent, so re-running after a partial failure is safe. Every refusal path
 also restores whatever it touched, so a re-run starts from the same state.
 
 ---
+
 ## Step 2: Create/Update Hub File (REPO.md)
 
 Runs for **default**, `--flash` and `--contribute` only. It does **not** run for
@@ -1418,6 +1431,7 @@ For the modes that do run it: create or update the hub file:
 Append new sessions. Never overwrite existing entries (Nothing is Deleted).
 
 ---
+
 ## Output Summary
 
 ### Default mode
@@ -1518,6 +1532,7 @@ counted separately — the old single counter reported `Total: 3` for 1 repo wit
 2 bodies (#487).
 
 ---
+
 ## .gitignore Pattern
 
 The pattern is auto-added to `.gitignore` on first `/incubate` run (#250). If you need to add it manually:
@@ -1539,6 +1554,7 @@ the directory at all — no `.gitkeep`, nothing committed, nothing to conflict o
 when N agents work at once.
 
 ---
+
 ## Trace Connection
 
 After incubation work, log to Oracle so it's discoverable via `/trace`:
@@ -1563,6 +1579,7 @@ After incubation work, log to Oracle so it's discoverable via `/trace`:
 This connects `/incubate` to the shared knowledge layer.
 
 ---
+
 ## Anti-Patterns
 
 | Wrong | Right |
@@ -1595,6 +1612,7 @@ This connects `/incubate` to the shared knowledge layer.
 | `declare -A` in a skill's bash | Sorted temp file + `grep -qxF` — stock macOS bash is 3.2 |
 
 ---
+
 ## Notes
 
 - Default: clone + symlink, ready for long-term development
@@ -1641,4 +1659,5 @@ This connects `/incubate` to the shared knowledge layer.
 - Crash states and heal recipes: [`references/worktree-recovery.md`](references/worktree-recovery.md).
 
 ---
+
 ARGUMENTS: $ARGUMENTS

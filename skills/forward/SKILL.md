@@ -5,6 +5,7 @@ argument-hint: "[--bg | asap | --only]"
 group: session
 tier: minimal
 ---
+
 # /forward - Handoff to Next Session
 
 Create context for next session, then enter plan mode to define next steps.
@@ -19,6 +20,7 @@ Create context for next session, then enter plan mode to define next steps.
 ```
 
 ---
+
 ## /forward --bg
 
 **Fire-and-forget.** A background Haiku subagent mines the session JSONL and writes the
@@ -286,6 +288,7 @@ echo "📋 Outbox: $OUTBOX_FILE"
 - If `gh auth status` fails: skip issue creation silently, write to outbox only
 
 ---
+
 ## Then: MUST Show Plan Approval Box
 
 **CRITICAL — DO NOT SKIP**: The whole point of /forward is the plan approval UI.
@@ -357,6 +360,7 @@ If CLAUDE.md contains demographics from `/awaken` wizard v2, include in handoff:
 This helps the next session orient faster. If demographics not present, skip.
 
 ---
+
 ## ASAP Mode
 
 If user says `/forward asap` or `/forward now`:

@@ -5,6 +5,7 @@ argument-hint: '"<question>" --agents a,b,c [--options x,y,z] [--aggregator weig
 group: oracle
 tier: full
 ---
+
 # /round-table — โต๊ะกลม
 
 > "Many bodies, one soul" — so one agent can seat many souls at one table, let them argue,

@@ -4,6 +4,7 @@ description: Retire something properly — arise, stand, cease (เกิดข�
 group: thinking
 tier: full
 ---
+
 # /trinity — เกิดขึ้น · ตั้งอยู่ · ดับไป
 
 > Everything has three stages. "Nothing is deleted" covers only the middle one.

@@ -4,6 +4,7 @@ description: Trace the root cause of a problem — not just the symptom, but WHY
 group: code
 tier: full
 ---
+
 # /find-root-cause
 
 Trace a problem from symptom → root cause. Don't stop at "restart fixes it" — find WHY and WHERE the permanent fix lives.

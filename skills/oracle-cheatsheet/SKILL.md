@@ -4,6 +4,7 @@ description: "Generate a copy-paste cheat sheet from the current session — com
 group: toolkit
 tier: standard
 ---
+
 # /oracle-cheatsheet — Session Command Cheat Sheet Generator
 
 > สรุปทุกคำสั่งที่ใช้จริงใน session นี้เป็น cheat sheet — copy-paste ได้เลย ส่งให้เพื่อนได้เลย
@@ -100,6 +101,7 @@ Use this exact structure (fill from session data):
 > <1-line tagline — what this covers, from what session>
 
 ---
+
 ## 🔧 <Category 1>
 
 ### <sub-topic>
@@ -125,6 +127,7 @@ Use this exact structure (fill from session data):
 | ... | ... |
 
 ---
+
 🤖 ตอบโดย arra-oracle-v3 จาก Nat → arra-oracle-v3-oracle
 ```
 

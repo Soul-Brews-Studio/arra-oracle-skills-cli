@@ -5,6 +5,7 @@ argument-hint: "<query> [--oracle | --smart | --deep] [--dig]"
 group: code
 tier: minimal
 ---
+
 # /trace - Unified Discovery System
 
 Find + Measure + Log + Distill
@@ -33,6 +34,7 @@ Find + Measure + Log + Distill
 **Trace logs are committed** - they become Oracle memory for future searches.
 
 ---
+
 ## Step 0: Timestamp + Calculate Paths
 
 ```bash
@@ -43,6 +45,7 @@ TIME=$(date +%H%M)
 ```
 
 ---
+
 ## Step 1: Detect Target Repo
 
 ### Default: Current repo
@@ -91,6 +94,7 @@ echo "✓ Cloned to ghq: $TARGET_REPO"
 **Note**: `/trace` only clones to ghq. Use `/learn` to create docs in ψ/learn/.
 
 ---
+
 ## Step 2: Create Trace Log Directory
 
 ```bash
@@ -99,6 +103,7 @@ TRACE_FILE="$ROOT/ψ/memory/traces/$TODAY/${TIME}_[query-slug].md"
 ```
 
 ---
+
 ## Mode 1: --oracle (Oracle Only)
 
 **Fastest. Just Oracle MCP, no subagents.**
@@ -110,6 +115,7 @@ arra_search("[query]", limit=15)
 Display results and done. Even if empty.
 
 ---
+
 ## Mode 2: --smart (Default)
 
 **Oracle first → auto-escalate if results < 3**
@@ -124,6 +130,7 @@ arra_search("[query]", limit=10)
 - If Oracle results < 3 → Auto-escalate to --deep mode
 
 ---
+
 ## Mode 3: --deep (Wave Execution + Session Mining)
 
 **Two waves of parallel search + dig session mining. Each wave has fresh context (no rot).**
@@ -237,6 +244,7 @@ Return findings as text. Main agent compiles.
 **After both waves**, main agent compiles all results → Step 3.
 
 ---
+
 ## Mode 4: --deep --dig (Alias)
 
 **Same as `--deep`** — dig is now always included in `--deep` mode (Agent F in Wave 1).
@@ -252,6 +260,7 @@ The trace log includes a **Session History** section from the dig agent:
 This goes between "Oracle Memory" and "Friction Analysis" in the trace log.
 
 ---
+
 ## Step 3: Calculate Friction Score (Volt-inspired)
 
 After search completes, calculate `friction_score` using the v2 formula:
@@ -297,6 +306,7 @@ Also calculate `coverage`: how many of 5 dimensions were searched.
 - `oracle`, `files`, `git`, `cross-repo`, `github` — list which were checked.
 
 ---
+
 ## Step 4: Goal-Backward Check (GSD verifier-inspired)
 
 Before writing the trace log, ask:
@@ -310,6 +320,7 @@ Before writing the trace log, ask:
 This prevents "found something → assume done". Omar stops here. Never crosses into deciding for jeera-p.
 
 ---
+
 ## Step 5: Write Trace Log
 
 ```markdown
@@ -322,6 +333,7 @@ friction_score: [0.0–1.0]
 coverage: [oracle, files, git, cross-repo, github]
 confidence: [high|medium|low]
 ---
+
 # Trace: [query]
 
 **Target**: [TARGET_NAME]
@@ -356,6 +368,7 @@ confidence: [high|medium|low]
 ```
 
 ---
+
 ## Step 6: Log to Oracle MCP
 
 ```
@@ -371,6 +384,7 @@ arra_trace({
 ```
 
 ---
+
 ## Step 7: Confirm trace log path (announce-mode — absolute paths required)
 
 # announce-mode → absolute path (no ψ/, no ~/, no $VAR, no ...).
@@ -381,6 +395,7 @@ echo "🔍 Trace logged: $TRACE_FILE"
 ```
 
 ---
+
 ## Friction Score Reference
 
 ```
@@ -410,6 +425,7 @@ friction_score = S + C_offset    (clamped to [0.0, 1.0])
 Omar surfaces this. jeera-p decides what to do about it.
 
 ---
+
 ## Philosophy
 
 > Trace → Measure → Distill → Awakening
@@ -437,6 +453,7 @@ Omar surfaces this. jeera-p decides what to do about it.
 **Combo**: `/trace --deep --dig` = find + mine in one shot
 
 ---
+
 ## Summary
 
 | Mode | Speed | Scope | Waves |
@@ -453,4 +470,5 @@ Omar surfaces this. jeera-p decides what to do about it.
 | `confidence` | did trace answer the question |
 
 ---
+
 ARGUMENTS: $ARGUMENTS

@@ -5,6 +5,7 @@ argument-hint: "[check | link | heal | unlink]"
 group: oracle
 tier: standard
 ---
+
 # /psi
 
 > "A code repo does not need to be an oracle to have a memory."

@@ -6,6 +6,7 @@ metadata:
   internal: true
 tier: lab
 ---
+
 # /fyi - Information Log
 
 Log info for future reference, or review/distill existing info.

@@ -285,6 +285,11 @@ the site cannot be mistaken for a remote connector. An agent reads it with `curl
 `arra-oracle` skill is that walkthrough — and a local helper can bridge the same files
 to a stdio MCP server, on the reader's machine, not ours.
 
+Archives are plain `.tar`: a gzip's bytes belong to whichever zlib built them, so a
+compressed archive's digest is verifiable but not reproducible — two builds of one commit
+gave different `.tar.gz` digests around a byte-identical tar. Uncompressed costs ~353 KB
+across the site and makes every published byte ours.
+
 Every digest is reproducible from a clone (`bun run static:build`), and
 `bun run static:check` verifies the built site against the SDK's own `skillEntry()`. The
 acceptance run is `bun run static:live <url>`, against the deployed site, because only that

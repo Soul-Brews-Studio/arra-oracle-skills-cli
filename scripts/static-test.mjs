@@ -12,7 +12,6 @@
 import { readFileSync, readdirSync, statSync, existsSync, mkdtempSync, rmSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { createHash } from 'node:crypto';
-import { gunzipSync } from 'node:zlib';
 import { tmpdir } from 'node:os';
 import { execFileSync } from 'node:child_process';
 import assert from 'node:assert/strict';
@@ -127,7 +126,10 @@ for (const s of index.skills) {
     // SKILL.md first is deliberate: a client streaming the tar meets the manifest before
     // anything else. It is not automatic — `rrr` has a tracked HOSTS.md, which sorts ahead
     // of SKILL.md in code-unit order and was first until the build was made to hoist it.
-    assert.ok(gunzipSync(b).subarray(0, 100).toString().startsWith('SKILL.md'), `${s.name}: SKILL.md must be first at the archive root`);
+    assert.ok(b.subarray(0, 100).toString().startsWith('SKILL.md'), `${s.name}: SKILL.md must be first at the archive root`);
+    assert.ok(s.url.endsWith('.tar'), `${s.name}: archives must be plain tar — a gzip digest is not reproducible off this machine`);
+    // ustar magic at offset 257 proves it is a real tar header, not a compressed blob.
+    assert.equal(b.subarray(257, 262).toString(), 'ustar', `${s.name}: no ustar magic`);
   }
 }
 const arch = index.skills.filter((s) => s.type === 'archive').length;
@@ -190,6 +192,27 @@ for (const name of served) {
 }
 ok(`claude-ai: ${served.length} upload zips, each with <skill>/SKILL.md at its root`);
 
+// ── 8b. the chatgpt layer: instructions that name every served skill, and an
+//        OpenAPI document whose server and paths actually resolve on this site ────────
+const instr = (await GET('chatgpt/instructions.md')).toString('utf8');
+for (const name of served) assert.ok(instr.includes(name), `chatgpt/instructions.md omits ${name}`);
+assert.ok(instr.includes('/.well-known/agent-skills/index.json'), 'instructions do not point at the index');
+const oas = await J('chatgpt/openapi.json');
+assert.equal(oas.openapi, '3.1.0');
+assert.ok(oas.servers?.[0]?.url, 'openapi has no server');
+for (const [route, item] of Object.entries(oas.paths)) {
+  assert.ok(item.get?.operationId, `${route}: no operationId — an Action router needs one`);
+  // OpenAI caps endpoint summaries at 300 characters; over that the Action is rejected.
+  assert.ok(item.get.summary.length <= 300, `${route}: summary ${item.get.summary.length} > 300`);
+  // Every documented path must be a path this site really serves. A template stands in
+  // for a real skill so the check is of the route, not of one name.
+  const probe = route.replace('{name}', served[0]);
+  await GET(probe.replace(/^\//, ''));
+}
+assert.ok(!Object.values(oas.paths).some((i) => Object.keys(i).some((m) => m !== 'get')),
+  'openapi declares a non-GET method; this site answers GET only');
+ok(`chatgpt: instructions name all ${served.length} skills; openapi 3.1 with ${Object.keys(oas.paths).length} GET operations, every path fetched`);
+
 // ── 9. llms.txt, and .nojekyll — without which Pages renders SKILL.md to HTML ──────
 const llms = (await GET('llms.txt')).toString('utf8');
 for (const name of served) assert.ok(llms.includes(`/skills/${name}/SKILL.md`), `llms.txt omits ${name}`);
@@ -213,6 +236,46 @@ if (live) {
   const r = await fetch(new URL('api/skills/list.json', base), { method: 'POST', body: '{}' });
   assert.ok(r.status >= 400, `POST returned ${r.status}; the site must refuse it`);
   ok(`live: POST -> ${r.status}, so the site cannot be mistaken for a remote connector`);
+}
+
+// ── 10b. the MCP shim answers what ChatGPT's setup check demands ──────────────────
+// ChatGPT refuses a plugin whose endpoint cannot "complete MCP setup" — measured
+// 2026-12-01, that is exactly what the Pages URL gets, because MCP is POST and Pages
+// answers 405. The shim is the supported route (run locally, exposed by ChatGPT's Tunnel
+// mode), so initialize and a non-empty tools list are load-bearing, not decoration.
+// Driven against the LOCAL build so the gate needs no network.
+if (!live) {
+  const { spawn } = await import('node:child_process');
+  const proc = spawn('node', ['scripts/static-mcp.mjs', site], { stdio: ['pipe', 'pipe', 'pipe'] });
+  try {
+    let b = '', n = 0; const waiting = new Map();
+    proc.stdout.on('data', (c) => { b += c; let i; while ((i = b.indexOf('\n')) >= 0) { const m = JSON.parse(b.slice(0, i)); b = b.slice(i + 1); waiting.get(m.id)?.(m); } });
+    const rpc = (method, params = {}) => new Promise((r) => { waiting.set(++n, r); proc.stdin.write(JSON.stringify({ jsonrpc: '2.0', id: n, method, params }) + '\n'); });
+
+    const init = (await rpc('initialize', { protocolVersion: '2025-11-25', capabilities: {}, clientInfo: { name: 'gate', version: '1' } })).result;
+    assert.ok(init?.serverInfo?.name, 'initialize returned no serverInfo');
+    assert.ok(init.capabilities?.extensions?.['io.modelcontextprotocol/skills'], 'skills extension not advertised');
+
+    const tools = (await rpc('tools/list')).result.tools;
+    assert.ok(tools.length > 0, 'empty tools list — ChatGPT rejects setup, and Codex aborts on -32601');
+    assert.ok(tools.every((t) => t.annotations?.readOnlyHint), 'a tool is not marked read-only');
+
+    const sl = (await rpc('skills/list')).result;
+    assert.equal(sl.skills.length, served.length, 'shim lists a different number of skills than the site serves');
+
+    const one = (await rpc('skills/get', { uri: `skill://${served[0]}/SKILL.md` })).result;
+    assert.deepEqual(one, await J(`api/skills/get/${served[0]}.json`), 'shim and static api disagree on skills/get');
+
+    const read = (await rpc('tools/call', { name: 'skills_read', arguments: { skill: served[0] } })).result;
+    assert.match(read.content[0].text, /^---/, 'skills_read did not return the SKILL.md');
+
+    const esc = (await rpc('tools/call', { name: 'skills_read', arguments: { skill: 'x', path: '../../files.json' } })).result;
+    assert.equal(esc.isError, true, 'skills_read must refuse ..');
+
+    const unknown = await rpc('nope/method');
+    assert.equal(unknown.error.code, -32601, 'unknown method must be -32601');
+    ok(`mcp shim: initialize + ${tools.length} read-only tools, ${sl.skills.length} skills, skills/get identical to the static api, refuses ..`);
+  } finally { proc.kill(); }
 }
 
 // ── 11. deterministic rebuild (local only; a URL cannot be rebuilt) ───────────────

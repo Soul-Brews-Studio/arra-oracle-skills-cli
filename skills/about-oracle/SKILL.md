@@ -31,6 +31,46 @@ arra-oracle-skills about 2>/dev/null || echo "arra-oracle-skills CLI not install
 
 Show the output to the user. If any prerequisites are missing (Bun, Git, gh), note them before continuing.
 
+### How this session reaches GitHub
+
+Several steps below read GitHub. There are two ways to do that and they are not
+interchangeable, so establish which one you have before using either:
+
+```bash
+if command -v gh >/dev/null 2>&1 && gh auth status >/dev/null 2>&1; then
+  echo "github: gh CLI, authenticated as $(gh api user -q .login 2>/dev/null)"
+elif command -v gh >/dev/null 2>&1; then
+  echo "github: gh CLI present but NOT signed in — gh auth login"
+else
+  echo "github: no gh CLI in this shell"
+fi
+```
+
+**A GitHub MCP server cannot be found this way, and that is the part people get wrong.**
+No command reveals it: an MCP server is not a binary or a port, it is a set of tools in
+*your own tool list*. So the probe is to look there for a tool whose name contains
+`github` — on claude.ai they appear as `mcp__GitHub_MCP__list_issues`,
+`…__list_pull_requests`, `…__get_file_contents`, `…__list_commits`,
+`…__search_code`. If the shell check above printed "no gh CLI", that is not the
+end of the question; check your tools before telling the user GitHub is unreachable.
+
+| what you have | use |
+|---|---|
+| `gh`, signed in | **`gh`.** `gh api` reaches every endpoint, including ones no MCP build exposes |
+| GitHub MCP tools only | the MCP tools — this is the normal case on claude.ai, which has no shell `gh` at all |
+| both | `gh`, for the reach above; the MCP tools are a fixed, smaller set |
+| neither | say so and stop. Do not fall back to scraping github.com |
+
+Two things measured on claude.ai, 2026-12-01, worth knowing before you blame yourself:
+
+- **Two different GitHub plugins can both be active** — a built-in integration called
+  `GitHub`, and a custom connector called `GitHub MCP` pointing at
+  `api.githubcopilot.com`. The tool names tell you which one answered.
+- **The first call on a cold connection can fail with `HTTP 400 "header mismatch"`.**
+  Four of four first attempts failed that way and every retry succeeded; a later turn on
+  the warm connection made two calls with no error at all. Retry once before reporting a
+  connector as broken, and say that you retried.
+
 ---
 
 ## Step 1: Language + Timestamp
@@ -100,15 +140,31 @@ Print as a clean table. Then stop.
 Run the fleet scan:
 
 ```bash
-# Use the fleet-scan script if available
-bun skills/oracle-family-scan/scripts/fleet-scan.ts 2>/dev/null
+# The script ships with the oracle-family-scan skill. Installed, it lives under
+# ~/.claude/skills; in a checkout of this repo it is repo-relative. Try both, and say
+# which one ran — the old version named only the repo-relative path and sent its error
+# to /dev/null, so on an installed machine it printed nothing and looked like a scan
+# that found no family.
+SCAN=""
+for CANDIDATE in "$HOME/.claude/skills/oracle-family-scan/scripts/fleet-scan.ts" \
+                 "skills/oracle-family-scan/scripts/fleet-scan.ts"; do
+  [ -f "$CANDIDATE" ] && { SCAN="$CANDIDATE"; break; }
+done
+if [ -n "$SCAN" ]; then echo "fleet-scan: $SCAN"; bun "$SCAN"
+else echo "fleet-scan: not found — install oracle-family-scan, or use the GitHub path below"
+fi
 ```
 
-Or fetch from GitHub:
+Or read it from GitHub, with whichever transport Step 0 found:
 
 ```bash
-gh issue view 60 --repo Soul-Brews-Studio/arra-oracle-v3 --json body -q '.body' 2>/dev/null | head -80
+# gh CLI
+gh issue view 60 --repo Soul-Brews-Studio/arra-oracle-v3 --json body -q '.body' | head -80
 ```
+
+With GitHub MCP instead of `gh`: fetch issue 60 of `Soul-Brews-Studio/arra-oracle-v3`
+with the issue tool from your own tool list. Do not send the failure to `/dev/null` —
+an empty family tree and an unreachable GitHub must not look the same.
 
 Print the family tree. Then stop.
 

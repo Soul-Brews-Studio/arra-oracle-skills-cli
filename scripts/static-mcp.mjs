@@ -72,6 +72,25 @@ const handlers = {
   // asks for "valid initialization and tool responses", so an empty list is not enough.
   'tools/list': () => ({
     tools: [
+      // `search` and `fetch` first, and named exactly that, because it is the contract
+      // OpenAI documents for a ChatGPT connector — and the one aiexpo.buildwithoracle.com
+      // already uses (probed 2026-12-01: search, fetch, get_image, list_lessons,
+      // list_skills, get_skill, list_media, get_media). A server without them is
+      // second-class in ChatGPT no matter how good its other tools are.
+      {
+        name: 'search',
+        title: 'Search the skills',
+        description: 'Search every skill by keyword and return matching sections with their ids. Use fetch to read one.',
+        inputSchema: { type: 'object', properties: { query: { type: 'string' }, skill: { type: 'string' } }, required: ['query'] },
+        annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: true },
+      },
+      {
+        name: 'fetch',
+        title: 'Read a search result',
+        description: "Read one section by the id search returned, shaped '<skill>/<file>#<heading>'. A bare skill name returns its whole SKILL.md.",
+        inputSchema: { type: 'object', properties: { id: { type: 'string' } }, required: ['id'] },
+        annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: true },
+      },
       {
         name: 'skills_index',
         title: 'List skills',
@@ -90,6 +109,46 @@ const handlers = {
   }),
   'tools/call': async ({ name, arguments: args = {} }) => {
     const out = (t) => ({ content: [{ type: 'text', text: t }] });
+    if (name === 'search') {
+      // Ranking happens HERE, not on the site: one GET of api/search.json, then score
+      // locally. That is what lets a static host answer a query it never saw.
+      const idx = await json('api/search.json');
+      const terms = String(args.query ?? '').toLowerCase().split(/[^a-z0-9]+/i).filter((t) => t.length > 1);
+      if (!terms.length) return out('empty query');
+      const scored = idx.documents
+        .filter((d) => !args.skill || d.skill === args.skill)
+        .map((d) => {
+          const hay = `${d.skill} ${d.heading} ${d.text}`.toLowerCase();
+          let score = 0;
+          for (const t of terms) {
+            const n = hay.split(t).length - 1;
+            if (!n) continue;
+            // A hit in the name or heading says what the section IS; one in the body only
+            // says the word appears. Weight accordingly, and damp repetition.
+            score += Math.log1p(n) + (d.skill.toLowerCase().includes(t) ? 3 : 0) + (d.heading.toLowerCase().includes(t) ? 2 : 0);
+          }
+          return { d, score, hit: terms.every((t) => hay.includes(t)) };
+        })
+        .filter((r) => r.score > 0)
+        .sort((a, b) => (b.hit - a.hit) || (b.score - a.score))
+        .slice(0, 10);
+      if (!scored.length) return out(`no section matches ${JSON.stringify(args.query)}`);
+      return out(scored.map(({ d }) => {
+        const line = d.text.split('\n').find((l) => l.trim().length > 20)?.trim().slice(0, 160) ?? '';
+        return `${d.id}\n  ${d.skill} — ${d.heading}\n  ${line}`;
+      }).join('\n\n'));
+    }
+    if (name === 'fetch') {
+      const id = String(args.id ?? '');
+      if (id.split('/').includes('..')) return { isError: true, content: [{ type: 'text', text: 'path leaves the site' }] };
+      if (!id.includes('/')) return out(await text(`skills/${id}/SKILL.md`));   // a bare skill name
+      const [path, frag] = id.split('#');
+      const body = await text(`skills/${path}`);
+      if (!frag) return out(body);
+      const idx = await json('api/search.json');
+      const doc = idx.documents.find((d) => d.id === id);
+      return out(doc ? `# ${doc.heading}\n\n${doc.text}` : body);
+    }
     if (name === 'skills_index') {
       const list = await json('api/skills/list.json');
       return out(list.skills.map((s) => {

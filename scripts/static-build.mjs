@@ -189,6 +189,49 @@ put('index.json', {
 });
 console.log(`static api: ${entries.length} skills/get, ${Object.keys(tree).filter(Boolean).length} directory reads -> ${out}/api/`);
 
+// Static search index: api/search.json
+//
+// aiexpo.buildwithoracle.com/mcp — the fleet's precedent, probed 2026-12-01 — exposes
+// `search` and `fetch`, with ids shaped `<lesson>/<lang>/<section>`. That pair is not a
+// style choice: it is the contract OpenAI documents for a ChatGPT connector, which is why
+// a tool set of skills_index/skills_read would be second-class there.
+//
+// Search needs no server either, as long as the ranking happens in the client. The build
+// splits every skill into SECTIONS at markdown headings and publishes them with their
+// text; the shim fetches this one file and ranks locally. One GET, no query endpoint, and
+// the corpus is the same bytes everything else serves.
+{
+  const slug = (h) => h.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 60) || 'section';
+  const docs = [];
+  for (const r of rows) {
+    for (const f of r.files) {
+      if (!f.endsWith('.md')) continue;                     // scripts are read, not searched
+      const body = readFileSync(join(src, r.name, f), 'utf8').replace(/^---\n[\s\S]*?\n---\n/, '');
+      // Split on ## / ### headings; text before the first heading is the skill's opening.
+      const parts = body.split(/\n(?=#{1,3} )/);
+      for (const part of parts) {
+        const head = part.match(/^#{1,3} (.+)$/m)?.[1]?.trim() ?? 'overview';
+        const text = part.replace(/^#{1,3} .+$/m, '').trim();
+        if (text.length < 40) continue;                     // a heading with no body is not a result
+        docs.push({
+          id: `${r.name}/${f}#${slug(head)}`,
+          skill: r.name,
+          file: f,
+          heading: head,
+          text: text.slice(0, 4000),
+        });
+      }
+    }
+  }
+  put('search.json', {
+    about: 'Every skill split into sections. Rank these client-side; there is no query endpoint.',
+    fields: { id: '<skill>/<file>#<heading-slug>', skill: 'skill name', heading: 'section heading', text: 'section body, truncated at 4000 chars' },
+    documents: docs,
+    ...cache,
+  });
+  console.log(`search index: ${docs.length} sections from ${rows.length} skills -> ${out}/api/search.json`);
+}
+
 // chatgpt.com: instructions, not a connector — and that is forced, not a shortcut.
 //
 // ChatGPT's plugin path (Plugins > Add > custom MCP server) wants an MCP URL, and MCP is
@@ -256,6 +299,33 @@ So there are three ways in, and only the first needs nothing at all:
 | these instructions | nothing; works on any plan | no |
 | \`scripts/static-mcp.mjs\` + ChatGPT's **Tunnel** connection mode | the shim runs on YOUR machine and GETs these same public files | yes |
 | an uploaded plugin archive | a build artefact to keep in step | yes |
+
+### Getting the @ mention, step by step
+
+Typing \`@arra-oracle\` in ChatGPT only offers your connected files until a PLUGIN of that
+name exists. Without uploading an archive, the only way to create one is a custom MCP
+server — and since this site cannot be that (see above), the server runs on your machine
+and ChatGPT reaches it through a tunnel:
+
+1. Create a tunnel at platform.openai.com/settings/organization/tunnels and copy the
+   \`tunnel_...\` id. It needs Tunnels Read + Manage, and it must be associated with the
+   ChatGPT workspace you will add it to.
+2. Get \`tunnel-client\` from github.com/openai/tunnel-client/releases.
+3. Point it at this repo's shim, which reads this very site over GET:
+
+       export CONTROL_PLANE_API_KEY="sk-..."
+       tunnel-client init --sample sample_mcp_stdio_local --profile arra-oracle \\
+         --tunnel-id tunnel_... \\
+         --mcp-command "node scripts/static-mcp.mjs"
+       tunnel-client doctor --profile arra-oracle --explain
+       tunnel-client run --profile arra-oracle
+
+4. ChatGPT > Plugins > Add > Add custom MCP server > Connection: **Tunnel**, pick the
+   tunnel, authentication None, tick the risk box, Create as a plugin.
+
+The client has to stay running: discovery and tool calls fail the moment it stops. That
+is the honest cost of an \`@\` mention here, and it is why the instructions route above
+exists — it needs none of this.
 
 Nothing is hosted by us in any of them. claude.ai needs none of this: it reads the
 \`api/*.json\` files over GET directly, which is why the \`arra-oracle\` skill works there
@@ -333,4 +403,46 @@ with no process running.
   mkdirSync(join(out, 'claude-ai'), { recursive: true });
   for (const r of rows) writeFileSync(join(out, 'claude-ai', `${r.name}.zip`), zip(r.files.map((f) => [`${r.name}/${f}`, readFileSync(join(src, r.name, f))])));
   console.log(`claude.ai upload zips: ${rows.length} under ${out}/claude-ai/`);
+
+  // chatgpt.com: a SKILLS-ONLY plugin archive — the true counterpart of the claude.ai zip.
+  //
+  // Every other route into ChatGPT is measured shut: a custom MCP server needs POST and
+  // Pages answers 405 ("The server couldn't complete MCP setup"), and the Custom GPT
+  // Action editor reports "GPT creation and editing are currently unavailable" with custom
+  // GPTs retiring 2026-12-11. What remains open is Plugins > Add > Upload plugin archive,
+  // and a plugin whose contents are SKILLS carries no server at all: the docs say to omit
+  // review and mcpServers entirely when a plugin contains only skills.
+  //
+  // So this archive is the same trick as claude.ai's: ship the instructions, let the host
+  // fetch the public files itself. The skill inside is arra-oracle, whose whole body is
+  // "GET the index, choose by description, read the SKILL.md, verify the sha256".
+  const bootstrap = rows.find((r) => r.name === 'arra-oracle');
+  if (bootstrap) {
+    const manifest = {
+      $schema: 'https://agent-plugins.org/schemas/1.0.0/plugin.schema.json',
+      name: 'arra-oracle',
+      version: '1.0.0',
+      description: 'Read any arra oracle skill from its public static site over plain HTTP GET. No server, no API key.',
+      extensions: {
+        'com.openai': {
+          interface: {
+            displayName: 'Arra Oracle',                       // <= 30 chars
+            shortDescription: 'Skills over plain HTTP GET',    // <= 30 chars
+            longDescription:
+              'Loads arra oracle skills straight from a public static site. Fetches the discovery index, '
+              + 'picks the skill whose description fits the task, reads its SKILL.md and follows it, and can verify '
+              + 'the sha256 the site publishes for every file. Connects to no service of its own and stores nothing: '
+              + `every path is a plain GET under ${SITE_URL}.`,
+            developerName: 'Soul Brews Studio',
+            category: 'Developer Tools',
+          },
+        },
+      },
+    };
+    const files = [['plugin.json', Buffer.from(JSON.stringify(manifest, null, 2) + '\n')]];
+    for (const f of bootstrap.files) files.push([`skills/arra-oracle/${f}`, readFileSync(join(src, 'arra-oracle', f))]);
+    mkdirSync(join(out, 'chatgpt'), { recursive: true });
+    writeFileSync(join(out, 'chatgpt', 'arra-oracle-plugin.zip'), zip(files));
+    console.log(`chatgpt plugin archive: ${files.length} entries -> ${out}/chatgpt/arra-oracle-plugin.zip`);
+  }
 }

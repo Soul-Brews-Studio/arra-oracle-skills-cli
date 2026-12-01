@@ -228,6 +228,12 @@ When the user names a skill, or asks for something a skill would cover:
 Do not guess a skill's contents from its name. Do not claim a skill exists without
 reading the index. If a fetch fails, say so rather than inventing the steps.
 
+If your page/web reader fails on these URLs, try a plain HTTP GET from your shell
+(curl -s <url>) before giving up, and say which one you used. Measured on chatgpt.com
+2026-12-01: the web reader failed and the same four URLs returned 200 over curl, and the
+answers were exact — 29 skills, rrr chosen from its description, and SKILL.md's
+published size of 17300 bytes repeated back correctly.
+
 ---
 
 Skills available at the time this file was built: ${rows.map((r) => r.name).join(', ')}.

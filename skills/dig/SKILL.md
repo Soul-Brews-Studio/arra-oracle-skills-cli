@@ -141,8 +141,8 @@ When `--timeline` flag is present, group sessions by date instead of a flat tabl
 ## Feb 22 (Sun) — [vibe label]
 
                   · · ·   sleeping / offline
-08:48–09:11    23m   homelab        Update Fleet Runbook + Explore black.local
-09:11–11:30   139m   homelab        Set Up KVM OpenClaw Node on black.local
+08:48–09:11    23m   homelab        Update Fleet Runbook + Explore the lab box
+09:11–11:30   139m   homelab        Set Up KVM OpenClaw Node on the lab box
 09:37–12:51   194m   Nat-s-Agents   /recap → supergateway → CF ZT → arra-oracle-v3 dig
                   · · ·   45m gap
 12:51–13:03    12m   Nat-s-Agents   Dig All + Design arra-oracle-v3 ← current
@@ -191,3 +191,10 @@ This connects `/dig` discoveries to `/trace` — "When did we first work on X?" 
 ---
 
 ARGUMENTS: $ARGUMENTS
+
+## Files in this skill
+
+| file | read it when |
+|---|---|
+| `DEEP.md` | you need how the timeline is built, when to reach for it, and where it breaks. It is the companion to this file and was previously shipped with nothing pointing at it |
+| `scripts/dig.py` | the parser itself — invoked above as `python3 ~/.claude/skills/dig/scripts/dig.py` |

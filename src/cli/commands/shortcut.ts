@@ -1,5 +1,6 @@
 import type { Command } from 'commander';
 import * as p from '@clack/prompts';
+import { readText, writeText } from '../fs-portable.js';
 
 interface Shortcut {
   name: string;
@@ -18,7 +19,7 @@ async function loadShortcuts(): Promise<Shortcut[]> {
   const path = await getShortcutsPath();
   if (!existsSync(path)) return [];
   try {
-    return JSON.parse(await Bun.file(path).text());
+    return JSON.parse(await readText(path));
   } catch {
     return [];
   }
@@ -26,7 +27,7 @@ async function loadShortcuts(): Promise<Shortcut[]> {
 
 async function saveShortcuts(shortcuts: Shortcut[]): Promise<void> {
   const path = await getShortcutsPath();
-  await Bun.write(path, JSON.stringify(shortcuts, null, 2));
+  await writeText(path, JSON.stringify(shortcuts, null, 2));
 }
 
 export function registerShortcut(program: Command) {

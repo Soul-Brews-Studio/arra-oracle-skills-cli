@@ -3,28 +3,14 @@
 // Build-time define for compiled binaries
 declare const IS_COMPILED: boolean;
 
-// Bun runtime check - skip in compiled mode (binary embeds Bun)
-try {
-  if (!(typeof IS_COMPILED !== 'undefined' && IS_COMPILED) && typeof Bun === 'undefined') {
-    console.error(`
-❌ arra-oracle-skills requires Bun runtime
-
-You're running with Node.js, but this CLI uses Bun-specific features.
-
-To fix:
-  1. Install Bun: curl -fsSL https://bun.sh/install | bash
-  2. Run with: bunx arra-oracle-skills install -g -y
-
-Or install the compiled binary (no Bun needed):
-  curl -fsSL https://raw.githubusercontent.com/Soul-Brews-Studio/arra-oracle-skills-cli/main/install.sh | bash
-
-More info: https://bun.sh
-`);
-    process.exit(1);
-  }
-} catch {
-  // IS_COMPILED not defined — running in dev mode, check passed
-}
+// No runtime check any more: this CLI runs on node as well as Bun.
+//
+// It used to refuse node outright — "requires Bun runtime", exit 1 — and that was honest
+// at the time: Bun.file/Bun.write/Bun.spawnSync, a static `import { $ } from 'bun'`, and
+// `import.meta.path` were all on the startup path. They are gone (src/cli/fs-portable.ts
+// holds the replacements, fs-utils.ts reaches for Bun.$ only when it is really Bun), so
+// the guard would now reject a runtime that works, and `npx arra-oracle-skills` is the
+// whole point of removing it. The shell fast paths still prefer Bun when it is present.
 
 import { program } from 'commander';
 import pkg from '../../package.json' with { type: 'json' };

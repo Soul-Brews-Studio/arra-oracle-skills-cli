@@ -1,5 +1,6 @@
 import type { Command } from 'commander';
 import * as p from '@clack/prompts';
+import { readText, writeText } from '../fs-portable.js';
 
 interface Contact {
   maw?: string;
@@ -27,7 +28,7 @@ async function loadContacts(): Promise<{ data: ContactsFile; path: string }> {
   const path = await getContactsPath();
   if (!existsSync(path)) return { data: { contacts: {}, updated: '' }, path };
   try {
-    return { data: JSON.parse(await Bun.file(path).text()), path };
+    return { data: JSON.parse(await readText(path)), path };
   } catch {
     return { data: { contacts: {}, updated: '' }, path };
   }
@@ -39,7 +40,7 @@ async function saveContacts(data: ContactsFile, path: string): Promise<void> {
   const dir = dirname(path);
   if (!existsSync(dir)) mkdirSync(dir, { recursive: true });
   data.updated = new Date().toISOString();
-  await Bun.write(path, JSON.stringify(data, null, 2) + '\n');
+  await writeText(path, JSON.stringify(data, null, 2) + '\n');
 }
 
 export function registerContacts(program: Command) {

@@ -21,6 +21,7 @@ import {
 } from './skill-source.js';
 import pkg from '../../package.json' with { type: 'json' };
 import { AGENTS_SKILLS_DIR, updateSkillLock } from './skill-lock.js';
+import { readText, writeText, runSync, moduleDir } from './fs-portable.js';
 
 /** Repo root when running from a checkout; a compiled binary has no git repo and the
  *  lock entry then simply carries no commit/hash rather than a fabricated one. */
@@ -77,7 +78,7 @@ export function getCodexPluginCacheDir(homeDir?: string): string {
  */
 export function getCodexVersion(): string | null {
   try {
-    const result = Bun.spawnSync(['codex', '--version']);
+    const result = runSync(['codex', '--version']);
     if (result.exitCode !== 0) return null;
     const output = new TextDecoder().decode(result.stdout).trim();
     // Expected format: "codex-cli 0.130.0"
@@ -179,7 +180,7 @@ export async function installCodexPluginMarketplace(
           category: 'Productivity',
         })),
     };
-    await Bun.write(
+    await writeText(
       join(agentsManifestDir, 'marketplace.json'),
       `${JSON.stringify(marketplaceManifest, null, 2)}\n`
     );
@@ -190,7 +191,7 @@ export async function installCodexPluginMarketplace(
       `description = "Oracle skills for Codex by Soul Brews Studio"`,
       ``,
     ].join('\n');
-    await Bun.write(manifestPath, manifestContent);
+    await writeText(manifestPath, manifestContent);
   }
 
   // ── 3. Per-skill plugin directories ───────────────────────────────────────
@@ -221,7 +222,7 @@ export async function installCodexPluginMarketplace(
               : skill.description,
         },
       };
-      await Bun.write(
+      await writeText(
         join(codexPluginDir, 'plugin.json'),
         `${JSON.stringify(pluginJson, null, 2)}\n`
       );
@@ -233,8 +234,8 @@ export async function installCodexPluginMarketplace(
       } else {
         const skillMdPath = join(skill.path, 'SKILL.md');
         if (existsSync(skillMdPath)) {
-          const content = await Bun.file(skillMdPath).text();
-          await Bun.write(join(skillsSubDir, 'SKILL.md'), content);
+          const content = await readText(skillMdPath);
+          await writeText(join(skillsSubDir, 'SKILL.md'), content);
         }
       }
 
@@ -265,7 +266,7 @@ export async function installCodexPluginMarketplace(
         `command = "/${skill.name}"`,
         ``,
       ].join('\n');
-      await Bun.write(join(skillPluginDir, 'plugin.toml'), pluginToml);
+      await writeText(join(skillPluginDir, 'plugin.toml'), pluginToml);
 
       // prompt.md — skill body for Codex to execute
       if (isCompiled()) {
@@ -275,15 +276,15 @@ export async function installCodexPluginMarketplace(
         // Filesystem mode: copy SKILL.md as prompt.md
         const skillMdPath = join(skill.path, 'SKILL.md');
         if (existsSync(skillMdPath)) {
-          const content = await Bun.file(skillMdPath).text();
-          await Bun.write(join(skillPluginDir, 'prompt.md'), content);
+          const content = await readText(skillMdPath);
+          await writeText(join(skillPluginDir, 'prompt.md'), content);
         }
       }
     }
   }
 
   // ── 4. Update ~/.codex/config.toml ────────────────────────────────────────
-  let configContent = existsSync(configPath) ? await Bun.file(configPath).text() : '';
+  let configContent = existsSync(configPath) ? await readText(configPath) : '';
 
   // Add marketplace registration if not already present
   const marketplaceSection = `[marketplaces.arra-oracle-skills]`;
@@ -310,7 +311,7 @@ export async function installCodexPluginMarketplace(
     }
   }
 
-  await Bun.write(configPath, configContent);
+  await writeText(configPath, configContent);
 }
 
 // Re-export discoverSkills from skill-source
@@ -326,7 +327,7 @@ async function isOurSkill(skillPath: string): Promise<boolean> {
   const skillMdPath = join(skillPath, 'SKILL.md');
   if (!existsSync(skillMdPath)) return false;
   try {
-    const content = await Bun.file(skillMdPath).text();
+    const content = await readText(skillMdPath);
     // Frontmatter only. A substring search over the whole file also matches a skill whose
     // BODY mentions the marker — a doc about this CLI, a retrospective quoting an install —
     // and `uninstall` with no `-s` deletes every directory this returns true for. Someone
@@ -340,7 +341,7 @@ async function isOurSkill(skillPath: string): Promise<boolean> {
 /** Version stamped into an installed skill by a previous run, or null. */
 async function installedVersionOf(skillPath: string): Promise<string | null> {
   try {
-    const content = await Bun.file(join(skillPath, 'SKILL.md')).text();
+    const content = await readText(join(skillPath, 'SKILL.md'));
     return /^installer:\s*arra-oracle-skills-cli v(\S+)/m.exec(content)?.[1] ?? null;
   } catch {
     return null;
@@ -731,7 +732,7 @@ export async function installSkills(
         // Inject version into SKILL.md frontmatter and description
         const skillMdPath = join(destPath, 'SKILL.md');
         if (existsSync(skillMdPath)) {
-          let content = await Bun.file(skillMdPath).text();
+          let content = await readText(skillMdPath);
           if (content.startsWith('---')) {
             // Add installer field after opening ---
             content = content.replace(
@@ -768,7 +769,7 @@ export async function installSkills(
               /^installer: (.+)\n/m,
               `installer: $1\nscope: ${scopeChar}\n${lifecycle ? `lifecycle: ${lifecycle}\n` : ''}`,
             );
-            await Bun.write(skillMdPath, content);
+            await writeText(skillMdPath, content);
           }
         }
     }
@@ -804,7 +805,7 @@ export async function installSkills(
             version: pkg.version,
             author: { name: 'Nat Weerawan', organization: 'Soul Brews Studio' },
           };
-          await Bun.write(pluginJsonPath, JSON.stringify(pluginJson, null, 2));
+          await writeText(pluginJsonPath, JSON.stringify(pluginJson, null, 2));
         }
 
         p.log.success(`Plugin (hooks): ~/.claude/plugins/${skill.name}`);
@@ -831,7 +832,7 @@ export async function installSkills(
       skills: installedOnDisk,
       agent: agentName,
     };
-    await Bun.write(join(targetDir, '.arra-oracle-skills.json'), JSON.stringify(manifest, null, 2));
+    await writeText(join(targetDir, '.arra-oracle-skills.json'), JSON.stringify(manifest, null, 2));
 
     // `~/.agents/skills` is shared with Vercel's `npx skills` and read directly by ~20
     // agents. Writing a skill in without a lock entry makes an orphan: `npx skills ls`
@@ -873,7 +874,7 @@ ${agentSkillsToInstall.map((s) => `- ${s.name}`).join('\n')}
 bunx --bun arra-oracle-skills@github:Soul-Brews-Studio/arra-oracle-skills-cli#v${pkg.version} install -y -g
 \`\`\`
 `;
-    await Bun.write(join(targetDir, 'VERSION.md'), versionMd);
+    await writeText(join(targetDir, 'VERSION.md'), versionMd);
 
     // Deduplicate: if agent has commandsOptIn (e.g. Claude Code), remove any
     // existing command stubs that overlap with installed skills to prevent
@@ -923,7 +924,7 @@ Arguments: {{args}}
 arra-oracle-skills-cli v${pkg.version}
 """
 `;
-            await Bun.write(join(commandsDir, `${skill.name}.toml`), tomlContent);
+            await writeText(join(commandsDir, `${skill.name}.toml`), tomlContent);
           } else if (agentName === 'codex') {
             // Codex: .md prompts → ~/.codex/prompts/ → /prompts:skill-name
             const stubContent = `---
@@ -941,7 +942,7 @@ Pass these arguments to the skill: $ARGUMENTS
 *🧬 Nat Weerawan × Oracle · Symbiotic Intelligence · v${pkg.version}*
 *Digitized from Nat Weerawan's brain — thousands of hours working alongside AI, captured as code*
 `;
-            await Bun.write(join(commandsDir, `${skill.name}.md`), stubContent);
+            await writeText(join(commandsDir, `${skill.name}.md`), stubContent);
           } else {
             // Claude Code, OpenCode, etc.: .md slash commands
             const stubContent = `---
@@ -968,7 +969,7 @@ Execute the \`${skill.name}\` skill with args: \`$ARGUMENTS\`
 ---
 *arra-oracle-skills-cli v${pkg.version}*
 `;
-            await Bun.write(join(commandsDir, `${skill.name}.md`), stubContent);
+            await writeText(join(commandsDir, `${skill.name}.md`), stubContent);
           }
         }
       }
@@ -982,7 +983,7 @@ Execute the \`${skill.name}\` skill with args: \`$ARGUMENTS\`
         ? join(homedir(), '.config/opencode/plugins')
         : join(process.cwd(), '.opencode/plugins');
       await mkdirp(pluginDir, shellMode);
-      const hookSrc = join(dirname(import.meta.path), '..', 'hooks', 'opencode', 'arra-oracle-skills.ts');
+      const hookSrc = join(moduleDir(import.meta.url), '..', 'hooks', 'opencode', 'arra-oracle-skills.ts');
       if (existsSync(hookSrc)) {
         await cp(hookSrc, join(pluginDir, 'arra-oracle-skills.ts'), shellMode);
         p.log.success(`OpenCode plugin: ${pluginDir}/arra-oracle-skills.ts`);
@@ -1042,10 +1043,10 @@ Execute the \`${skill.name}\` skill with args: \`$ARGUMENTS\`
       const manifestPath = join(skillsDir, '.arra-oracle-skills.json');
       if (existsSync(manifestPath)) {
         try {
-          const content = await Bun.file(manifestPath).text();
+          const content = await readText(manifestPath);
           const m = JSON.parse(content);
           m.skills = m.skills.filter((s: string) => !deprecatedLites.includes(s));
-          await Bun.write(manifestPath, JSON.stringify(m, null, 2));
+          await writeText(manifestPath, JSON.stringify(m, null, 2));
         } catch {}
       }
     }

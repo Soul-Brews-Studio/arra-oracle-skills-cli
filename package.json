@@ -4,15 +4,16 @@
   "description": "Install Oracle skills to Claude Code, OpenCode, Cursor, and 11+ AI coding agents",
   "type": "module",
   "bin": {
-    "arra-oracle-skills": "./src/cli/index.ts"
+    "arra-oracle-skills": "./dist/index.js"
   },
   "files": [
+    "dist",
     "src",
     "skills",
     "README.md"
   ],
   "scripts": {
-    "build": "bun scripts/ensure-vfs-stub.ts && bun build src/cli/index.ts --outdir dist --target bun --minify",
+    "build": "bun scripts/build-cli.ts",
     "dev": "bun run src/cli/index.ts",
     "test": "bun test __tests__/",
     "test:e2e": "bun test ./tests-e2e/",
@@ -22,7 +23,7 @@
     "new": "bun scripts/new-skill.ts",
     "calver": "bun scripts/calver.ts",
     "version": "bun run compile && bun scripts/update-readme-table.ts && git add .claude-plugin/marketplace.json README.md",
-    "prepare": "lefthook install",
+    "prepare": "bun run build || true",
     "prepublishOnly": "bun run compile && bun run build",
     "clawhub": "bun scripts/clawhub-build.ts",
     "verify:npx": "bun scripts/verify-npx-install.ts",

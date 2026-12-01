@@ -11,6 +11,7 @@
 import { chmodSync, existsSync, readdirSync, mkdirSync, writeFileSync } from 'fs';
 import { join, dirname } from 'path';
 import type { Skill } from './types.js';
+import { readText, moduleDir } from './fs-portable.js';
 
 // Build-time define — set to true by bun build --define IS_COMPILED=true
 declare const IS_COMPILED: boolean;
@@ -107,12 +108,12 @@ export function isCompiled(): boolean {
  * moment this file's depth changes.
  */
 export function findPackageRoot(): string {
-  let dir = dirname(import.meta.path);
+  let dir = moduleDir(import.meta.url);
   while (dir !== dirname(dir)) {
     if (existsSync(join(dir, 'package.json'))) return dir;
     dir = dirname(dir);
   }
-  return dirname(import.meta.path);
+  return moduleDir(import.meta.url);
 }
 
 /** Public shelf: top-level skills/ — the curated set every channel serves. */
@@ -228,7 +229,7 @@ export async function discoverSkills(): Promise<Skill[]> {
   for (const { name, dir } of [...shelfDirs, ...vaultDirs, ...archivedDirs]) {
     const skillMdPath = join(dir, 'SKILL.md');
     if (existsSync(skillMdPath)) {
-      const content = await Bun.file(skillMdPath).text();
+      const content = await readText(skillMdPath);
       const hiddenMatch = flagOf(content, 'hidden');
       const secretMatch = flagOf(content, 'secret');
       const zombieMatch = flagOf(content, 'zombie');
@@ -265,7 +266,7 @@ export async function readSkillFile(
   }
   const fullPath = join(resolveSkillDir(skillName), relativePath);
   if (!existsSync(fullPath)) return null;
-  return Bun.file(fullPath).text();
+  return readText(fullPath);
 }
 
 /** List all files in a skill directory */

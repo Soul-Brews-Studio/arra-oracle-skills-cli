@@ -64,6 +64,30 @@ import { makeInstallFixture, listSkillDirs } from "./helpers/install-fixture";
     });
   });
 
+  describe("#562 alignment needs its own flag", () => {
+    beforeEach(() => fx.cleanup());
+
+    it("an explicit --profile WITHOUT --align removes nothing", async () => {
+      // The accident this guards: `install -y -g -p minimal` on 2026-12-01 removed 23
+      // skills from a live machine. The verb says install, `-p` reads as "which set do I
+      // want", and `-y` answered the only confirm. Without --align the extra skills must
+      // survive untouched.
+      await installSkills([TEST_AGENT], {
+        global: true, profile: "standard", profileExplicit: true, align: true, yes: true,
+      });
+      const before = await listSkillDirs(SKILLS_DIR);
+      expect(before.length).toBe(profiles.standard.include!.length);
+
+      await installSkills([TEST_AGENT], {
+        global: true, profile: "minimal", profileExplicit: true, yes: true,
+      });
+
+      const after = await listSkillDirs(SKILLS_DIR);
+      expect(after.sort()).toEqual(before.sort());
+      for (const name of STANDARD_SKILLS) expect(after).toContain(name);
+    });
+  });
+
   describe("alignment: explicit --profile triggers removal of arra-managed skills not in target", () => {
     beforeEach(() => fx.cleanup());
 
@@ -73,6 +97,7 @@ import { makeInstallFixture, listSkillDirs } from "./helpers/install-fixture";
         global: true,
         profile: "standard",
         profileExplicit: true,
+        align: true,
         yes: true,
       });
 
@@ -84,6 +109,7 @@ import { makeInstallFixture, listSkillDirs } from "./helpers/install-fixture";
         global: true,
         profile: "minimal",
         profileExplicit: true,
+        align: true,
         yes: true,
       });
 
@@ -110,6 +136,7 @@ import { makeInstallFixture, listSkillDirs } from "./helpers/install-fixture";
         global: true,
         profile: "standard",
         profileExplicit: true,
+        align: true,
         yes: true,
       });
 
@@ -121,6 +148,7 @@ import { makeInstallFixture, listSkillDirs } from "./helpers/install-fixture";
         global: true,
         profile: "minimal",
         profileExplicit: true,
+        align: true,
         yes: true,
       });
 
@@ -141,6 +169,7 @@ import { makeInstallFixture, listSkillDirs } from "./helpers/install-fixture";
         global: true,
         profile: "standard",
         profileExplicit: true,
+        align: true,
         yes: true,
       });
 
@@ -172,6 +201,7 @@ import { makeInstallFixture, listSkillDirs } from "./helpers/install-fixture";
         global: true,
         profile: "standard",
         profileExplicit: true,
+        align: true,
         yes: true,
       });
 
@@ -202,6 +232,7 @@ import { makeInstallFixture, listSkillDirs } from "./helpers/install-fixture";
         global: true,
         profile: "standard",
         profileExplicit: true,
+        align: true,
         yes: true,
       });
 
@@ -235,6 +266,7 @@ import { makeInstallFixture, listSkillDirs } from "./helpers/install-fixture";
         global: true,
         profile: "standard",
         profileExplicit: true,
+        align: true,
         yes: true,
       });
 
@@ -249,6 +281,7 @@ import { makeInstallFixture, listSkillDirs } from "./helpers/install-fixture";
         global: true,
         profile: "minimal",
         profileExplicit: true,
+        align: true,
         yes: true,
       });
 
@@ -272,6 +305,7 @@ import { makeInstallFixture, listSkillDirs } from "./helpers/install-fixture";
         global: true,
         profile: "standard",
         profileExplicit: true,
+        align: true,
         yes: true,
       });
 
@@ -289,6 +323,7 @@ import { makeInstallFixture, listSkillDirs } from "./helpers/install-fixture";
           global: true,
           profile: "minimal",
           profileExplicit: true,
+          align: true,
           yes: true, // skips interactive prompt, but diff must still print
         });
       } finally {

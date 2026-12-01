@@ -68,6 +68,7 @@ export function registerInstall(program: Command, version: string) {
     .option('-a, --agent <agents...>', 'Target specific agents (e.g., claude-code, opencode)')
     .option('-s, --skill <skills...>', 'Install specific skills by name')
     .option('-p, --profile <name>', 'Install a skill profile (minimal, standard, full, lab)', 'full')
+    .option('--align', 'Also REMOVE arra-managed skills outside the chosen profile (moved to a recovery dir, not deleted)')
     // #331: --list moved off -l to free it for --local. Long form only.
     .option('--list', 'List available skills without installing')
     .option('-y, --yes', 'Skip confirmation prompts')
@@ -255,6 +256,7 @@ export function registerInstall(program: Command, version: string) {
           skills: options.skill,
           profile: options.profile,
           profileExplicit,
+          align: !!options.align,
           yes: options.yes,
           commands: options.withCommands,
           forceGlobal: options.forceGlobal,

@@ -84,6 +84,7 @@ more wrong destinations on our side than on theirs.
 | slash-command stubs | `--with-commands` — Codex, OpenCode and Gemini need these |
 | this project only | drop `-g` → installs to `./.claude/skills/` |
 | federated agents | `--with-thclaws` / `-a thclaws` / `--all-detected` — never auto-detected (#330) |
+| make a machine *match* a profile | `--align` — the only flag that REMOVES skills. Without it `install` is purely additive, whatever `-p` you pass; removed skills are moved to a recovery directory, never deleted |
 
 **Update** the way you installed: plugin → `/plugin update oracle-skills@oracle-skills`;
 terminal → re-run the command. Don't update *through* an installed

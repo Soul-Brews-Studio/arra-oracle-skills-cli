@@ -1,4 +1,4 @@
-import { existsSync, readdirSync, realpathSync } from 'fs';
+import { existsSync, mkdirSync, readdirSync, realpathSync } from 'fs';
 import { join, dirname, basename } from 'path';
 import { homedir, tmpdir } from 'os';
 import { claudePath } from './claude-config-dir.js';
@@ -484,10 +484,14 @@ export async function installSkills(
     return;
   }
 
-  // #285 Part 2 — Explicit-profile alignment.
-  // When --profile <name> was explicitly passed on the CLI (not the default value),
-  // remove arra-managed skills that are no longer in the target profile.
-  // Bare `install` (no flag) and `install -s <skill>` remain purely additive (#257 Bug 5).
+  let alignedTo: string | null = null;   // recovery dir, reported in the summary
+  // #285 Part 2 / #562 — Profile alignment, now behind its own flag.
+  //
+  // This used to fire on any explicit `--profile`, which is how it removed 23 skills from
+  // a live machine on 2026-12-01: the verb says `install`, `-p` reads as "which set do I
+  // want", and `-y` answered the only confirm. `--align` makes the destructive half
+  // something you ask for. Without it, the skills outside the profile are REPORTED and
+  // left alone, so `install` is purely additive whatever else is passed.
   if (options.profileExplicit && profileSkillNames !== null) {
     const targetSet = new Set(skillsToInstall.map((s) => s.name));
 
@@ -519,6 +523,13 @@ export async function installSkills(
       if (toRemove.length === 0) continue;
 
       // Always print the diff (even under -y, per #267 follow-up)
+      if (!options.align) {
+        console.log(
+          `\n${toRemove.length} arra-managed skill(s) are outside '${options.profile}' and were LEFT ALONE: ${toRemove.join(', ')}\n` +
+          `   To remove them too: re-run with --align\n`,
+        );
+        continue;
+      }
       console.log(`\n⚠  Profile alignment — will REMOVE arra-managed skills not in '${options.profile}': ${toRemove.join(', ')}\n`);
 
       if (!options.yes) {
@@ -532,9 +543,21 @@ export async function installSkills(
       }
 
       const shellMode: ShellMode = options.shellMode || 'auto';
+      // Moved, not deleted. This was `rm -rf` until #562: the 23 skills it removed on
+      // 2026-12-01 were unrecoverable except by reinstalling from the repo, which only
+      // worked because they came from a repo. A hand-edited local copy would have been
+      // gone. The orphan cleanup below already had this pattern; alignment did not.
+      const alignStamp = new Date().toISOString().replace(/[:.]/g, '-');
+      const alignTrash = join(tmpdir(), `arra-oracle-skills-aligned-${alignStamp}`);
+      mkdirSync(alignTrash, { recursive: true });
       for (const name of toRemove) {
         const skillPath = join(skillsDir, name);
-        await rm(skillPath, { recursive: true, force: true });
+        try {
+          await mv(skillPath, join(alignTrash, name), shellMode);
+        } catch {
+          await rm(skillPath, { recursive: true, force: true });
+        }
+        alignedTo = alignTrash;
 
         // Also remove command stubs if commands mode is active
         if (agent.commandsDir && options.commands) {
@@ -550,6 +573,10 @@ export async function installSkills(
           await rm(pluginPath, { recursive: true, force: true });
         }
       }
+
+      // Say where they went, next to the removal rather than only mid-run. Someone who
+      // aligns by accident needs this line more than they need the warning they skipped.
+      if (alignedTo) console.log(`   ${toRemove.length} skill(s) moved to ${alignedTo}\n`);
       p.log.info(`Alignment: removed ${toRemove.length} skill(s) not in '${options.profile}' profile`);
     }
   }

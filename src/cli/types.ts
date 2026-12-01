@@ -65,6 +65,12 @@ export interface InstallOptions {
   skills?: string[];
   profile?: string;
   profileExplicit?: boolean; // #285: true when --profile was explicitly passed on CLI (not default)
+  // #562: alignment — removing arra-managed skills outside the chosen profile — now needs
+  // its own flag. It used to ride on an explicit `-p`, which reads as "which set do I
+  // want" and says nothing about deletion, while `-y` answered its only confirm. That
+  // combination removed 23 skills from a live machine on 2026-12-01, run by someone who
+  // knew the flag existed.
+  align?: boolean;
   yes?: boolean;
   agents?: string[];
   commands?: boolean; // Also install command stubs (for agents with commandsOptIn)

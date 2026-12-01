@@ -231,6 +231,29 @@ reading the index. If a fetch fails, say so rather than inventing the steps.
 ---
 
 Skills available at the time this file was built: ${rows.map((r) => r.name).join(', ')}.
+
+## Why this is instructions and not a connector
+
+Measured on chatgpt.com, 2026-12-01. Plugins > Add > Add custom MCP server, with this
+site's URL entered and no authentication, returns:
+
+> The server couldn't complete MCP setup. Check that the endpoint supports MCP and
+> returns valid initialization and tool responses.
+
+That is correct of us, not a bug in ChatGPT: MCP's handshake is POST JSON-RPC, and this
+site answers GET and returns 405 to POST on purpose. The site's own test asserts the 405.
+
+So there are three ways in, and only the first needs nothing at all:
+
+| route | what it costs | gives you \`@\` mention |
+|---|---|---|
+| these instructions | nothing; works on any plan | no |
+| \`scripts/static-mcp.mjs\` + ChatGPT's **Tunnel** connection mode | the shim runs on YOUR machine and GETs these same public files | yes |
+| an uploaded plugin archive | a build artefact to keep in step | yes |
+
+Nothing is hosted by us in any of them. claude.ai needs none of this: it reads the
+\`api/*.json\` files over GET directly, which is why the \`arra-oracle\` skill works there
+with no process running.
 `);
 
   // OpenAPI 3.1 over the same static paths. Operation ids and summaries are what an

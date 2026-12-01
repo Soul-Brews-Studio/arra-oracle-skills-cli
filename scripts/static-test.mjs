@@ -238,6 +238,46 @@ if (live) {
   ok(`live: POST -> ${r.status}, so the site cannot be mistaken for a remote connector`);
 }
 
+// ── 10b. the MCP shim answers what ChatGPT's setup check demands ──────────────────
+// ChatGPT refuses a plugin whose endpoint cannot "complete MCP setup" — measured
+// 2026-12-01, that is exactly what the Pages URL gets, because MCP is POST and Pages
+// answers 405. The shim is the supported route (run locally, exposed by ChatGPT's Tunnel
+// mode), so initialize and a non-empty tools list are load-bearing, not decoration.
+// Driven against the LOCAL build so the gate needs no network.
+if (!live) {
+  const { spawn } = await import('node:child_process');
+  const proc = spawn('node', ['scripts/static-mcp.mjs', site], { stdio: ['pipe', 'pipe', 'pipe'] });
+  try {
+    let b = '', n = 0; const waiting = new Map();
+    proc.stdout.on('data', (c) => { b += c; let i; while ((i = b.indexOf('\n')) >= 0) { const m = JSON.parse(b.slice(0, i)); b = b.slice(i + 1); waiting.get(m.id)?.(m); } });
+    const rpc = (method, params = {}) => new Promise((r) => { waiting.set(++n, r); proc.stdin.write(JSON.stringify({ jsonrpc: '2.0', id: n, method, params }) + '\n'); });
+
+    const init = (await rpc('initialize', { protocolVersion: '2025-11-25', capabilities: {}, clientInfo: { name: 'gate', version: '1' } })).result;
+    assert.ok(init?.serverInfo?.name, 'initialize returned no serverInfo');
+    assert.ok(init.capabilities?.extensions?.['io.modelcontextprotocol/skills'], 'skills extension not advertised');
+
+    const tools = (await rpc('tools/list')).result.tools;
+    assert.ok(tools.length > 0, 'empty tools list — ChatGPT rejects setup, and Codex aborts on -32601');
+    assert.ok(tools.every((t) => t.annotations?.readOnlyHint), 'a tool is not marked read-only');
+
+    const sl = (await rpc('skills/list')).result;
+    assert.equal(sl.skills.length, served.length, 'shim lists a different number of skills than the site serves');
+
+    const one = (await rpc('skills/get', { uri: `skill://${served[0]}/SKILL.md` })).result;
+    assert.deepEqual(one, await J(`api/skills/get/${served[0]}.json`), 'shim and static api disagree on skills/get');
+
+    const read = (await rpc('tools/call', { name: 'skills_read', arguments: { skill: served[0] } })).result;
+    assert.match(read.content[0].text, /^---/, 'skills_read did not return the SKILL.md');
+
+    const esc = (await rpc('tools/call', { name: 'skills_read', arguments: { skill: 'x', path: '../../files.json' } })).result;
+    assert.equal(esc.isError, true, 'skills_read must refuse ..');
+
+    const unknown = await rpc('nope/method');
+    assert.equal(unknown.error.code, -32601, 'unknown method must be -32601');
+    ok(`mcp shim: initialize + ${tools.length} read-only tools, ${sl.skills.length} skills, skills/get identical to the static api, refuses ..`);
+  } finally { proc.kill(); }
+}
+
 // ── 11. deterministic rebuild (local only; a URL cannot be rebuilt) ───────────────
 // The index publishes digests of archives and zips. If a rebuild produced different bytes,
 // those digests would be true only of whichever build happened to deploy, and a client

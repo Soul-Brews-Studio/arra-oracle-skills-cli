@@ -3,6 +3,11 @@ import { $ } from "bun";
 
 // Public shelf (curated skills); zombies stay in the vault archive below.
 const S = "skills";
+// `project` moved to the vault on 2026-12-01 (0 recorded uses, needs a fleet and a ghq
+// tree, so it fails the day-one test in CLAUDE.md). Its scripts still run and are still
+// installable by name, which is exactly what these smoke tests check — so they follow it
+// rather than being deleted.
+const V = "src/skills";
 
 // Helper: run script and get stdout+stderr
 const run = async (cmd: string) => {
@@ -15,16 +20,16 @@ const run = async (cmd: string) => {
 };
 
 describe("project scripts", () => {
-  it("create.ts", async () => expect(await run(`${S}/project/scripts/create.ts`)).toContain("Usage"));
-  it("history.ts", async () => expect(await run(`${S}/project/scripts/history.ts`)).toContain("Usage"));
-  it("incubate.ts", async () => expect(await run(`${S}/project/scripts/incubate.ts`)).toContain("Usage"));
-  it("index.ts", async () => expect(await run(`${S}/project/scripts/index.ts --help`)).toContain("Usage"));
-  it("learn.ts", async () => expect(await run(`${S}/project/scripts/learn.ts`)).toContain("Usage"));
-  it("offload.ts", async () => expect(await run(`${S}/project/scripts/offload.ts`)).toContain("Usage"));
-  it("resolve-slug.ts", async () => expect(await run(`${S}/project/scripts/resolve-slug.ts`)).toContain("Usage"));
-  it("reunion.ts", async () => expect(await run(`${S}/project/scripts/reunion.ts`)).toContain("Usage"));
-  it("search.ts", async () => expect(await run(`${S}/project/scripts/search.ts`)).toContain("Usage"));
-  it("spinoff.ts", async () => expect(await run(`${S}/project/scripts/spinoff.ts`)).toContain("Usage"));
+  it("create.ts", async () => expect(await run(`${V}/project/scripts/create.ts`)).toContain("Usage"));
+  it("history.ts", async () => expect(await run(`${V}/project/scripts/history.ts`)).toContain("Usage"));
+  it("incubate.ts", async () => expect(await run(`${V}/project/scripts/incubate.ts`)).toContain("Usage"));
+  it("index.ts", async () => expect(await run(`${V}/project/scripts/index.ts --help`)).toContain("Usage"));
+  it("learn.ts", async () => expect(await run(`${V}/project/scripts/learn.ts`)).toContain("Usage"));
+  it("offload.ts", async () => expect(await run(`${V}/project/scripts/offload.ts`)).toContain("Usage"));
+  it("resolve-slug.ts", async () => expect(await run(`${V}/project/scripts/resolve-slug.ts`)).toContain("Usage"));
+  it("reunion.ts", async () => expect(await run(`${V}/project/scripts/reunion.ts`)).toContain("Usage"));
+  it("search.ts", async () => expect(await run(`${V}/project/scripts/search.ts`)).toContain("Usage"));
+  it("spinoff.ts", async () => expect(await run(`${V}/project/scripts/spinoff.ts`)).toContain("Usage"));
 });
 
 describe("recap scripts", () => {

@@ -1,6 +1,6 @@
 # static skills everywhere — todo
 
-Status as of 2026-12-01. `[x]` means verified by running it, not by assuming.
+Status as of 2026-12-01 (second pass, after the release). `[x]` means verified by running it, not by assuming.
 Tracking: TODO.md only (no task tool in this session).
 
 ## Done — verified
@@ -19,22 +19,44 @@ Tracking: TODO.md only (no task tool in this session).
 
 ## Now — in flight
 
-- [ ] **Merge PR #555** — the static site work: plain-tar digests, `api/search.json` (853 sections), the stdio shim, the ChatGPT plugin archive.
-      สมมติฐาน: all 8 checks green and no conflict with `alpha` → คาดหวัง: Pages redeploys and the live acceptance passes on the new head
-      ตรวจสอบ: `gh pr checks 555` then, after merge, `bun run static:live https://soul-brews-studio.github.io/arra-oracle-skills-cli/ skills`
+_(empty — everything planned in the first pass is verified below)_
 
-- [ ] **#557 — sanitise `dig`'s two sample lines** so it rejoins the site.
-      สมมติฐาน: the only sweep hits are `dig/SKILL.md:144,145` → คาดหวัง: `30 skills` served, sweep reports 0 excluded
-      ตรวจสอบ: `bun run static:leaks` → `30 skills, 0 excluded`
+### moved to Done this pass
 
-- [ ] **#558 — make `dig/DEEP.md` and `oracle-family-scan`'s three files reachable** from their own SKILL.md.
-      สมมติฐาน: `scan.sh` is genuinely dead while the other two are used from outside → คาดหวัง: the audit reports no orphans for either skill
-      ตรวจสอบ: `node /tmp/audit-skills.mjs` → no `orphan file` lines for `dig` or `oracle-family-scan`
+- [x] ~~Merge PR #555~~ — the static site work: plain-tar digests, `api/search.json` (853 sections), the stdio shim, the ChatGPT plugin archive.
+      Verified: `gh pr checks 555` → 8 pass; merged `857eb17`; Pages deploy success; `search.json`, `chatgpt/arra-oracle-plugin.zip` and `awaken.tar` all 200 on the live site.
+      Surprise: the reproducibility claim is now provable across machines — a local rebuild on m5, the bytes CI published, and the index digest are all `4074b6e1070e6202…`. Before the plain-tar change those three disagreed.
+
+- [x] ~~#557 — sanitise `dig`'s two sample lines~~ (closed by #559).
+      Verified: `bun run static:leaks` → `leak sweep: 30 skills, 0 excluded`; the site now builds 30 skills, 95 files.
+
+- [x] ~~#558 — make the hidden files reachable~~ (closed by #559).
+      Verified: `bash scripts/check_registry_snapshot.sh` → `population figures in SKILL.md match the snapshot (total=942 humans=318)`; audit no longer reports orphans for `dig` or `oracle-family-scan`.
+      Surprise: `scan.sh` really is called by nothing — it is documented as such rather than deleted.
+
+- [x] ~~Cut a CalVer alpha release~~.
+      Verified: `v26.12.1-alpha.1126`, **CalVer Release success** (run 46575837927) — the collision failure that fired on every alpha push today is gone.
+
+- [x] The family count, found mid-sprint and not in the original plan.
+      Verified: live `bun registry/query.ts --stats` → 942 total, 16 retired, 318 humans. `about-oracle` and `philosophy` had said "135+ as of March 2026".
+      Surprise: March is the month **270** Oracles were born, so the figure was stale within weeks of being written — and nothing had checked it in nine months.
 
 ## Next — not started
 
-- [ ] **#556 — `project`'s 732 unreachable script lines.** Needs a decision between wiring the entry point in and moving the skill to the vault; the two point opposite ways, and the day-one test in `CLAUDE.md` arguably fails today.
-- [ ] **Cut a CalVer alpha release.** `CalVer Release` fails on every push to `alpha` because `package.json` still carries the already-tagged `v26.11.30-alpha.2058`. A bump clears it; unknown whether anything else on `alpha` is unreleased.
+_(empty)_
+
+## Done — second pass
+
+- [x] **Skill usage census** over real transcripts.
+      Verified: `python3 scripts/skill-usage-census.py` → 14 of 30 shelf skills have recorded use; 16 have none. Method checked before trusting it: with no `--skills` filter the script builds rows from `stats.keys()`, so a zero-use skill never appears — "never recorded" is a real zero, not a truncated table.
+      Surprise: three of the seven `minimal` skills — `about-oracle`, `go`, `who-are-you` — have zero recorded use, and they ship to every newcomer. Left alone deliberately: `src/profiles.ts` records that the usage threshold does not apply to skills minimal already ships, after `about-oracle` was once demoted out of `standard` while staying in `minimal` and broke the ladder.
+
+- [x] **#556 — `project` moved to the vault.**
+      Verified: `bun run compile` → `29 curated in marketplace.json`; its ten scripts still run from `src/skills/`, which `__tests__/smoke.test.ts` proves (23 pass) — installable by name, just not advertised.
+      Decision: the day-one test in `CLAUDE.md` asks whether a stranger on a fresh machine gets value. `project` needs a fleet *and* a ghq tree, and the census recorded **0** uses. Both point the same way for once.
+
+- [x] **`find-root-cause` promoted `full` → `standard`.**
+      Verified: `STANDARD_SKILLS: 23`, `find-root-cause now in standard`. 311 recorded uses — more than `awaken`, `incubate` or `create-shortcut`, all already standard.
 
 ## Deferred — decided, not scheduled
 

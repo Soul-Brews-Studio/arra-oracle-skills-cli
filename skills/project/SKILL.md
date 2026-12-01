@@ -6,7 +6,7 @@ group: code
 tier: full
 ---
 
-# project-manager
+# /project
 
 Track and manage external repos: Learn (study) | Incubate (develop)
 
@@ -186,6 +186,37 @@ User: "/project incubate https://github.com/Soul-Brews-Studio/arra-oracle-v3 --c
 | Flat: `ψ/learn/repo-name` | Org structure: `ψ/learn/owner/repo` |
 | Copy files | Symlink always |
 | Manual clone outside ghq | Everything through ghq |
+
+## The scripts
+
+This skill ships ten runnable scripts and, until the 2026-12-01 audit, named none of them:
+732 lines installed to every user's disk with nothing telling them how to run one. They
+take `ROOT` and are invoked with `bun`. `SKILL_DIR` is the base directory printed above.
+
+```bash
+ROOT=$(git rev-parse --show-toplevel) bun "$SKILL_DIR/scripts/<name>.ts" --help
+```
+
+| script | what it does |
+|---|---|
+| `search.ts` | find repos — local ghq first, GitHub API as fallback |
+| `learn.ts` | clone a repo for read-only study |
+| `incubate.ts` | clone or create a repo for active work |
+| `create.ts` | create a new GitHub repo, init, commit, push |
+| `reunion.ts` | scan a project, write a manifest, optionally offload |
+| `offload.ts` | remove symlinks, keep ghq and slugs |
+| `spinoff.ts` | graduate a project into its own repo |
+| `history.ts` | git timeline analysis |
+| `index.ts` | index manifest files into the knowledge base (`list` \| `all` \| `<slug>`, `--dry-run`) |
+| `resolve-slug.ts` | resolve a slug to a path |
+| `utils.ts` | shared helpers — not run directly |
+
+`templates/slugs.yaml` is the slug map these read; `project-manager.md` is the longer
+reference for the eight-command lifecycle.
+
+Every one of them assumes a fleet and a ghq tree. On a machine with neither, this skill
+has nothing to do — which is the open question in #556: whether it belongs on the public
+shelf at all, or in the vault with the other fleet-only skills.
 
 ## Quick Reference
 

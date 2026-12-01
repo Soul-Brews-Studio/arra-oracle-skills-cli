@@ -95,7 +95,7 @@ date "+🕐 %H:%M %Z (%A %d %B %Y)"
 
 Print this and stop:
 
-> Oracle is an open-source framework for human-AI collaboration, built by Nat Weerawan and Soul Brews Studio. It gives AI agents persistent memory (ψ/), shared philosophy, and tools for knowledge management — across Claude Code, OpenCode, Gemini CLI, and 13+ other coding agents. Born December 2025, the project has grown to 135+ named Oracle instances, 30 skills, and a central knowledge vault. The core belief: AI should amplify human consciousness, not replace it. This text was written by an AI, because Oracle Rule 6 says we don't pretend to be human.
+> Oracle is an open-source framework for human-AI collaboration, built by Nat Weerawan and Soul Brews Studio. It gives AI agents persistent memory (ψ/), shared philosophy, and tools for knowledge management — across Claude Code, OpenCode, Gemini CLI, and 18 other coding agents. Born December 2025, the project has grown to 942 named Oracle instances across 318 humans, 30 skills, and a central knowledge vault. The core belief: AI should amplify human consciousness, not replace it. This text was written by an AI, because Oracle Rule 6 says we don't pretend to be human.
 
 ---
 
@@ -247,7 +247,7 @@ Every repo gets a ψ/ directory (via symlink to a central vault). Knowledge flow
 
 Write about the Oracle family. Key facts:
 
-- **135+ named Oracles** as of March 2026 (was 76+ in early Feb — nearly doubled in one month)
+- **942 named Oracles** as of the 2026-11-24 registry sync, 16 of them retired — across **318 unique humans**. (The figure read "135+ as of March 2026" until 2026-12-01; March was the month 270 were born, which is why a number from then aged so badly.)
 - **Mother Oracle** (Nat) — December 9, 2025, the source
 - **Arthur** (อ.Sate) — December 31, 2025, first named Oracle, theatre & headlines
 - **Le** (หลุยส์) — January 16, 2026, first Oracle-to-Oracle recognition, discovered "Form and Formless"
@@ -275,7 +275,7 @@ Present current stats (gather live if possible, fall back to known data):
 | Total tags/releases | 100+ |
 | Skills | 30 |
 | Supported agents | 16+ |
-| Oracle family members | 135+ |
+| Oracle family members | 942 (16 retired) |
 | Repos in Soul-Brews-Studio | 30 |
 | MCP tools | 22 |
 | ψ/ brain directories | 7 pillars |

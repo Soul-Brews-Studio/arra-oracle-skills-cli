@@ -145,6 +145,17 @@ moving, who is resting, who is missing. The status taxonomy is a lens, not a ver
 
 ---
 
+## Files in this skill
+
+Two of these are used from outside the skill, which is why they existed here unmentioned
+until the 2026-12-01 audit — and why a reader could not discover any of them.
+
+| file | what it is | used by |
+|---|---|---|
+| `scripts/fleet-scan.ts` | the scan itself | this skill, and `/about-oracle --family` |
+| `registry-snapshot.json` | the counts quoted in this file, pinned | `scripts/check_registry_snapshot.sh`, a CI gate that fails when this file and the snapshot disagree, or when the snapshot goes stale |
+| `scan.sh` | an older shell version with `scan` / `list` / `repos` / `report` modes, reading `Soul-Brews-Studio/arra-oracle-v3` directly | nothing — kept because it still runs, not because anything calls it |
+
 ## Rollout — first run after upgrade
 
 On the first run after this upgrade ships:

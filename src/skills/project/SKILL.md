@@ -4,6 +4,9 @@ description: Clone and track external repos. Use when user shares a GitHub URL t
 argument-hint: "<github-url> | search <query>"
 group: code
 tier: full
+hidden: true
+metadata:
+  internal: true
 ---
 
 # /project

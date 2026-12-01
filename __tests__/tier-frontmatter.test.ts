@@ -31,14 +31,20 @@ const all = skillFiles();
  * It is NOT a second source of truth. When a tier is deliberately changed, this
  * list is updated in the same commit and the commit message says which skill
  * moved and why — which is the review the arrays never forced.
+ *
+ * Deliberate changes since the migration:
+ *   2026-12-01  find-root-cause  full -> standard.  The usage census over real
+ *               transcripts recorded 311 uses (70 typed, 241 agent-invoked) — more
+ *               than awaken, incubate or create-shortcut, all already standard.
  */
 const PRE_MIGRATION = {
   minimal: ["about-oracle", "forward", "go", "recap", "rrr", "trace", "who-are-you"],
   standard: [
     "about-oracle", "awaken", "bampenpien", "bud", "create-shortcut", "dig",
-    "feel", "forward", "go", "incubate", "learn", "oracle-cheatsheet",
-    "oracle-family-scan", "oracle-prism", "oracle-write-complete-book", "psi",
-    "recap", "resonance", "rrr", "trace", "where-we-are", "who-are-you",
+    "feel", "find-root-cause", "forward", "go", "incubate", "learn",
+    "oracle-cheatsheet", "oracle-family-scan", "oracle-prism",
+    "oracle-write-complete-book", "psi", "recap", "resonance", "rrr", "trace",
+    "where-we-are", "who-are-you",
   ],
   lab: ["dream", "fyi", "watch"],
 };

@@ -132,11 +132,10 @@ npx skills add Soul-Brews-Studio/arra-oracle-skills-cli -g -s dig -s feel -s for
 | `find-root-cause` | Trace the root cause of a problem |
 | `incubate` | Clone or create repos for active development |
 | `learn` | Explore a codebase with parallel Haiku… |
-| `project` | Clone and track external repos |
 | `trace` | Find projects, code, and knowledge across… |
 
 ```bash
-npx skills add Soul-Brews-Studio/arra-oracle-skills-cli -g -s evolution -s find-root-cause -s incubate -s learn -s project -s trace
+npx skills add Soul-Brews-Studio/arra-oracle-skills-cli -g -s evolution -s find-root-cause -s incubate -s learn -s trace
 ```
 
 #### Thinking — Look again, from more than one angle
@@ -189,7 +188,7 @@ npx skills add Soul-Brews-Studio/arra-oracle-skills-cli -g -s arra-oracle -s cre
 
 <!-- skills:start -->
 
-📚 **30 skills**
+📚 **29 skills**
 
 | # | Skill | Group | Type | Description |
 |---|-------|-------|------|-------------|
@@ -212,17 +211,16 @@ npx skills add Soul-Brews-Studio/arra-oracle-skills-cli -g -s arra-oracle -s cre
 | 17 | **oracle-family-scan** | oracle | skill + code | Oracle Family Registry |
 | 18 | **oracle-prism** | thinking | skill | Multi-perspective analysis |
 | 19 | **philosophy** | thinking | skill | Display Oracle philosophy |
-| 20 | **project** | code | skill + code | Clone and track external repos |
-| 21 | **psi** | oracle | skill | Attach a code repo's ψ vault to a caretaker… |
-| 22 | **recap** | session | skill + code | Session orientation and awareness |
-| 23 | **resonance** | session | skill | Capture a resonance moment |
-| 24 | **round-table** | oracle | skill + code | Convene a Round Table (โต๊ะกลม): 3–8 souls |
-| 25 | **rrr** | session | skill | Create a session retrospective with an AI… |
-| 26 | **soul** | oracle | skill + code | Bring an Oracle into the current repo |
-| 27 | **trace** | code | skill | Find projects, code, and knowledge across… |
-| 28 | **trinity** | thinking | skill | Retire something properly |
-| 29 | **where-we-are** | session | skill | Session awareness |
-| 30 | **who-are-you** | oracle | skill | Know ourselves |
+| 20 | **psi** | oracle | skill | Attach a code repo's ψ vault to a caretaker… |
+| 21 | **recap** | session | skill + code | Session orientation and awareness |
+| 22 | **resonance** | session | skill | Capture a resonance moment |
+| 23 | **round-table** | oracle | skill + code | Convene a Round Table (โต๊ะกลม): 3–8 souls |
+| 24 | **rrr** | session | skill | Create a session retrospective with an AI… |
+| 25 | **soul** | oracle | skill + code | Bring an Oracle into the current repo |
+| 26 | **trace** | code | skill | Find projects, code, and knowledge across… |
+| 27 | **trinity** | thinking | skill | Retire something properly |
+| 28 | **where-we-are** | session | skill | Session awareness |
+| 29 | **who-are-you** | oracle | skill | Know ourselves |
 
 <!-- skills:end -->
 
@@ -235,7 +233,7 @@ Profiles are our CLI's idea, not `npx skills`'s — one flag for a whole set.
 | Profile | Count | Skills |
 |---------|-------|--------|
 | **minimal** | 7 | `about-oracle`, `forward`, `go`, `recap`, `rrr`, `trace`, `who-are-you` |
-| **standard** | 22 | `about-oracle`, `awaken`, `bampenpien`, `bud`, `create-shortcut`, `dig`, `feel`, `forward`, `go`, `incubate`, `learn`, `oracle-cheatsheet`, `oracle-family-scan`, `oracle-prism`, `oracle-write-complete-book`, `psi`, `recap`, `resonance`, `rrr`, `trace`, `where-we-are`, `who-are-you` |
+| **standard** | 23 | `about-oracle`, `awaken`, `bampenpien`, `bud`, `create-shortcut`, `dig`, `feel`, `find-root-cause`, `forward`, `go`, `incubate`, `learn`, `oracle-cheatsheet`, `oracle-family-scan`, `oracle-prism`, `oracle-write-complete-book`, `psi`, `recap`, `resonance`, `rrr`, `trace`, `where-we-are`, `who-are-you` |
 | **full** | 35 | all except `dream`, `fyi`, `watch` |
 | **lab** | 38 | all |
 

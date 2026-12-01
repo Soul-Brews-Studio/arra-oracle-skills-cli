@@ -17,12 +17,13 @@ export const MINIMAL_SKILLS = [
   'about-oracle', 'forward', 'go', 'recap', 'rrr', 'trace', 'who-are-you',
 ] as const;
 
-/** tier: minimal + tier: standard — 22 skills. */
+/** tier: minimal + tier: standard — 23 skills. */
 export const STANDARD_SKILLS = [
   'about-oracle', 'awaken', 'bampenpien', 'bud', 'create-shortcut', 'dig',
-  'feel', 'forward', 'go', 'incubate', 'learn', 'oracle-cheatsheet',
-  'oracle-family-scan', 'oracle-prism', 'oracle-write-complete-book', 'psi',
-  'recap', 'resonance', 'rrr', 'trace', 'where-we-are', 'who-are-you',
+  'feel', 'find-root-cause', 'forward', 'go', 'incubate', 'learn',
+  'oracle-cheatsheet', 'oracle-family-scan', 'oracle-prism',
+  'oracle-write-complete-book', 'psi', 'recap', 'resonance', 'rrr', 'trace',
+  'where-we-are', 'who-are-you',
 ] as const;
 
 /** tier: lab — 3 skills, excluded from full. */

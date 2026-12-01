@@ -26,11 +26,15 @@ describe("profiles", () => {
     expect(MINIMAL_SKILLS).toContain("go");
   });
 
-  it("standard has 22 skills", () => {
+  it("standard has 23 skills", () => {
     // 20 -> 22 on 2026-08-23: feel + psi promoted. Both are shelf-resident with
     // no scripts, no fleet requirement and no external toolchain.
-    expect(STANDARD_SKILLS).toHaveLength(22);
-    expect(profiles.standard.include).toHaveLength(22);
+    // 22 -> 23 on 2026-12-01: find-root-cause promoted from full. The usage census
+    // over real transcripts recorded 311 uses of it (70 typed, 241 agent-invoked),
+    // more than awaken, incubate or create-shortcut — all of which are standard.
+    // A skill that is reached for that often does not belong behind `-p full`.
+    expect(STANDARD_SKILLS).toHaveLength(23);
+    expect(profiles.standard.include).toHaveLength(23);
   });
 
   // TIER LADDER (Nat, 2026-07-25): upgrading a profile must never REMOVE a
@@ -130,9 +134,9 @@ describe("resolveProfile", () => {
     expect(result).toHaveLength(7);
   });
 
-  it("standard returns 22 skills", () => {
+  it("standard returns 23 skills", () => {
     const result = resolveProfile("standard", ALL_SKILLS);
-    expect(result).toHaveLength(22);
+    expect(result).toHaveLength(23);
   });
 
   it("full returns all minus lab-only, minimal-only, and zombies", () => {

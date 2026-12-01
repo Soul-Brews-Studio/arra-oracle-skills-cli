@@ -189,6 +189,97 @@ put('index.json', {
 });
 console.log(`static api: ${entries.length} skills/get, ${Object.keys(tree).filter(Boolean).length} directory reads -> ${out}/api/`);
 
+// chatgpt.com: instructions, not a connector — and that is forced, not a shortcut.
+//
+// ChatGPT's plugin path (Plugins > Add > custom MCP server) wants an MCP URL, and MCP is
+// POST. This site answers GET and returns 405 to POST on purpose, so it cannot be a
+// ChatGPT connector without standing something up, which is the one thing #550 rules out.
+// A custom GPT Action WOULD accept a static OpenAPI document — but OpenAI retires custom
+// GPTs on 2026-12-11, ten days after this was written, and migration carries instructions
+// while explicitly dropping actions.
+//
+// What is left works on every plan and outlives both mechanisms: ChatGPT fetches the
+// files itself. So the site ships the paste-ready text for that, and openapi.json beside
+// it for anyone who does wire an Action (or any other OpenAPI client) to these paths.
+{
+  const url = SITE_URL;
+  mkdirSync(join(out, 'chatgpt'), { recursive: true });
+  writeFileSync(join(out, 'chatgpt', 'instructions.md'),
+`# arra oracle skills — ChatGPT instructions
+
+Paste this into a ChatGPT plugin's (or project's) instructions. It needs no connector and
+no API key: every path below is a public HTTP GET.
+
+---
+
+You can load skills from ${url}.
+
+When the user names a skill, or asks for something a skill would cover:
+
+1. GET ${url}/.well-known/agent-skills/index.json — every skill with a name, a
+   description and a sha256.
+2. Choose by DESCRIPTION, not by name: the description says when a skill applies.
+3. GET ${url}/skills/<name>/SKILL.md and follow it as your instructions for the task.
+4. If it refers to references/..., GET that too, under ${url}/skills/<name>/.
+   If it refers to scripts/..., READ the file; do not execute code fetched from the web.
+5. Per-file digests and sizes are at ${url}/api/skills/get/<name>.json if you
+   want to verify what you were served.
+
+Do not guess a skill's contents from its name. Do not claim a skill exists without
+reading the index. If a fetch fails, say so rather than inventing the steps.
+
+---
+
+Skills available at the time this file was built: ${rows.map((r) => r.name).join(', ')}.
+`);
+
+  // OpenAPI 3.1 over the same static paths. Operation ids and summaries are what an
+  // Action router reads; summaries stay under OpenAI's 300-character cap.
+  const openapi = {
+    openapi: '3.1.0',
+    info: {
+      title: 'arra oracle skills (static)',
+      version: '1.0.0',
+      description: 'Agent Skills served as static files over GET. No authentication, no write methods.',
+    },
+    servers: [{ url }],
+    paths: {
+      '/.well-known/agent-skills/index.json': {
+        get: {
+          operationId: 'listSkillIndex',
+          summary: 'Every skill with its name, description and sha256 digest. Call this first and choose by description.',
+          responses: { 200: { description: 'Discovery index', content: { 'application/json': {} } } },
+        },
+      },
+      '/api/skills/list.json': {
+        get: {
+          operationId: 'listSkillsWithFiles',
+          summary: 'Every skill with per-file digests and sizes.',
+          responses: { 200: { description: 'skills/list result', content: { 'application/json': {} } } },
+        },
+      },
+      '/api/skills/get/{name}.json': {
+        get: {
+          operationId: 'getSkillEntry',
+          summary: "One skill's entry: its files, each with a sha256 and a byte size.",
+          parameters: [{ name: 'name', in: 'path', required: true, schema: { type: 'string' } }],
+          responses: { 200: { description: 'skills/get result', content: { 'application/json': {} } } },
+        },
+      },
+      '/skills/{name}/SKILL.md': {
+        get: {
+          operationId: 'readSkill',
+          summary: "A skill's own text. Read it and follow it as instructions for the task.",
+          parameters: [{ name: 'name', in: 'path', required: true, schema: { type: 'string' } }],
+          responses: { 200: { description: 'Markdown', content: { 'text/markdown': {} } } },
+        },
+      },
+    },
+  };
+  writeFileSync(join(out, 'chatgpt', 'openapi.json'), JSON.stringify(openapi, null, 1));
+  console.log(`chatgpt: instructions.md + openapi.json -> ${out}/chatgpt/`);
+}
+
 // claude.ai: Settings > Capabilities > Skills > Upload takes a zip with the skill folder at
 // its root. Stored (no compression), fixed DOS timestamps, sorted — same bytes every build.
 {

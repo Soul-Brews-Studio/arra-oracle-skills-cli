@@ -192,6 +192,27 @@ for (const name of served) {
 }
 ok(`claude-ai: ${served.length} upload zips, each with <skill>/SKILL.md at its root`);
 
+// ── 8b. the chatgpt layer: instructions that name every served skill, and an
+//        OpenAPI document whose server and paths actually resolve on this site ────────
+const instr = (await GET('chatgpt/instructions.md')).toString('utf8');
+for (const name of served) assert.ok(instr.includes(name), `chatgpt/instructions.md omits ${name}`);
+assert.ok(instr.includes('/.well-known/agent-skills/index.json'), 'instructions do not point at the index');
+const oas = await J('chatgpt/openapi.json');
+assert.equal(oas.openapi, '3.1.0');
+assert.ok(oas.servers?.[0]?.url, 'openapi has no server');
+for (const [route, item] of Object.entries(oas.paths)) {
+  assert.ok(item.get?.operationId, `${route}: no operationId — an Action router needs one`);
+  // OpenAI caps endpoint summaries at 300 characters; over that the Action is rejected.
+  assert.ok(item.get.summary.length <= 300, `${route}: summary ${item.get.summary.length} > 300`);
+  // Every documented path must be a path this site really serves. A template stands in
+  // for a real skill so the check is of the route, not of one name.
+  const probe = route.replace('{name}', served[0]);
+  await GET(probe.replace(/^\//, ''));
+}
+assert.ok(!Object.values(oas.paths).some((i) => Object.keys(i).some((m) => m !== 'get')),
+  'openapi declares a non-GET method; this site answers GET only');
+ok(`chatgpt: instructions name all ${served.length} skills; openapi 3.1 with ${Object.keys(oas.paths).length} GET operations, every path fetched`);
+
 // ── 9. llms.txt, and .nojekyll — without which Pages renders SKILL.md to HTML ──────
 const llms = (await GET('llms.txt')).toString('utf8');
 for (const name of served) assert.ok(llms.includes(`/skills/${name}/SKILL.md`), `llms.txt omits ${name}`);

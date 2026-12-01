@@ -76,7 +76,7 @@ more wrong destinations on our side than on theirs.
 
 | want | add |
 |---|---|
-| a smaller set | `-p standard` · `-p minimal` — counts in the Profiles table below |
+| a smaller set | `-p standard` · `-p minimal` — the default is `full`; counts in the Profiles table below |
 | experimental too | `-p lab` |
 | a few extra skills | `-s recap rrr trace` — added **on top of** the profile |
 | a specific agent | `--agent codex` · `cursor` · `opencode` · `gemini-cli` · `claude-code` |
@@ -244,8 +244,8 @@ Switch anytime: `/go standard`, `/go full`, `/go lab`
 ## CLI
 
 ```
-init [options]                      # first-time setup: install the minimal profile globally
-install [options]                   # install skills (default profile: minimal); alias: add
+init [options]                      # first-time setup: install the full profile globally
+install [options]                   # install skills (default profile: full); alias: add
 uninstall [options]                 # remove installed skills
 select [options]                    # interactive skill picker
 list [options]                      # show installed skills

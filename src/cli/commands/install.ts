@@ -35,8 +35,15 @@ async function computePreviewSkillNames(
     return [...new Set(options.skill)];
   }
 
+  // Default profile is `full` (Nat, 2026-12-01). It was `minimal`, which gave a newcomer 7
+  // skills and no way to know the other 28 existed — and the 2026-12-01 usage census found
+  // 16 of 30 shelf skills with ZERO recorded use, which is a discovery problem before it is
+  // a curation one. Removal is one command (`npx skills remove <name>`, `uninstall -s
+  // <name>`, both verified), so shipping everything and letting a reader subtract is the
+  // cheaper mistake. `full` still excludes lab-only skills, and secret, zombie and
+  // deprecated ones.
   const resolved = resolveProfile(
-    options.profile || 'minimal',
+    options.profile || 'full',
     allNames,
     secretNames,
     zombieNames,
@@ -60,7 +67,7 @@ export function registerInstall(program: Command, version: string) {
     .option('-l, --local', 'Install to project .claude/skills/ (explicit form of the default)')
     .option('-a, --agent <agents...>', 'Target specific agents (e.g., claude-code, opencode)')
     .option('-s, --skill <skills...>', 'Install specific skills by name')
-    .option('-p, --profile <name>', 'Install a skill profile (minimal, standard, full, lab)', 'minimal')
+    .option('-p, --profile <name>', 'Install a skill profile (minimal, standard, full, lab)', 'full')
     // #331: --list moved off -l to free it for --local. Long form only.
     .option('--list', 'List available skills without installing')
     .option('-y, --yes', 'Skip confirmation prompts')

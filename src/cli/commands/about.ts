@@ -1,6 +1,7 @@
 import type { Command } from 'commander';
 import { agents, detectInstalledAgents } from '../agents.js';
 import { claudeConfigDir } from '../claude-config-dir.js';
+import { readText } from '../fs-portable.js';
 
 export function registerAbout(program: Command, version: string) {
   program
@@ -75,7 +76,7 @@ export function registerAbout(program: Command, version: string) {
       const manifestPath = join(claudeConfigDir(), 'skills', '.arra-oracle-skills.json');
       if (existsSync(manifestPath)) {
         try {
-          const manifest = JSON.parse(await Bun.file(manifestPath).text());
+          const manifest = JSON.parse(await readText(manifestPath));
           console.log(`\n  Installed: v${manifest.version} (${manifest.skills?.length || '?'} skills)`);
           console.log(`  Installed at: ${manifest.installedAt}`);
         } catch {}

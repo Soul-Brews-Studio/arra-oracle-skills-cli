@@ -1,0 +1,78 @@
+# Publish the static Agent Skills site (issue #550).
+#
+# Nothing runs on our side: Pages answers GET and nothing else. The site is built here and
+# uploaded as an artifact rather than committed, because it is derived entirely from
+# skills/ and committing it would put a second copy of every skill in the repo.
+#
+# The build is gated before it is uploaded. A deploy of a site whose published digests do
+# not match its own files would be worse than no deploy: a client that verifies a digest
+# would report corruption, and the index is the thing clients are told to trust.
+name: Pages (static Agent Skills)
+
+on:
+  push:
+    branches: [alpha]
+    paths:
+      - 'skills/**'
+      - 'scripts/static-*.mjs'
+      - '.github/workflows/pages.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# One deploy at a time, and never cancel one in flight: a half-replaced site serves files
+# whose digests belong to two different builds.
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        # The build enumerates with `git ls-files`, so it needs a real checkout, not an export.
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: latest
+      - run: bun install --frozen-lockfile
+      - name: Leak sweep (reported, non-blocking — the build excludes what it finds)
+        run: bun run static:leaks || true
+      - name: Build and check the site
+        run: bun run static:check
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    # A step output is not visible to another job unless the job republishes it, so the
+    # acceptance job would otherwise fall back to the hard-coded URL and silently test the
+    # PREVIOUS deploy on a repo whose Pages name ever changes.
+    outputs:
+      url: ${{ steps.deploy.outputs.page_url }}
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - id: deploy
+        uses: actions/deploy-pages@v4
+
+  acceptance:
+    # The real test (Nat, 2026-12-01): GET the deployed URL and verify every digest, every
+    # api/*.json, the zips, and that POST is refused. The local run is only a pre-check.
+    needs: deploy
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: latest
+      - run: bun install --frozen-lockfile
+      - name: Acceptance against the live Pages URL
+        run: bun run static:live "${{ needs.deploy.outputs.url }}" skills

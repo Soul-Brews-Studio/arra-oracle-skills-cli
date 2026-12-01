@@ -172,12 +172,13 @@ npx skills add Soul-Brews-Studio/arra-oracle-skills-cli -g -s about-oracle -s aw
 
 | skill | what it does |
 |---|---|
+| `arra-skills-site` | Read any arra oracle skill straight from its… |
 | `create-shortcut` | Create local skills as shortcuts |
 | `go` | Manage Oracle skills |
 | `oracle-cheatsheet` | Generate a copy-paste cheat sheet from the… |
 
 ```bash
-npx skills add Soul-Brews-Studio/arra-oracle-skills-cli -g -s create-shortcut -s go -s oracle-cheatsheet
+npx skills add Soul-Brews-Studio/arra-oracle-skills-cli -g -s arra-skills-site -s create-shortcut -s go -s oracle-cheatsheet
 ```
 
 <!-- groups:end -->
@@ -186,39 +187,40 @@ npx skills add Soul-Brews-Studio/arra-oracle-skills-cli -g -s create-shortcut -s
 
 <!-- skills:start -->
 
-📚 **29 skills**
+📚 **30 skills**
 
 | # | Skill | Group | Type | Description |
 |---|-------|-------|------|-------------|
 | 1 | **about-oracle** | oracle | skill + subagent | What is Oracle |
-| 2 | **awaken** | oracle | skill | Guided Oracle birth and awakening ritual |
-| 3 | **bampenpien** | thinking | skill | บำเพ็ญเพียร |
-| 4 | **bud** | oracle | skill | Create a new oracle via maw bud |
-| 5 | **create-shortcut** | toolkit | skill | Create local skills as shortcuts |
-| 6 | **dig** | session | skill | Mine Claude Code sessions |
-| 7 | **evolution** | code | skill | Learn a codebase by reading what CHANGED |
-| 8 | **fearless** | thinking | skill | Turn "I am afraid to do this" into a list of… |
-| 9 | **feel** | session | skill | Capture how the system feels |
-| 10 | **find-root-cause** | code | skill | Trace the root cause of a problem |
-| 11 | **forward** | session | skill | Hand off the current session to the next one |
-| 12 | **go** | toolkit | skill | Manage Oracle skills |
-| 13 | **incubate** | code | skill | Clone or create repos for active development |
-| 14 | **learn** | code | skill + subagent | Explore a codebase with parallel Haiku… |
-| 15 | **oracle-cheatsheet** | toolkit | skill | Generate a copy-paste cheat sheet from the… |
-| 16 | **oracle-family-scan** | oracle | skill + code | Oracle Family Registry |
-| 17 | **oracle-prism** | thinking | skill | Multi-perspective analysis |
-| 18 | **philosophy** | thinking | skill | Display Oracle philosophy |
-| 19 | **project** | code | skill + code | Clone and track external repos |
-| 20 | **psi** | oracle | skill | Attach a code repo's ψ vault to a caretaker… |
-| 21 | **recap** | session | skill + code | Session orientation and awareness |
-| 22 | **resonance** | session | skill | Capture a resonance moment |
-| 23 | **round-table** | oracle | skill + code | Convene a Round Table (โต๊ะกลม): 3–8 souls |
-| 24 | **rrr** | session | skill | Create a session retrospective with an AI… |
-| 25 | **soul** | oracle | skill + code | Bring an Oracle into the current repo |
-| 26 | **trace** | code | skill | Find projects, code, and knowledge across… |
-| 27 | **trinity** | thinking | skill | Retire something properly |
-| 28 | **where-we-are** | session | skill | Session awareness |
-| 29 | **who-are-you** | oracle | skill | Know ourselves |
+| 2 | **arra-skills-site** | toolkit | skill | Read any arra oracle skill straight from its… |
+| 3 | **awaken** | oracle | skill | Guided Oracle birth and awakening ritual |
+| 4 | **bampenpien** | thinking | skill | บำเพ็ญเพียร |
+| 5 | **bud** | oracle | skill | Create a new oracle via maw bud |
+| 6 | **create-shortcut** | toolkit | skill | Create local skills as shortcuts |
+| 7 | **dig** | session | skill | Mine Claude Code sessions |
+| 8 | **evolution** | code | skill | Learn a codebase by reading what CHANGED |
+| 9 | **fearless** | thinking | skill | Turn "I am afraid to do this" into a list of… |
+| 10 | **feel** | session | skill | Capture how the system feels |
+| 11 | **find-root-cause** | code | skill | Trace the root cause of a problem |
+| 12 | **forward** | session | skill | Hand off the current session to the next one |
+| 13 | **go** | toolkit | skill | Manage Oracle skills |
+| 14 | **incubate** | code | skill | Clone or create repos for active development |
+| 15 | **learn** | code | skill + subagent | Explore a codebase with parallel Haiku… |
+| 16 | **oracle-cheatsheet** | toolkit | skill | Generate a copy-paste cheat sheet from the… |
+| 17 | **oracle-family-scan** | oracle | skill + code | Oracle Family Registry |
+| 18 | **oracle-prism** | thinking | skill | Multi-perspective analysis |
+| 19 | **philosophy** | thinking | skill | Display Oracle philosophy |
+| 20 | **project** | code | skill + code | Clone and track external repos |
+| 21 | **psi** | oracle | skill | Attach a code repo's ψ vault to a caretaker… |
+| 22 | **recap** | session | skill + code | Session orientation and awareness |
+| 23 | **resonance** | session | skill | Capture a resonance moment |
+| 24 | **round-table** | oracle | skill + code | Convene a Round Table (โต๊ะกลม): 3–8 souls |
+| 25 | **rrr** | session | skill | Create a session retrospective with an AI… |
+| 26 | **soul** | oracle | skill + code | Bring an Oracle into the current repo |
+| 27 | **trace** | code | skill | Find projects, code, and knowledge across… |
+| 28 | **trinity** | thinking | skill | Retire something properly |
+| 29 | **where-we-are** | session | skill | Session awareness |
+| 30 | **who-are-you** | oracle | skill | Know ourselves |
 
 <!-- skills:end -->
 
@@ -232,8 +234,8 @@ Profiles are our CLI's idea, not `npx skills`'s — one flag for a whole set.
 |---------|-------|--------|
 | **minimal** | 7 | `about-oracle`, `forward`, `go`, `recap`, `rrr`, `trace`, `who-are-you` |
 | **standard** | 22 | `about-oracle`, `awaken`, `bampenpien`, `bud`, `create-shortcut`, `dig`, `feel`, `forward`, `go`, `incubate`, `learn`, `oracle-cheatsheet`, `oracle-family-scan`, `oracle-prism`, `oracle-write-complete-book`, `psi`, `recap`, `resonance`, `rrr`, `trace`, `where-we-are`, `who-are-you` |
-| **full** | 34 | all except `dream`, `fyi`, `watch` |
-| **lab** | 37 | all |
+| **full** | 35 | all except `dream`, `fyi`, `watch` |
+| **lab** | 38 | all |
 
 Switch anytime: `/go standard`, `/go full`, `/go lab`
 
@@ -263,6 +265,35 @@ deprecate <skill> [message]         # mark a bundled skill deprecated (maintaine
 `--help` on any of them is the authority; this list is checked against
 `src/cli/commands/*.ts` (13 modules, 14 commands — `xray.ts` registers both `inspect`
 and `xray`, and `install` answers to `add`).
+
+## No install at all — the static site
+
+The shelf is also published as plain files on GitHub Pages, laid out as the MCP Skills
+extension ([SEP-2640](https://modelcontextprotocol.io/seps/2640-skills-extension)) answers:
+
+```
+https://soul-brews-studio.github.io/arra-oracle-skills-cli
+  .well-known/agent-skills/index.json   every skill, with a sha256 each
+  api/skills/list.json                  per-file digests and sizes
+  api/skills/get/<name>.json            one skill's entry
+  skills/<name>/SKILL.md                the skill itself
+  claude-ai/<name>.zip                  upload bundle for claude.ai
+```
+
+**Nothing runs on our side.** Pages answers GET; `POST` is refused, and CI asserts that, so
+the site cannot be mistaken for a remote connector. An agent reads it with `curl` — the
+`arra-skills-site` skill is that walkthrough — and a local helper can bridge the same files
+to a stdio MCP server, on the reader's machine, not ours.
+
+Every digest is reproducible from a clone (`bun run static:build`), and
+`bun run static:check` verifies the built site against the SDK's own `skillEntry()`. The
+acceptance run is `bun run static:live <url>`, against the deployed site, because only that
+can see Pages' content types and its refusal of POST.
+
+Two things the site is not: it is not the installer (nothing lands on disk), and it is not
+necessarily the whole shelf — a leak sweep (`bun run static:leaks`) holds back any skill
+whose files mention fleet-private infrastructure, so the index is the authority on what is
+actually served.
 
 ## Developing a Skill
 

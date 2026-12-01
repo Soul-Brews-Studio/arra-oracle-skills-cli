@@ -55,6 +55,13 @@ const gates: Gate[] = [
   { name: 'CLI answers --help, agents, --list', run: sh('bun run src/cli/index.ts --help >/dev/null && bun run src/cli/index.ts agents >/dev/null') },
   { name: 'tests (unit + e2e)', run: sh('bun test ./__tests__/ ./tests-e2e/') },
   { name: 'registry snapshot fresh', run: sh('bash scripts/check_registry_snapshot.sh >/dev/null') },
+  // The static Agent Skills site (issue #550). Builds site/ and checks the FILES: every
+  // published sha256 and size, the discovery index, each precomputed api/*.json against
+  // the SDK's own skillEntry(), no file published that is not committed, and a byte-identical
+  // rebuild. This is the local PRE-CHECK; the acceptance run is `bun run static:live <url>`
+  // against the deployed Pages site, which is the only thing that can see Pages' content
+  // types and its refusal of POST.
+  { name: 'static skills site (build + digests + determinism)', run: sh('node scripts/static-build.mjs skills site >/dev/null && node scripts/static-test.mjs site skills >/dev/null') },
 ];
 
 const results: { name: string; code: number }[] = [];

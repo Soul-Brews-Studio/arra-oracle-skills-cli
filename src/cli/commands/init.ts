@@ -8,7 +8,7 @@ export function registerInit(program: Command, version: string) {
   program
     .command('init')
     .description('First-time setup: install minimal profile globally')
-    .option('-p, --profile <name>', 'Profile to install (minimal, standard, full, lab)', 'minimal')
+    .option('-p, --profile <name>', 'Profile to install (minimal, standard, full, lab)', 'full')
     .option('-y, --yes', 'Skip confirmation prompts')
     .action(async (options) => {
       p.intro(`🔮 Oracle Skills Init v${version}`);

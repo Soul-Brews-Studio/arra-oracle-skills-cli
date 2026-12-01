@@ -67,10 +67,17 @@ describe('#458 install -s is additive, not profile + skill', () => {
     expect(names.length).toBe(8);
   }, 120_000);
 
-  it('bare install still resolves the default profile', async () => {
-    const names = await installed([]);
-    expect(names).toContain('recap');
-    expect(names).not.toContain('psi');
-    expect(names.length).toBe(7);
+  it('bare install still resolves the default profile, which is now full', async () => {
+    // The default moved minimal -> full on 2026-12-01. What this test is really about —
+    // that a bare install resolves a PROFILE rather than nothing, and that `-s` is
+    // additive on top — is unchanged; only which profile is the default moved.
+    // Asserted against what `-p full` actually installs rather than a hardcoded count,
+    // so adding a skill does not break this test for the wrong reason.
+    const bare = await installed([]);
+    const explicitFull = await installed(['-p', 'full']);
+    expect(bare.sort()).toEqual(explicitFull.sort());
+    expect(bare).toContain('recap');
+    expect(bare).toContain('psi');        // excluded back when the default was minimal
+    expect(bare).not.toContain('dream');  // full still excludes lab-only skills
   }, 120_000);
 });

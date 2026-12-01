@@ -18,7 +18,8 @@
  * `skills/` on disk. Those are different sets on any branch that adds or removes a skill,
  * and taking one from the clone while taking the other from the working tree made this
  * gate fail on every such PR until it merged — PR #551 added one skill and went red with
- * "1 shelf skill(s) not installed: arra-skills-site", which was true of the published
+ * "1 shelf skill(s) not installed: arra-skills-site" (that skill's name at the time; it is
+ * now arra-oracle), which was true of the published
  * commit and irrelevant to the change. A gate with two sources for one fact reports the
  * disagreement between them, not the health of what it tests.
  *

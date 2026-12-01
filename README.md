@@ -172,13 +172,13 @@ npx skills add Soul-Brews-Studio/arra-oracle-skills-cli -g -s about-oracle -s aw
 
 | skill | what it does |
 |---|---|
-| `arra-skills-site` | Read any arra oracle skill straight from its… |
+| `arra-oracle` | Read any arra oracle skill straight from its… |
 | `create-shortcut` | Create local skills as shortcuts |
 | `go` | Manage Oracle skills |
 | `oracle-cheatsheet` | Generate a copy-paste cheat sheet from the… |
 
 ```bash
-npx skills add Soul-Brews-Studio/arra-oracle-skills-cli -g -s arra-skills-site -s create-shortcut -s go -s oracle-cheatsheet
+npx skills add Soul-Brews-Studio/arra-oracle-skills-cli -g -s arra-oracle -s create-shortcut -s go -s oracle-cheatsheet
 ```
 
 <!-- groups:end -->
@@ -192,7 +192,7 @@ npx skills add Soul-Brews-Studio/arra-oracle-skills-cli -g -s arra-skills-site -
 | # | Skill | Group | Type | Description |
 |---|-------|-------|------|-------------|
 | 1 | **about-oracle** | oracle | skill + subagent | What is Oracle |
-| 2 | **arra-skills-site** | toolkit | skill | Read any arra oracle skill straight from its… |
+| 2 | **arra-oracle** | toolkit | skill | Read any arra oracle skill straight from its… |
 | 3 | **awaken** | oracle | skill | Guided Oracle birth and awakening ritual |
 | 4 | **bampenpien** | thinking | skill | บำเพ็ญเพียร |
 | 5 | **bud** | oracle | skill | Create a new oracle via maw bud |
@@ -282,7 +282,7 @@ https://soul-brews-studio.github.io/arra-oracle-skills-cli
 
 **Nothing runs on our side.** Pages answers GET; `POST` is refused, and CI asserts that, so
 the site cannot be mistaken for a remote connector. An agent reads it with `curl` — the
-`arra-skills-site` skill is that walkthrough — and a local helper can bridge the same files
+`arra-oracle` skill is that walkthrough — and a local helper can bridge the same files
 to a stdio MCP server, on the reader's machine, not ours.
 
 Every digest is reproducible from a clone (`bun run static:build`), and

@@ -1,15 +1,21 @@
 ---
-name: arra-skills-site
-description: Read any arra oracle skill straight from its public static site over plain HTTP GET — no install, no MCP server, no CLI. Fetches the discovery index, picks the skill whose description matches the task, reads its SKILL.md and follows it, and verifies the sha256 the site publishes. Use when a skill is named but not installed here, when the user says "get the skill from the site", "load a named skill from arra", "use the static skills site", "read the skill over GET", or when running somewhere with no filesystem access to ~/.claude/skills. Do NOT use for a skill already installed locally (invoke it directly), to install skills onto a machine (use npx skills add or the arra CLI), or to write a new skill.
+name: arra-oracle
+description: Read any arra oracle skill straight from its public static site over plain HTTP GET — no install, no MCP server, no CLI. Fetches the discovery index, picks the skill whose description matches the task, reads its SKILL.md and follows it, and verifies the sha256 the site publishes. Use when a skill is named but not installed here, when the user says "arra oracle", "bring arra oracle here", "get the skill from the site", "load a named skill from arra", "use the static skills site", "read the skill over GET", or when running somewhere with no filesystem access to ~/.claude/skills. Do NOT use for a skill already installed locally (invoke it directly), to install skills onto a machine (use npx skills add or the arra CLI), or to write a new skill.
 argument-hint: "[skill-name | a task to find a skill for]"
 group: toolkit
 tier: full
 ---
 
-# /arra-skills-site — read a skill from the static site
+# /arra-oracle — the front door, over plain HTTP
 
 > The site answers GET and nothing else. There is no server to start and nothing to trust
 > beyond bytes you can hash yourself.
+
+This is the **front door**: run it anywhere, with no install, and you get the skills. It
+pairs with `/who-are-you` — that one asks who is here, this one brings what they can do.
+
+Not to be confused with `/about-oracle`, which explains what an Oracle *is*. This skill
+fetches and follows actual skills from a public static site.
 
 ```
 https://soul-brews-studio.github.io/arra-oracle-skills-cli
@@ -68,7 +74,7 @@ run `bun run static:build` to get the same ones.
 ## On claude.ai
 
 This skill is the whole integration — upload it under **Settings › Capabilities › Skills**
-(or take `claude-ai/arra-skills-site.zip` from the site) and Claude becomes the client,
+(or take `claude-ai/arra-oracle.zip` from the site) and Claude becomes the client,
 reading the files over GET. One setting matters: add
 `soul-brews-studio.github.io` under **Settings › Capabilities › Allowed websites**, or the
 sandbox shell gets a `403` from the egress proxy and cannot fetch or hash anything.

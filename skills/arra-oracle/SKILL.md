@@ -31,7 +31,7 @@ Everything below is one `GET` away. Paths are relative to that base.
 | one skill's actual text | `/skills/<name>/SKILL.md` |
 | a supporting file | `/skills/<name>/<path>` |
 | what is in a folder | `/api/resources/directory/<path>.json` |
-| the whole folder as one file | `/.well-known/agent-skills/<name>.tar.gz` |
+| the whole folder as one file | `/.well-known/agent-skills/<name>.tar` (uncompressed, on purpose — see below) |
 | the map of all of the above | `/api/index.json` |
 
 ## Step 1 — find the skill
@@ -70,6 +70,13 @@ curl -s "$BASE/api/skills/get/<name>.json" | python3 -m json.tool | head -40
 `api/skills/get/<name>.json` carries `digest` **and** `size` per file. Both are checked in
 CI against the bytes the site serves, and the digests are reproducible: clone the repo and
 run `bun run static:build` to get the same ones.
+
+The archives are plain `.tar`, not `.tar.gz`, and that is why the second half of that
+sentence is true. A gzip's bytes are not the builder's to reproduce — the same tar
+compressed by two different zlib builds gave `94edb423…` on the site and `b3ce4e4e…` on
+another machine, differing in the OS byte and the compressed stream while the tar inside
+was byte-identical. The digest a reader checks has to be a digest a reader can recompute,
+so nothing here is compressed.
 
 ## On claude.ai
 

@@ -13,7 +13,7 @@
 import { readdirSync, readFileSync, writeFileSync, mkdirSync, rmSync, statSync, cpSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { createHash } from 'node:crypto';
-import { gzipSync } from 'node:zlib';
+
 import { execFileSync } from 'node:child_process';
 import { sweep } from './static-leaks.mjs';
 
@@ -52,9 +52,22 @@ const front = (md) => Object.fromEntries(
   [...(md.match(/^---\n([\s\S]*?)\n---/)?.[1] ?? '').matchAll(/^([\w-]+):\s*(.*)$/gm)].map((m) => [m[1], m[2].trim()]),
 );
 
-// ustar with fixed metadata (mode 0644/0755, uid/gid 0, mtime 0) over sorted paths, and
-// node's gzip writes mtime 0 — so the same inputs produce the same bytes, and the digest
-// published in the index is reproducible by anyone who clones this repo.
+// ustar with fixed metadata (mode 0644/0755, uid/gid 0, mtime 0), SKILL.md first and the
+// rest in code-unit order: the same inputs give the same bytes on any machine.
+//
+// NOT GZIPPED, and that is the whole point. The archives were `.tar.gz` and the digest
+// published in the index was the digest of the GZIP, which is not ours to reproduce:
+// measured 2026-12-01, the live site's awaken.tar.gz was 94edb423… and a rebuild from the
+// same commit on another machine gave b3ce4e4e…. The tar inside was byte-identical
+// (4074b6e1…, 40960 bytes both); only the wrapper differed — OS byte 0x03 vs 0x13, and a
+// different compressed stream from a different zlib build. So README and the
+// arra-oracle skill both promised digests a reader could reproduce with
+// `bun run static:build`, and for the 12 archives that promise was false.
+//
+// The local determinism gate could never catch it: it builds twice on ONE machine, where
+// the same zlib produces the same bytes. Plain tar costs ~353 KB across the site and makes
+// every published byte ours, so the digest is both verifiable-as-fetched and
+// reproducible-from-clone.
 function tar(files) {
   const blocks = [];
   for (const [name, data, exec] of files) {
@@ -69,7 +82,7 @@ function tar(files) {
     blocks.push(h, data, Buffer.alloc((512 - (data.length % 512)) % 512));
   }
   blocks.push(Buffer.alloc(1024));
-  return gzipSync(Buffer.concat(blocks), { level: 9 });
+  return Buffer.concat(blocks);
 }
 
 const excluded = sweep(src);
@@ -107,9 +120,9 @@ for (const name of names) {
   if (files.length === 1) {
     index.skills.push({ name, type: 'skill-md', description: fm.description, url: `../../skills/${name}/SKILL.md`, digest: sha(md) });
   } else {
-    const gz = tar(files.map((f) => [relative(dir, f), readFileSync(f), (statSync(f).mode & 0o111) !== 0]));
-    writeFileSync(join(out, '.well-known/agent-skills', `${name}.tar.gz`), gz);
-    index.skills.push({ name, type: 'archive', description: fm.description, url: `${name}.tar.gz`, digest: sha(gz) });
+    const archive = tar(files.map((f) => [relative(dir, f), readFileSync(f), (statSync(f).mode & 0o111) !== 0]));
+    writeFileSync(join(out, '.well-known/agent-skills', `${name}.tar`), archive);
+    index.skills.push({ name, type: 'archive', description: fm.description, url: `${name}.tar`, digest: sha(archive) });
   }
   rows.push({ name, description: fm.description, files: files.map((f) => relative(dir, f)) });
 }

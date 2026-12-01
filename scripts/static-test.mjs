@@ -12,7 +12,6 @@
 import { readFileSync, readdirSync, statSync, existsSync, mkdtempSync, rmSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { createHash } from 'node:crypto';
-import { gunzipSync } from 'node:zlib';
 import { tmpdir } from 'node:os';
 import { execFileSync } from 'node:child_process';
 import assert from 'node:assert/strict';
@@ -127,7 +126,10 @@ for (const s of index.skills) {
     // SKILL.md first is deliberate: a client streaming the tar meets the manifest before
     // anything else. It is not automatic — `rrr` has a tracked HOSTS.md, which sorts ahead
     // of SKILL.md in code-unit order and was first until the build was made to hoist it.
-    assert.ok(gunzipSync(b).subarray(0, 100).toString().startsWith('SKILL.md'), `${s.name}: SKILL.md must be first at the archive root`);
+    assert.ok(b.subarray(0, 100).toString().startsWith('SKILL.md'), `${s.name}: SKILL.md must be first at the archive root`);
+    assert.ok(s.url.endsWith('.tar'), `${s.name}: archives must be plain tar — a gzip digest is not reproducible off this machine`);
+    // ustar magic at offset 257 proves it is a real tar header, not a compressed blob.
+    assert.equal(b.subarray(257, 262).toString(), 'ustar', `${s.name}: no ustar magic`);
   }
 }
 const arch = index.skills.filter((s) => s.type === 'archive').length;

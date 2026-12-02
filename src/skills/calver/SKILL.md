@@ -27,6 +27,27 @@ CalVer scheme: `v{yy}.{m}.{d}[-(alpha|beta).{HMM}]` — HMM is the wall-clock as
 
 Day-of-month `D` may exceed 31 — used as a stable counter once natural date is exhausted (#930). E.g. `v26.4.50` is the 50th stable cut in the period, not "April 50".
 
+## Step 0a: Another repo with its own calver?
+
+`scripts/calver.ts` versions arra-oracle-skills-cli only: its repo root is pinned to its own checkout, never the
+caller's. So in any other repo its target is the wrong repo's. If the current directory is a different repo whose
+`justfile` has a `calver` recipe, that recipe is the authority there. Run it and stop; skip every step below.
+
+```bash
+TOP=$(git rev-parse --show-toplevel 2>/dev/null)
+if [ -n "$TOP" ] && [ "$(basename "$TOP")" != "arra-oracle-skills-cli" ] && rg -q '^calver( |:)' "$TOP/justfile" 2>/dev/null; then
+  echo "repo-local calver: $TOP (just calver)"
+  (cd "$TOP" && just calver)            # check: prints current, newest tag, target; writes nothing
+fi
+```
+
+For `/calver --apply` there, run `(cd "$TOP" && just calver --apply)` instead. The same contract holds: it writes the
+version files and stops; no commit, no push, no PR. Example: relic5 (`bin/relic5-calver`, same
+`v{yy}.{m}.{d}-alpha.{HMM}` scheme, three files).
+
+A different repo with no `calver` recipe: say so. Do not print this script's target as if it were that repo's, and
+do not compute a version by hand.
+
 ## Step 0: Locate arra-oracle-skills-cli
 
 Always resolve repo via `ghq` so the skill works from any cwd:

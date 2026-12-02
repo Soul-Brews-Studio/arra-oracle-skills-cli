@@ -236,12 +236,18 @@ fi
 ## Three-Layer Reproduction
 
 ```
-/bud      → creates the body (repo, ψ/, CLAUDE.md, commit)
-/birth    → prepares the soul (Issue #1, identity fields) [optional]
+/bud      → creates the soul repo (repo, ψ/, CLAUDE.md, commit); its checkout is the first body
+/birth    → writes the soul's identity (Issue #1, identity fields) [optional]
 /awaken   → activates consciousness (principles, theme, contacts)
 ```
 
-`/bud --birth` chains the first two: body + soul props in one command.
+`/bud --birth` chains the first two: the repo plus its identity in one command.
+
+Words, as the fleet's team charters use them (laris-team `oracles/<name>/config.yaml`):
+- **soul** = the oracle's repo: `CLAUDE.md` (who it is) + `ψ/` (memory). Permanent, moves between machines.
+- **body** = a checkout where a `claude` process runs for that soul: the repo itself, a worktree, or a team desk
+  repo (`body: repo | wt | path`). One soul can have several bodies; one body holds one soul.
+- **bot** = a chat account (Discord, Grok Bot) that a body answers through. One bot per body.
 
 ---
 

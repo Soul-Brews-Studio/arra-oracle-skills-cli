@@ -23,8 +23,8 @@ sessions, but do not omit required reflection or verification sections.
 
 ## Timeline
 
-<Real `HH:MM` (GMT+7) rows. Times come from session mining (`--bg`/`--combo`) or, in
-any mode including `--fg`, from verified git commit timestamps. Only fall back to ordered
+<Real `HH:MM` (GMT+7) rows. Times come from session mining (`--bg`) or, in any mode,
+from verified git commit timestamps. Only fall back to ordered
 untimed bullets when no timestamped evidence exists at all. Never estimate times.>
 
 - HH:MM — <event> (`<commit>`)

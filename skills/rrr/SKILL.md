@@ -1,7 +1,7 @@
 ---
 name: rrr
-description: Create a session retrospective with an AI diary and reusable lessons. Supports foreground, background, and combined execution across compatible agent hosts.
-argument-hint: "[--fg | --bg | --combo | --fork] [--light] [--relic]"
+description: Create a session retrospective with an AI diary and reusable lessons. Runs in the foreground by default; `--bg` hands it to a background writer that reads the saved session.
+argument-hint: "[--bg] [--relic]"
 group: session
 tier: minimal
 ---
@@ -15,49 +15,58 @@ cannot provide.
 
 ## Mode router
 
-Choose one execution mode:
+You state intent. The host decides how (see [HOSTS.md](HOSTS.md)); no flag names a mechanism.
 
 ```text
-/rrr                              # default: date + git evidence only — no mining
-/rrr --light                      # fastest: timeline + summary + lesson only
-/rrr --combo                      # foreground draft, then background evidence enrichment
-/rrr --bg                         # full retrospective in the background (only mode that mines)
-/rrr --bg --relic                 # ...and ask the relic5 hub for history off this disk
-/rrr --fg                         # explicit synonym for the default — same behavior
-/rrr --fork                       # a forked copy of THIS session writes it in the background
+/rrr                 # default: date + git evidence + this conversation. No mining.
+/rrr --bg            # a background writer reads the saved session. The only mode that mines.
+/rrr --bg --relic    # ...and also asks the relic5 hub for history that is not on this disk
 ```
 
-`--fg`, `--bg`, and `--combo` are mutually exclusive. If more than one is supplied,
-stop and report the valid syntax. **When none is supplied, use the default path** —
-synchronous, no background agent, real timestamps from `date` (step 1) and git commit
-history only. `--light` composes with the default path.
+| mode | mines the saved session | writer | returns |
+|---|---|---|---|
+| *(none)* | no | this turn | the paths, when written |
+| `--bg` | yes | one background writer | the destination, immediately |
+| `--relic` | yes, plus the hub | a modifier of `--bg`, not a mode | as `--bg` |
 
-| Mode | Required behavior |
-|---|---|
-| *(none)* | **Default.** Synchronous. Real times from `date` plus git commit times only. Never reads the session clock, JSONL, rollout files, or session databases. No background agent, no hidden mining. A thin git timeline is filled from the live conversation, one row per request (see "Thin-timeline guard"). Identical to `--fg`. |
-| `--light` | The default path with only Timeline, Summary, Lesson, and Metrics. For quick checkpoints; skips Diary, Feedback, Blockers, Self-Audit. |
-| `--combo` | Foreground artifact now, then background mining that enriches the same file with fuller evidence. Mark enrichment pending until it completes. |
-| `--bg` | The only mode that mines. Reads the persisted host session (session clock / JSONL / rollout, per [HOSTS.md](HOSTS.md)) and writes asynchronously. Announce the destination and return without waiting. |
-| `--fork` | Fork the live session into a background, non-interactive copy that resumes this conversation, writes the full retro and reports its paths. It has the conversation, so it writes like the foreground path, and it mines: its Timeline MUST come from the session clock and session events (see "Thin-timeline guard"). Host recipe in [HOSTS.md](HOSTS.md); see step 3. |
-| `--fg` | Explicit spelling of the default, kept for clarity/back-compat: current conversation context, `date`, and git evidence only. Do not run the session clock. Do not inspect persisted session transcripts, JSONL, rollout files, or session databases. Do not launch a hidden mining agent. |
+`--relic` without `--bg`, or two modes at once: stop and print the syntax above.
+
+### Retired flags — an unlisted flag never reaches the default path
+
+A flag this router does not list must never quietly fall through to the default. The human
+asked for something specific, and a different mode run without notice hands back a retro
+they did not ask for with no way to tell. That has already happened once: `2fef064`
+(2026-08-20) deleted `--quick`, `--detail`, `--deep` and `--teammate` without a tombstone,
+and every one of them has silently run the default path since.
+
+| typed | what happens | why |
+|---|---|---|
+| `--fg` | silently runs the default | it only ever meant the default, so nothing changes behaviour, and other skills' text still spells it |
+| `--fork` | one line naming `/rrr --bg`, then runs `--bg` | forking this session is one way a capable host starts the writer, never a separate choice |
+| `--light` | one line naming `/rrr`, then runs the default | 0 uses in 3.5 months of exposure (added 2026-08-21, `035769e`). A small session gets short sections, not a different mode |
+| `--combo` | one line naming `/rrr --bg`, then runs `--bg` | 1 use ever (2026-10-11), and its foreground-draft-then-enrich contract never ran once |
+| `--quick` `--detail` `--deep` `--teammate` | one line naming the replacement, then **stop** — write nothing | removed 2026-08-20 with no tombstone; they are not modes and must never silently become one again |
+
+Retiring a flag is a usage judgement, so it needs exposure as well as a count: a flag
+nobody typed in 3.5 months is evidence, a flag added last week is not. `--relic`
+(2026-11-30) and forking (2026-12-06) are both too new to judge that way, so neither was
+cut on usage — `--relic` stays a flag because only the human knows the work spanned
+machines, and forking became a host decision because only the host knows if it can.
 
 ### Why the default never mines
 
-Mining even "just timestamps" still means opening a persisted transcript — cost on
-every run, and a trust question on hosts where reading session storage is not free
-to assume. `date` plus git commit history needs no host adapter and is always
-available, so it is the default rather than the session clock.
+Mining even "just timestamps" means opening a persisted transcript: a cost on every run,
+and a trust question on hosts where reading session storage is not free to assume. `date`
+plus git commit history needs no host adapter and is always available.
 
-The historical failure mode this guards against is worse than `Duration: unknown`:
-pre-2026-08-20 retros filled timeline gaps with **estimated** times marked `~`,
-back-filled from the known end time. They are recognisable by their impossible
-regularity — `~04:11 ~04:12 ~04:13 …`, or neat five-minute steps — because real
-timestamps cluster unevenly (four events inside one minute, then nothing for twenty).
+The failure this guards against is worse than `Duration: unknown`: pre-2026-08-20 retros
+filled timeline gaps with **estimated** times marked `~`, back-filled from the known end
+time. They are recognisable by impossible regularity — `~04:11 ~04:12 ~04:13 …`, neat
+five-minute steps — because real timestamps cluster unevenly.
 
-The ban stands regardless of mode: never emit an estimated timestamp, with or without
-a tilde. If no commit landed this session, say `unknown` — do not decorate the gap,
-and do not reach for the session clock just to fill it. That reach is `--bg`'s job,
-on request, not the default's.
+The ban stands in every mode: never emit an estimated timestamp, with or without a tilde.
+If no commit landed this session, say `unknown`; do not decorate the gap, and do not reach
+for the session clock just to fill it. That reach is `--bg`'s job, on request.
 
 ### Thin-timeline guard (Nat, 2026-12-06: "you missed the timeline?")
 
@@ -69,33 +78,27 @@ honest `unknown`.
 After step 1, count the timeline rows git gives you. **Fewer than 3 rows, or any gap over
 15 minutes**, while the conversation clearly had more work than that, means the guard fires:
 
-- **Default, `--fg`, `--light`** — still no transcript reads. Walk the current conversation
-  and write **one row per user request**, in order (merge requests in the same minute). Rows
-  that a commit time covers keep their `HH:MM`; the rest stay untimed — never guessed. Close
-  the section with one line: `Timeline thin: N requests, M timed by git — /rrr --bg or
-  --fork gives observed times.`
-- **`--bg`, `--combo`, `--fork`** — ask the host adapter for the **session clock** (when)
-  and **session events** (what: each user prompt, skill, agent and push, with its minute).
-  Resolve both through [HOSTS.md](HOSTS.md); Claude Code has reference scripts. Build one row
-  per user request plus every commit/push row, and tag
+- **Default** — still no transcript reads. Walk the current conversation and
+  write **one row per user request**, in order (merge requests in the same minute). Rows a
+  commit time covers keep their `HH:MM`; the rest stay untimed — never guessed. Close the
+  section with one line: `Timeline thin: N requests, M timed by git — /rrr --bg gives
+  observed times.`
+- **`--bg`** — ask the host adapter for the **session clock** (when) and **session events**
+  (what: each user prompt, skill, agent and push, with its minute), per
+  [HOSTS.md](HOSTS.md). Build one row per user request plus every commit/push row, and tag
   `Evidence Source: session-clock + session-events + git-commit-times`.
-- Adapter returns `evidence: none` — fall back to the default's per-request rows above.
+- Adapter returns `evidence: none` — fall back to the default's per-request rows.
 
-## Host capability contract
+## Host capabilities
 
-Before mining or delegation, read [HOSTS.md](HOSTS.md). Detect capabilities rather
-than assuming Claude Code paths, Claude JSONL, a particular agent API, or a model name.
+`--bg` needs two things from the host: a way to run a background agent, and a saved session
+it can attribute to this conversation. Detect them from [HOSTS.md](HOSTS.md); never assume
+Claude paths, a JSONL schema, an agent API, or a model name. Public output says **session
+mining**, not JSONL mining.
 
-Public output should say **session mining**, not **JSONL mining**. A host adapter may
-internally read JSONL, rollout files, or another supported source, but it must normalize
-the result and preserve source attribution.
-
-If background execution is unavailable:
-
-- `--fg` is unaffected.
-- `--bg` falls back to `--fg` and clearly reports that persisted mining was unavailable.
-- `--combo` keeps the foreground artifact, marks session enrichment unavailable, and
-  does not fabricate a completion notification.
+If either is missing, `--bg` runs the default path and the retro's evidence line says
+`Persisted session mining: unavailable — <reason>`. Never announce a background writer that
+was not started, or a completion that did not happen.
 
 ## Oracle root detection
 
@@ -132,8 +135,6 @@ local zone:
 export TZ='Asia/Bangkok'   # GMT+7 — retro timeline, header, and path stamps
 ```
 
-Use the smallest commands that accurately describe this session:
-
 ```bash
 date "+%H:%M %Z (%A %d %B %Y)"
 git -C "$ORACLE_ROOT" status --short
@@ -145,55 +146,25 @@ git -C "$ORACLE_ROOT" log --since='18 hours ago' \
   --date=format-local:'%H:%M' --format='%ad — %s (%h)' --reverse
 ```
 
-**Default and `--fg` — `date` plus git commit history first.** Build the
-timeline from the verified GMT+7 commit timestamps gathered above (real `HH:MM`
-rows), with the current `date` output as the closing timestamp. Never touch a session
-clock, JSONL, rollout file, or session database in these two modes — that is exactly what
-keeps them cheap and host-neutral. A thin result is filled from the live conversation, per
-the thin-timeline guard above.
+Build the Timeline from those commit timestamps (real `HH:MM` rows) with the current
+`date` as the closing row. This is every mode's baseline; the default uses
+nothing else, and a thin result is filled by the guard above.
 
-**Session clock — the mining source of `--bg`, `--combo` and `--fork` only.** Ask the host for observed
-times. *How* is the adapter's business; **what** is fixed by the SessionClock contract in
-[HOSTS.md](HOSTS.md):
-
-- [ ] times **observed**, never estimated or interpolated
-- [ ] attributable to this session and repository, or `evidence: none`
-- [ ] gap-aware, so an idle overnight is not counted as session time
-- [ ] **beats** — the minutes that actually had activity — not a start/end span
-- [ ] cheap: read timestamps, not content; if it would load the conversation into
-      context, return `none` instead
-- [ ] degrades honestly: no source → `evidence: none`, and that is a correct answer
-
-**`--relic` — an EXTRA evidence source, never a faster default (#519).** When a relic
-hub is reachable, it holds every machine's history, so it can answer what this session did
-on a box whose transcript is not on this disk. It composes with `--bg`; it does not
-replace the session clock.
-
-```text
-/rrr --bg --relic          # mine the local transcript AND ask the hub
-```
-
-- The hub is **relic5**. relic3 was frozen on 2026-10-15 — do not reach for it, and do not
-  write `relic3` in a retrospective's `Evidence Source` line.
-- Ask by the rarest literal you have (a session id, a filename, an error), not by topic
-  words; the index ranks topics and that is the wrong shape for "what did I do".
-- Every number taken from the hub is still a measurement and still cites where it came
-  from: `evidence: session-clock + relic5`. A hub answer never upgrades a guess.
-- Hub unreachable is not a failure — it is `evidence: session-clock` alone, or `none`.
-  **The default path still does not mine** (#519 asked for a fast path; the answer is that
-  the default's speed comes from not mining at all, so `--relic` belongs beside `--bg`).
-
-Resolve it the way your harness allows — Claude Code has a reference implementation
-(`scripts/session-clock.py`, ~50ms on a 16MB transcript); Codex should use its own rollout
-or session metadata; an unknown host returns `none`. Do not run one host's implementation
-against another host's layout on the assumption that it matches.
+**Session clock — `--bg` only.** Ask the host for observed times. *How* is the adapter's
+business; **what** it must satisfy is the SessionClock contract in [HOSTS.md](HOSTS.md):
+observed never estimated, attributable to this session, gap-aware, beats not spans, cheap,
+and `evidence: none` when it cannot. Resolve it the way your harness allows; do not run one
+host's implementation against another host's layout.
 
 Place rows on beats. Never interpolate a time between two beats. On `evidence: none`, fall
 back to commit times, then to untimed ordered bullets.
 
-Repository evidence (`date`, git log) is allowed and required in every mode. Persisted
-**agent-session** evidence is for `--bg`, `--combo` and `--fork` only — the default and
-`--fg` never request it.
+**`--relic` — an extra source for `--bg`, never a faster default (#519).** relic5 holds
+every machine's history, so it can say what this session did on a box whose transcript is
+not on this disk. Ask by the rarest literal you have (a session id, a filename, an error).
+Every number taken from the hub still cites it: `evidence: session-clock + relic5`. An
+unreachable hub is not a failure: the evidence is the session clock alone, or `none`.
+relic3 was frozen 2026-10-15; never name it in an `Evidence Source` line.
 
 ### 2. Resolve artifact paths
 
@@ -213,103 +184,40 @@ Write:
 
 ### 3. Execute the selected mode
 
-#### The background unit is the writer itself
+#### Default (no flag, or `--fg`)
 
-Every background mode delegates to **one agent that does the work and reports**. That
-agent *is* the background unit. It must not hand its own long step to a detached shell
-job.
-
-- A subagent already is the background: the host runs it off the parent's turn, keeps its
-  tool output out of the parent's context, and notifies the parent when it finishes. A
-  second mechanism inside it buys nothing.
-- A detached job started *inside* a writer outlives it. When the writer exits, that job's
-  exit code and output have no reader left, so a retro that never got written reads as a
-  finished one — the exact fabrication the rest of this skill exists to prevent.
-- Fan-out multiplies: one `/rrr` becomes N writers times M shell jobs, with nothing
-  holding the total. That is how m5 froze three times in July 2026.
-
-So `--bg`, `--combo` and `--fork` each start **one** writer, and that writer runs its
-steps inline. It may launch a detached job only when a human is meant to watch the output
-live — that case belongs to the host's pane runner (`/herdr-pane-run` on this fleet),
-which owns the wait and sends the real exit code back to a **named** agent that is still
-alive to read it.
-
-| want | use |
-|---|---|
-| parent keeps working, nobody watching | the writer, running inline |
-| a human watching progress live | the host's pane runner |
-| both | the pane runner, briefed by the writer |
-
+Write the artifact synchronously from current conversation context and repository
+evidence only. Set the header `Start / End` to the first and last commit time (or the
+current `date` clock when there are no commits), and `Duration` to their span. State
+`Persisted session mining: disabled` in the evidence note. Do not inspect persisted session
+transcripts, JSONL, rollout files or session databases, and do not launch a hidden mining
+agent.
 
 #### Background (`--bg`)
 
-Resolve every path and capability before delegation. Give one background writer the
-current context summary, repository evidence, normalized session evidence when
-available, destination paths, template requirements, and the anti-rationalization
-rules. Use the active host's model routing; never require a named vendor model.
+Resolve every path and capability first. Start **one** writer, chosen as
+[HOSTS.md](HOSTS.md) directs: a fork of this session when the host can (it inherits the
+conversation, so the Diary and Honest Feedback are written from it), otherwise a fresh
+writer given the conversation summary. Either way give it the repository evidence, the
+session clock and session events the adapter returned, the three destination paths,
+TEMPLATE.md, and these instructions: build the Timeline from session clock and events, one
+row per user request; make no git writes. Make `$PSI_RESOLVED` writable to it (a `ψ` symlink
+into another oracle's vault is outside a headless session's directory unless granted). Use
+the host's own model routing; never require a named vendor model. Return at once with the
+resolved absolute destination.
 
-Return immediately with the resolved absolute destination. If the host cannot keep work
-alive after returning, use the documented foreground fallback instead of pretending the
-task remains active.
+**The writer is the background unit.** It runs its steps inline and never spawns a detached
+job of its own: a job started inside a writer outlives it, so its exit code has no reader
+and a retro that was never written reads as a finished one (and one `/rrr` becomes N writers
+times M jobs — how m5 froze three times in July 2026). A subagent already runs off the
+parent's turn. Output a human must watch live goes through the host's pane runner
+(`/herdr-pane-run` on this fleet), which reports the real exit code to a named, live agent.
 
-#### Fork (`--fork`)
+**Sign-off.** When the writer reports, the parent opens the retro at the destination and
+counts timeline rows against user requests before announcing it. The writer drafts; the
+parent signs off. A retro that is not at the destination is never reported as saved.
 
-A forked copy of the live session writes the retro while the parent keeps working. It
-inherits the whole conversation, so the Diary and Feedback read like the foreground path;
-it is a mining mode, so its Timeline comes from the session clock and session events.
-Proven 2026-12-06 on a 249 MB transcript: 49 s, full template, parent kept working.
-
-1. Resolve the session by identity (`rrr-bind.py`, or the host's own handle), the vault
-   paths (step 2) and the segment start (session clock).
-2. Write the brief to a file. It must name the three output paths, say "**build the Timeline
-   from the session clock and session events, one row per user request**", and forbid git
-   writes.
-3. Start the fork in the background with the host's recipe — [HOSTS.md](HOSTS.md). The fork
-   must be a **new** session that reads this one, never a second writer on the same session,
-   and it needs the parent's login passed in explicitly. Use the active host's model routing;
-   never require a named vendor model.
-4. When it reports, **open the retro and count timeline rows against user requests** before
-   announcing it. The parent signs off; the fork only drafts.
-5. If the host cannot fork a session, say so and fall back to `--bg`.
-
-#### Light (`--light`)
-
-The default path with the reflective sections dropped — for a quick checkpoint mid-work
-where a full retro is not worth the tokens. Write **only**:
-
-- header metadata (with real `Start / End` and `Duration` from git commit history / `date`)
-- `## Timeline`
-- `## Session Summary` (2–3 sentences)
-- `## Lessons Learned` (or an evidence-backed `none`)
-- the metrics row
-
-Skip Diary, What Went Well / Could Improve, Blockers, Honest Feedback, Next Steps, Related
-Resources, and Self-Audit. Note `mode: light` in the evidence line so a reader knows the
-reflection was intentionally omitted rather than forgotten. The silent validation gate still
-applies to what *is* written.
-
-#### Default / Foreground (no flag, or explicit `--fg`)
-
-Write the artifact synchronously using current conversation context and repository
-evidence only. Build the Timeline from the **verified GMT+7 commit timestamps** gathered
-in step 1 — real `HH:MM` rows, not `unknown`. Set the header `Start / End` to the first
-and last commit time (or the current `date` clock when there are no commits this
-session), and `Duration` to their span. Only events with no timestamped evidence at all
-fall back to ordered untimed bullets, one per user request when the guard fires. State
-`Persisted session mining: disabled` in the evidence note.
-
-#### Combined (`--combo`)
-
-First write a complete, useful context-based retrospective synchronously. Its Timeline
-may contain ordered untimed entries and must include `Session enrichment: pending`.
-Then launch one background miner/writer using the host adapter. It updates the same file
-atomically: merge verified timestamps/evidence, replace the pending marker with the
-source and completion status, and preserve user edits made after the initial write.
-
-Use `--combo` when you want more than times — full transcript evidence, quoted decisions,
-tool-level detail. For times alone the default path is faster and cheaper. If the host
-cannot mine, replace the pending marker with `session enrichment unavailable` and leave the
-timeline as the session clock produced it — never fill it with estimates.
+If a background writer cannot be started, run the default path and say so.
 
 ### 4. Retrospective content
 
@@ -330,19 +238,18 @@ required reflection sections, and must still pass the silent validation gate.
 1. Never invent timestamps. A tilde does not license a guess — `~04:12` is a fabricated
    timestamp wearing a disclaimer. Evenly spaced rows (every 1 or 5 minutes) are the
    signature of back-filling from the end time; real ones cluster unevenly.
-2. All times render in **GMT+7 (Asia/Bangkok)** — the `TZ` exported in step 1 covers
-   `date` and `git --date=format-local` alike. Label rows plainly as `HH:MM` (GMT+7).
-3. Prefer verified times from these sources, in order: **git commit timestamps** →
-   **session clock beats** and **session events** (`--bg`/`--combo`/`--fork` only) →
-   `date`'s current clock for the closing entry. Never interpolate a row time between two beats.
-4. Same-day sessions show the date once and `HH:MM` in rows.
-5. Multi-day sessions group rows under `### YYYY-MM-DD`.
-6. Only fall back to ordered untimed bullets when NO timestamped evidence exists at all —
-   not merely because session mining is off. If any commit landed this session, the
-   timeline has real times.
-7. Record the evidence source: session-clock, session-events, Claude adapter, Codex
-   adapter, git-commit-times, context-only, or unknown.
-8. **One row per user request.** If the session had N requests from the human and the
+2. All times render in **GMT+7 (Asia/Bangkok)**; label rows plainly as `HH:MM` (GMT+7).
+3. Prefer verified times in this order: **git commit timestamps** → **session clock beats**
+   and **session events** (`--bg` only) → `date`'s current clock for the closing entry.
+   Never interpolate a row time between two beats.
+4. Same-day sessions show the date once and `HH:MM` in rows; multi-day sessions group rows
+   under `### YYYY-MM-DD`.
+5. Fall back to ordered untimed bullets only when NO timestamped evidence exists at all —
+   not merely because mining is off. If any commit landed this session, the timeline has
+   real times.
+6. Record the evidence source: session-clock, session-events, git-commit-times,
+   context-only, or unknown (plus `relic5` when used).
+7. **One row per user request.** If the session had N requests from the human and the
    timeline has far fewer rows, the timeline is wrong. Fix it before saving.
 
 ### 6. Lesson and metrics
@@ -374,7 +281,6 @@ Review the last seven metrics rows. If a theme appears at least three times in e
 `friction` or `error`, surface a recurring-pattern section in the retrospective. Do not
 open an issue automatically.
 
-
 ### 7. Save and announce
 
 Do not `git add ψ/`; it may resolve to a shared vault.
@@ -387,47 +293,24 @@ Announce absolute paths only:
 📊 Metrics row:    <absolute path>
 ```
 
-## Runtime scripts (#512, @mangsriso)
+## Runtime scripts
 
-Six scripts under `scripts/` back the evidence-bound parts of the flow. They are
-host-agnostic by construction — each takes explicit arguments and prints JSON, so the
-shared flow above never has to know where a transcript lives.
-
-| script | what it answers |
-|---|---|
-| `rrr-bind.py` | which persisted session am I, and is it a root or a subagent |
-| `rrr-manifest.py` | the private capture manifest: add, mutate, review candidates |
-| `rrr-redact.py` | strip secrets before anything leaves the machine |
-| `rrr-receipt.py` | validate a receipt against what actually happened |
-| `rrr-finish.py` | `--preview` the closeout; refuses rather than guesses |
-| `rrr-cleanup.py` | the same, for cleanup |
-| `session-clock.py` | timestamps from the transcript: when the session was active (Claude Code adapter) |
-| `session-events.py` | timeline rows: each user prompt (incl. mid-turn), Skill, Agent, commit/push, with its `HH:MM` (Claude Code adapter) |
-
-**`rrr-bind.py` is the one that changed the design.** It asks the host for the session by
-*identity* rather than by reconstructing a storage path. Every other site in this repo
-derived the location by hand, and most derived it wrong — #490, #516, #522 and #529, each
-one silent, because a path that is wrong simply does not exist and the lookup returns
-nothing rather than raising. Binding by identity cannot have that bug.
-
-Where that identity actually lives is the host's business, not this flow's:
-see [HOSTS.md](HOSTS.md).
-
-Details: [references/manifest.md](references/manifest.md),
-[references/oracle-receipts.md](references/oracle-receipts.md),
-[references/finish-cleanup-preview.md](references/finish-cleanup-preview.md).
-Design notes and the cross-runtime delta: `docs/rrr-cross-runtime-*.md`.
+`scripts/` holds host-agnostic helpers that take explicit arguments and print JSON:
+`rrr-bind.py` (find the persisted session by *identity*, never by rebuilding a path — see
+HOSTS.md), `session-clock.py` and `session-events.py` (the Claude Code adapter's `--bg`
+evidence), and `rrr-manifest.py`, `rrr-redact.py`, `rrr-receipt.py`, `rrr-finish.py`,
+`rrr-cleanup.py`. Details: [manifest.md](references/manifest.md),
+[oracle-receipts.md](references/oracle-receipts.md),
+[finish-cleanup-preview.md](references/finish-cleanup-preview.md); design notes in
+`docs/rrr-cross-runtime-*.md`.
 
 ## Rules
 
-- Default execution mode is the no-flag path — behaviorally identical to `--fg`: `date` + git evidence only, never a session clock.
-- `--fg` never mines persisted session data and never launches a hidden miner.
-- A timeline with far fewer rows than the human's requests is a defect: fix it before saving (2026-12-06).
-- `--bg`, `--combo` and `--fork` are the only modes allowed to mine persisted session data.
-- One background unit per run: the writer. A `--bg`/`--combo`/`--fork` writer runs its steps inline and never spawns a detached job of its own; output a human must watch live goes through the host's pane runner instead.
-- `--combo` is the only foreground-plus-background-enrichment mode.
-- Never hard-code Claude storage, JSONL schema, agent APIs, team APIs, or model names in
-  the shared flow; isolate host details in [HOSTS.md](HOSTS.md).
+- No flag: `date` + git + this conversation only. `--bg` is the only mode that mines.
 - Never invent timestamps, session IDs, commits, files, or completed background work.
+- A timeline with far fewer rows than the human's requests is a defect: fix it before saving.
+- One background unit per run: the writer, running inline.
+- Never hard-code Claude storage, JSONL schema, agent APIs, or model names in the shared
+  flow; host details live in [HOSTS.md](HOSTS.md).
 - Do not create coordinated teams or multi-agent analysis trees for `/rrr`.
 - Keep vault writes outside git staging.

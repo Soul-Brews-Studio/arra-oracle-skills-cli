@@ -1,6 +1,6 @@
 # RRR Host Capability Guide
 
-Use this guide only for `/rrr --bg` or `/rrr --combo`. `/rrr --fg` deliberately does
+Use this guide only for `/rrr --bg`. The default path deliberately does
 not inspect persisted session data.
 
 ## Capability detection
@@ -70,6 +70,27 @@ Checklist an adapter must meet — satisfy these however the host allows:
 `none` is not a failure. A retro that says `Duration: unknown` is correct; one that invents
 `~04:12` is not.
 
+## WriterPlan — how a background writer starts
+
+`/rrr --bg` says *someone else writes this*. **Which kind of writer is this contract's
+answer, never a flag the human types.** Return the first row this host can satisfy:
+
+| `kind` | requires | what the retro gains or loses |
+|---|---|---|
+| `fork` | resume a session by id + fork it + grant the writer write access to the resolved vault | the lived turns: Diary and Feedback read like the foreground path |
+| `fresh` | start a background agent with a brief | no lived turns, so a thinner Diary; everything else intact |
+| `inline` | nothing | written in the parent's own turn; say so plainly |
+
+Rules:
+
+- **Step down only.** `fork` → `fresh` → `inline`. Never step up, never ask the human,
+  and name the step taken in one line so the retro says how it was written.
+- **A fork that cannot write the destination is not a fork.** Check the vault grant
+  *before* starting the writer. A writer that stages its output somewhere else has failed,
+  however complete the file looks — see `Failure behavior`.
+- **`evidence: none` is still a valid plan.** `inline` with git-only evidence is a correct
+  answer on a host with no session storage, and better than a fabricated timeline.
+
 ## Claude Code adapter
 
 When Claude Code's project-session JSONL is present and attributable to the current
@@ -91,7 +112,7 @@ newline-delimited with ISO `"timestamp":"..."` fields — otherwise write your o
 contract is what matters.
 
 **Session events reference implementation.** `scripts/session-events.py` answers *what*
-happened at each minute, for the thin-timeline guard in `--bg`, `--combo` and `--fork`. It
+happened at each minute, for the thin-timeline guard in `--bg`. It
 prints one `MM-DD HH:MM KIND text` row per user prompt (including messages queued mid-turn),
 Skill, Agent and commit/push call; system reminders and notifications are skipped, prompts
 are cut to 90 characters, tool calls show only their description. Missing file →
@@ -103,7 +124,7 @@ python3 -I scripts/session-clock.py  --file "$T" --beats 80
 python3 -I scripts/session-events.py --file "$T" --since <segment start HH:MM>
 ```
 
-**Fork recipe (`--fork`).** Resolve the session id from the process
+**Fork recipe (the `fork` plan).** Resolve the session id from the process
 (`~/.claude/sessions/<pid>.json`), not from the newest transcript in the folder — that file
 may belong to another session in the same checkout. Then:
 
@@ -111,6 +132,7 @@ may belong to another session in the same checkout. Then:
 CLAUDE_CODE_OAUTH_TOKEN="<the parent's login token>" \
 claude -p --resume <session-id> --fork-session --model <tier the host routes to> \
   --strict-mcp-config --permission-mode acceptEdits \
+  --add-dir "$PSI_RESOLVED" \
   --allowedTools "Read,Write,Edit,Bash(git:*),Bash(date:*),Bash(python3:*)" < brief.txt
 ```
 
@@ -118,6 +140,12 @@ claude -p --resume <session-id> --fork-session --model <tier the host routes to>
 - Pass the login explicitly. A nested `claude -p` started outside the interactive session
   exits in about one second with "Not logged in" otherwise. Read the token from a secret
   store; never print it or write it into the brief.
+- `--add-dir "$PSI_RESOLVED"` is mandatory whenever `ψ` is a symlink, which it is in every
+  `/psi`-linked repo: the vault resolves outside the session's working directory, and
+  without the grant the writer cannot write its own destination. Measured 2026-12-06: the
+  first forked retro failed exactly this way and staged to `.rrr-stage/`; with the flag, a
+  plain `claude -p` write and the full `--resume --fork-session` recipe both wrote through
+  the symlink, rc=0. If the grant cannot be given, return `fresh`, not `fork`.
 - `--strict-mcp-config` skips MCP servers that would stall startup.
 
 ## Codex adapter
@@ -152,8 +180,9 @@ often enough on their own.
   wrong conversation.
 - Malformed event: skip it, count it, and do not invent replacement data.
 - Background launch failure: do the documented foreground fallback.
-- Partial `--combo` enrichment: preserve the foreground artifact and change its marker
-  from `pending` to `unavailable` or `partial`, including the reason.
+- Writer cannot write the destination (a `ψ` symlink the grant did not cover): that run
+  failed. Report it, name the path it could not write, and do not present a file staged
+  elsewhere as the saved retro.
 
 All fallbacks are explicit. A missing capability must never look like successful mining
 or a still-running background job.

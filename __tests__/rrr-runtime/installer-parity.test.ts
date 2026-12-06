@@ -53,10 +53,11 @@ describe("RRR installer parity", () => {
     expect(evidence.equal).toBe(true);
     // session-clock.py is kept alongside the new runtime scripts: SKILL.md still
     // describes `--bg` as the mode that reads the session clock, so removing the script
-    // would leave a documented flag with nothing behind it.
+    // would leave a documented flag with nothing behind it. session-events.py is the
+    // thin-timeline guard's "what happened at each minute" source for --bg/--combo/--fork.
     expect(evidence.scripts).toEqual([
       "rrr-bind.py", "rrr-cleanup.py", "rrr-finish.py", "rrr-manifest.py", "rrr-receipt.py", "rrr-redact.py",
-      "session-clock.py",
+      "session-clock.py", "session-events.py",
     ]);
     expect(evidence.refs).toEqual(["finish-cleanup-preview.md", "manifest.md", "oracle-receipts.md"]);
     expect(evidence.scriptModes.every((mode: number) => mode & 0o100)).toBe(true);

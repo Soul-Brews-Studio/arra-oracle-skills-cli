@@ -132,9 +132,16 @@ describe("rrr evidence rules", () => {
   });
 
   it("requires the writer to be granted the resolved vault, because psi may be a symlink", () => {
-    // measured 2026-12-06: without this the first forked retro could not write its output
-    expect(hosts).toContain("--add-dir");
-    expect(hosts).toContain("PSI_RESOLVED");
+    // Measured 2026-12-06: without this the first forked retro could not write its output.
+    // Assert it inside the fenced command, not anywhere in the file — a prose bullet
+    // mentioning the flag satisfied a looser check while the recipe itself lacked it.
+    const fences = [...hosts.matchAll(/```bash\n([\s\S]*?)```/g)].map((m) => m[1]);
+    const forkRecipes = fences.filter((f) => f.includes("--fork-session"));
+    expect(forkRecipes.length).toBeGreaterThan(0);
+    for (const recipe of forkRecipes) {
+      expect(recipe).toContain("--add-dir");
+      expect(recipe).toContain("PSI_RESOLVED");
+    }
   });
 });
 

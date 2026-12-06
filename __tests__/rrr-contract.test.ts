@@ -10,13 +10,19 @@ const template = readFileSync(join(skillDir, "TEMPLATE.md"), "utf8");
 describe("rrr execution contract", () => {
   it("exposes only three mutually-exclusive modes and defaults to foreground", () => {
     const hint = skill.match(/^argument-hint:.*$/m)?.[0] ?? "";
-    expect(hint).toContain("[--fg | --bg | --combo]");
+    expect(hint).toContain("--fg | --bg | --combo");
+    expect(hint).toContain("--fork");
     expect(hint).not.toContain("--deep");
     expect(hint).not.toContain("--quick");
     expect(hint).not.toContain("--detail");
     expect(hint).not.toContain("--teammate");
     expect(skill).toContain("`--fg`, `--bg`, and `--combo` are mutually exclusive");
     expect(skill).toContain("When none is supplied, use the default path");
+  });
+
+  it("keeps one background unit per run: the writer, never a job it spawns", () => {
+    expect(skill).toContain("The background unit is the writer itself");
+    expect(skill).toContain("never spawns a detached job of its own");
   });
 
   it("makes foreground current-session-only without persisted mining or hidden agents", () => {

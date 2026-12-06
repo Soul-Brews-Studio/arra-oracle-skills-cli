@@ -56,7 +56,7 @@ describe("RRR installer parity", () => {
     // would leave a documented flag with nothing behind it.
     expect(evidence.scripts).toEqual([
       "rrr-bind.py", "rrr-cleanup.py", "rrr-finish.py", "rrr-manifest.py", "rrr-receipt.py", "rrr-redact.py",
-      "session-clock.py",
+      "session-clock.py", "session-events.py",
     ]);
     expect(evidence.refs).toEqual(["finish-cleanup-preview.md", "manifest.md", "oracle-receipts.md"]);
     expect(evidence.scriptModes.every((mode: number) => mode & 0o100)).toBe(true);

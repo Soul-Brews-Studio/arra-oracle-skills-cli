@@ -90,6 +90,36 @@ Other hosts may reuse it by passing `--file <transcript>` if their artifact is
 newline-delimited with ISO `"timestamp":"..."` fields — otherwise write your own; the
 contract is what matters.
 
+**Session events reference implementation.** `scripts/session-events.py` answers *what*
+happened at each minute, for the thin-timeline guard in `--bg`, `--combo` and `--fork`. It
+prints one `MM-DD HH:MM KIND text` row per user prompt (including messages queued mid-turn),
+Skill, Agent and commit/push call; system reminders and notifications are skipped, prompts
+are cut to 90 characters, tool calls show only their description. Missing file →
+`evidence: none`, exit 0. Half a second on a 249 MB transcript.
+
+```bash
+T="${CLAUDE_CONFIG_DIR:-$HOME/.claude}/projects/<cwd-key>/<session-id>.jsonl"
+python3 -I scripts/session-clock.py  --file "$T" --beats 80
+python3 -I scripts/session-events.py --file "$T" --since <segment start HH:MM>
+```
+
+**Fork recipe (`--fork`).** Resolve the session id from the process
+(`~/.claude/sessions/<pid>.json`), not from the newest transcript in the folder — that file
+may belong to another session in the same checkout. Then:
+
+```bash
+CLAUDE_CODE_OAUTH_TOKEN="<the parent's login token>" \
+claude -p --resume <session-id> --fork-session --model <tier the host routes to> \
+  --strict-mcp-config --permission-mode acceptEdits \
+  --allowedTools "Read,Write,Edit,Bash(git:*),Bash(date:*),Bash(python3:*)" < brief.txt
+```
+
+- `--fork-session` is mandatory: without it two writers append to one session.
+- Pass the login explicitly. A nested `claude -p` started outside the interactive session
+  exits in about one second with "Not logged in" otherwise. Read the token from a secret
+  store; never print it or write it into the brief.
+- `--strict-mcp-config` skips MCP servers that would stall startup.
+
 ## Codex adapter
 
 Prefer a host-provided session handle or native session context. If Codex exposes a

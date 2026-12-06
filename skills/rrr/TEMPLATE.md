@@ -108,6 +108,7 @@ checklist section.
 - [ ] Metadata reflects the actual session and repository.
 - [ ] Summary distinguishes shipped, unfinished, and blocked work.
 - [ ] Timeline uses verified times or clearly untimed ordered events.
+- [ ] Timeline has a row for every user request (or a stated reason it cannot); fewer than 3 rows, or a gap over 15 minutes in an active session, means run the thin-timeline guard first.
 - [ ] Technical details match git and file evidence.
 - [ ] AI Diary is first-person, substantive, and includes `[→ AGENT DECISION]`.
 - [ ] Honest Feedback is substantive and contains exactly three friction points.

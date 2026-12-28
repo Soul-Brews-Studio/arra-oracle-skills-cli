@@ -81,6 +81,7 @@ more wrong destinations on our side than on theirs.
 | a few extra skills | `-s recap rrr trace` — added **on top of** the profile |
 | a specific agent | `--agent codex` · `cursor` · `opencode` · `gemini-cli` · `claude-code` |
 | several at once | `--agent claude-code codex opencode` |
+| Rovo CLI | `-a rovo -g` for `~/.rovo/skills/` or `-a rovo` for the project's shared `.agents/skills/` |
 | slash-command stubs | `--with-commands` — Codex, OpenCode and Gemini need these |
 | this project only | drop `-g` → installs to `./.claude/skills/` |
 | federated agents | `--with-thclaws` / `-a thclaws` / `--all-detected` — never auto-detected (#330) |
@@ -97,9 +98,9 @@ never pin an exact `-alpha` version from git history — not every bump is publi
 **zsh note:** `-s` needs each name as its own word, and zsh doesn't split `$VARS` — write
 names literally or use `${=NAMES}`, or you'll silently get only the profile.
 
-**21 agents:** Claude Code, Codex, Hermes Agent, OpenCode, Cursor, Gemini CLI, Amp,
+**22 agents:** Claude Code, Codex, Hermes Agent, OpenCode, Cursor, Gemini CLI, Amp,
 Kilo Code, Roo Code, Goose, Antigravity, GitHub Copilot, OpenClaw, Droid, Windsurf, Cline,
-Aider, Continue, Zed, Grok CLI, thClaws
+Aider, Continue, Zed, Grok CLI, Rovo CLI, thClaws
 
 </details>
 

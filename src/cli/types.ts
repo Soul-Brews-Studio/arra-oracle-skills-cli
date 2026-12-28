@@ -36,6 +36,7 @@ export type AgentType =
   | 'aider'
   | 'continue'
   | 'zed'
+  | 'rovo'
   | 'thclaws'
   | 'grok';
 

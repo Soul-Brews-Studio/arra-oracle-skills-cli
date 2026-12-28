@@ -56,6 +56,13 @@ grep -A12 '	codex: {' package/dist/_chunks/remove.mjs
 | aider | `~/.aider/skills` | — | absent from npx |
 | thclaws | `~/.config/thclaws/skills` | — | absent from npx |
 
+### Rovo CLI (added after the comparison)
+
+[Atlassian's migration guide](https://community.atlassian.com/forums/discussion/3315222/introducing-rovo-cli-beta)
+moves personal skills from `~/.rovodev/skills` to `~/.rovo/skills`. For project installs,
+use the [shared `.agents/skills` directory](https://support.atlassian.com/rovo/docs/extend-rovo-dev-cli-with-agent-skills/).
+Rovo is opt-in. Only the `rovo` executable on PATH counts for `--all-detected`.
+
 ### The two bugs it found
 
 **Zed.** [Zed's docs](https://zed.dev/docs/ai/skills) state that skills load from

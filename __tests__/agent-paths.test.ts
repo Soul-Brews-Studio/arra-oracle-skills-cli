@@ -37,6 +37,7 @@ const EXPECTED: Record<string, string> = {
   continue: join(home, ".continue/skills"),
   zed: AGENTS_SKILLS_DIR,
   grok: join(home, ".grok/skills"),
+  rovo: join(home, ".rovo/skills"),
   thclaws: join(home, ".config/thclaws/skills"),
 };
 
@@ -77,6 +78,11 @@ describe("agent global skills destinations", () => {
     // one: the app's own directories are antigravity-acp and antigravity-cli.
     expect(readFileSync(join(import.meta.dir, "../src/cli/agents.ts"), "utf8"))
       .not.toContain("join(home, '.gemini/antigravity')");
+  });
+
+  it("keeps Rovo opt-in and uses the shared project directory", () => {
+    expect(agents.rovo.federated).toBe(true);
+    expect(agents.rovo.skillsDir).toBe(".agents/skills");
   });
 
   it("keeps project scope out of the shared global store", () => {

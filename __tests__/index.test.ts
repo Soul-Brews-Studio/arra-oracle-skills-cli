@@ -4,9 +4,8 @@ import { agents, detectInstalledAgents, getAgentNames } from '../src/cli/agents'
 import { discoverSkills } from '../src/cli/installer';
 
 describe('agents', () => {
-  it('should have 21 agents defined', () => {
-    // 19 base targets + grok + thClaws
-    expect(Object.keys(agents).length).toBe(21);
+  it('should have 22 agents defined', () => {
+    expect(Object.keys(agents).length).toBe(22);
   });
 
   it('should return agent names', () => {
@@ -16,6 +15,7 @@ describe('agents', () => {
     expect(names).toContain('cursor');
     expect(names).toContain('thclaws');
     expect(names).toContain('grok');
+    expect(names).toContain('rovo');
     expect(names).toContain('hermes');
   });
 

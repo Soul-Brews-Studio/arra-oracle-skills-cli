@@ -363,6 +363,15 @@ export const agents: Record<AgentType, AgentConfig> = {
     detectInstalled: () =>
       existsSync(join(home, '.grok')) || grokAvailable(),
   },
+  rovo: {
+    name: 'rovo',
+    displayName: 'Rovo CLI',
+    skillsDir: '.agents/skills',
+    globalSkillsDir: join(home, '.rovo/skills'),
+    federated: true,
+    // MCP installers can create ~/.rovo/mcp.json without installing the CLI.
+    detectInstalled: () => binaryExists('rovo'),
+  },
   thclaws: {
     name: 'thclaws',
     displayName: 'thClaws',
